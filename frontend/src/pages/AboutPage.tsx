@@ -283,7 +283,7 @@ const AboutPage = () => {
       </PageHero>
 
       {/* 2 · What I'm into */}
-      <section className="section screen border-t-0" aria-labelledby="into">
+      <section className="section screen theme-light border-t-0" aria-labelledby="into">
         <div className="wrap">
           <Reveal>
             <SectionHeader id="into" label="What I’m into" title="The things I" soft="keep coming back to" />
@@ -363,7 +363,7 @@ const AboutPage = () => {
 
       {/* 4 · Education & learning (+ languages) */}
       {schools.length > 0 && (
-        <section className="section screen border-t-0" aria-labelledby="education-heading">
+        <section className="section screen theme-light border-t-0" aria-labelledby="education-heading">
           <div className="wrap grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
             <div>
               <Reveal>
@@ -514,7 +514,7 @@ const AboutPage = () => {
 
       {/* 6 · Leadership & community */}
       {community.length > 0 && (
-        <section className="section screen border-t-0" aria-labelledby="community">
+        <section className="section screen theme-light border-t-0" aria-labelledby="community">
           <div className="wrap">
             <Reveal>
               <SectionHeader
