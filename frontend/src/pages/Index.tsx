@@ -44,7 +44,7 @@ function Hero({
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative -mt-[72px] flex h-[100svh] flex-col overflow-hidden lg:-mt-[88px]"
+      className="relative -mt-[4.5rem] flex h-[100svh] flex-col overflow-hidden lg:-mt-[5.5rem]"
     >
       <div
         aria-hidden
@@ -53,13 +53,13 @@ function Hero({
 
       {/* Everything above the stats band; the portrait and copy share it so nothing spills below the fold. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div className="wrap relative flex min-h-0 flex-1 flex-col justify-end pb-[clamp(16px,4svh,56px)] pt-[72px] lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-12 lg:pb-0 lg:pt-[88px]">
+        <div className="wrap relative flex min-h-0 flex-1 flex-col justify-end pb-[clamp(16px,4svh,56px)] pt-[4.5rem] lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-12 lg:pb-0 lg:pt-[5.5rem]">
           <img
             src={portrait}
             alt=""
             aria-hidden
             fetchPriority="high"
-            className="pointer-events-none absolute right-[-24%] top-[48px] aspect-square h-[min(46%,96vw)] w-auto max-w-none opacity-75 [mask-image:linear-gradient(to_bottom,black_35%,transparent_80%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            className="pointer-events-none absolute right-[-24%] top-[3rem] aspect-square h-[min(46%,96vw)] w-auto max-w-none opacity-75 [mask-image:linear-gradient(to_bottom,black_35%,transparent_80%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
           />
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
             <span className="mb-[clamp(12px,2.6svh,24px)] inline-flex w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 [@media(max-height:719px)]:hidden">
@@ -79,7 +79,7 @@ function Hero({
               <br />
               problems.
             </h1>
-            <p className="mt-[clamp(12px,3svh,32px)] max-w-[520px] text-[clamp(15px,2.2svh,19px)] leading-[1.55] text-fg-2 [@media(max-height:620px)]:hidden">
+            <p className="mt-[clamp(12px,3svh,32px)] max-w-[32.5rem] text-[clamp(15px,2.2svh,19px)] leading-[1.55] text-fg-2 [@media(max-height:620px)]:hidden">
               Founder, full-stack engineer and tech speaker from Colombo. I turn rough ideas into products
               people pay for, then go on stage and explain how.
             </p>
@@ -122,7 +122,7 @@ function Statement() {
     <section className="section screen theme-orange border-t-0" aria-label="About">
       <Reveal className="wrap flex flex-col items-center text-center">
         <Eyebrow counted>About</Eyebrow>
-        <p className="mt-[clamp(20px,4svh,40px)] max-w-[1040px] text-balance text-[clamp(2rem,min(4.6vw,7svh),4.25rem)] font-medium leading-[1.1] tracking-[-0.04em] text-fg">
+        <p className="mt-[clamp(20px,4svh,40px)] max-w-[65rem] text-balance text-[clamp(2rem,min(4.6vw,7svh),4.25rem)] font-medium leading-[1.1] tracking-[-0.04em] text-fg">
           Hey, I’m Saad. I have a habit of turning random{" "}
           <span className="relative inline-block whitespace-nowrap px-[0.18em]">
             <span
@@ -133,7 +133,7 @@ function Statement() {
           </span>{" "}
           ideas into actual projects.
         </p>
-        <p className="mt-[clamp(18px,3.6svh,36px)] max-w-[620px] text-pretty text-[clamp(1rem,min(1.5vw,2.6svh),1.25rem)] leading-[1.6] text-fg-2">
+        <p className="mt-[clamp(18px,3.6svh,36px)] max-w-[38.75rem] text-pretty text-[clamp(1rem,min(1.5vw,2.6svh),1.25rem)] leading-[1.6] text-fg-2">
           I’m into tech, business, AI and building things that probably started as a late-night idea. I’ve
           started businesses, built products, written plenty of code and chased more ideas than I can count.
           Always curious, always experimenting, and probably already thinking about the next thing.
@@ -293,7 +293,7 @@ function StageCard({ event, tabIndex }: { event: Event; tabIndex?: number }) {
           aria-hidden
           className="flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors duration-300 group-hover/stage:bg-accent"
         >
-          <ArrowUpRight className="size-[18px] transition-transform duration-200 ease-out group-hover/stage:-translate-y-0.5 group-hover/stage:translate-x-0.5" />
+          <ArrowUpRight className="size-[1.125rem] transition-transform duration-200 ease-out group-hover/stage:-translate-y-0.5 group-hover/stage:translate-x-0.5" />
         </span>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 text-white md:p-6">
@@ -528,13 +528,13 @@ function CopyEmail() {
         {CONTACT.email}
         <span
           aria-hidden
-          className="absolute -bottom-1 left-0 h-[3px] w-full origin-left scale-x-0 rounded-full bg-fg transition-transform duration-500 ease-out group-hover:scale-x-100"
+          className="absolute -bottom-1 left-0 h-[0.1875rem] w-full origin-left scale-x-0 rounded-full bg-fg transition-transform duration-500 ease-out group-hover:scale-x-100"
         />
       </a>
       <span
         role="status"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-[12px] text-white transition-all duration-300",
+          "inline-flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-[0.75rem] text-white transition-all duration-300",
           copied ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
         )}
       >
@@ -605,7 +605,7 @@ function ContactCTA() {
           </span>
         </h2>
         <p
-          className="rise mt-[clamp(16px,3svh,32px)] max-w-[560px] text-body-l text-fg-2"
+          className="rise mt-[clamp(16px,3svh,32px)] max-w-[35rem] text-body-l text-fg-2"
           style={{ animationDelay: "220ms" }}
         >
           Whether you have a rough idea, a question, or just want to compare notes, my inbox is open.
@@ -638,7 +638,10 @@ function ContactCTA() {
             <span className="label shrink-0 text-fg-2">Open to chatting about</span>
             <ul className="flex flex-wrap gap-2">
               {CHAT_TOPICS.map((t) => (
-                <li key={t} className="rounded-full border border-line-3 px-3 py-1.5 text-[13px] text-fg">
+                <li
+                  key={t}
+                  className="rounded-full border border-line-3 px-3 py-1.5 text-[0.8125rem] text-fg"
+                >
                   {t}
                 </li>
               ))}

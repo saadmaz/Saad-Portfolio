@@ -80,7 +80,7 @@ function parseRoles(text = "") {
 
 /** School crests are mostly drawn for white paper, so they sit on a light tile. */
 function LogoTile({ src, label }: { src?: string; label: string }) {
-  const size = "size-[72px] rounded-[18px] md:size-28 md:rounded-[26px]";
+  const size = "size-[4.5rem] rounded-[18px] md:size-28 md:rounded-[26px]";
   if (!src) return <Mark label={label} className={cn(size, "text-base md:text-xl")} />;
   return (
     <span
@@ -185,7 +185,7 @@ function Entry({ edu: e }: { edu: Education }) {
         </header>
 
         {paragraphs.length > 0 && (
-          <div className="flex max-w-[720px] flex-col gap-4 text-body-l text-fg-2">
+          <div className="flex max-w-[45rem] flex-col gap-4 text-body-l text-fg-2">
             {paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -208,7 +208,7 @@ function Entry({ edu: e }: { edu: Education }) {
                     {q.subjects.map((s) => (
                       <span
                         key={s}
-                        className="rounded-full bg-surface-2 px-2.5 py-1 text-[13px] leading-none text-fg-2"
+                        className="rounded-full bg-surface-2 px-2.5 py-1 text-[0.8125rem] leading-none text-fg-2"
                       >
                         {s}
                       </span>
@@ -395,19 +395,19 @@ const EducationPage = () => {
       />
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Education</span>}>
-        <div className="relative max-w-[760px]">
+        <div className="relative max-w-[47.5rem]">
           <div className="animate-rise">
             <Eyebrow>Education</Eyebrow>
           </div>
           <h1 className="mt-8 text-display-xl font-medium md:mt-10">
             <RisingWords text="Classrooms" /> <RisingWords text="behind the work" from={1} className="soft" />
           </h1>
-          <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
             Thirteen years at Isipathana, an IT diploma on the side, and a Computer Science degree in
             progress. The places that taught me how to think, build and lead.
           </p>
           {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[640px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>
@@ -434,11 +434,11 @@ const EducationPage = () => {
             <ol ref={rail} className="relative flex flex-col gap-6 md:gap-10 md:pl-14">
               <span
                 aria-hidden
-                className="absolute bottom-6 left-[23px] top-6 hidden w-0.5 rounded-full bg-line-2 md:block"
+                className="absolute bottom-6 left-[1.4375rem] top-6 hidden w-0.5 rounded-full bg-line-2 md:block"
               />
               <span
                 aria-hidden
-                className="absolute left-[23px] top-6 hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-accent via-accent to-accent/30 md:block"
+                className="absolute left-[1.4375rem] top-6 hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-accent via-accent to-accent/30 md:block"
                 style={{ height: "calc(100% - 3rem)", transform: `scaleY(${fill})` }}
               />
               {education.map((e) => {
@@ -448,7 +448,7 @@ const EducationPage = () => {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute -left-[39px] top-10 hidden size-4 rounded-full border-2 bg-base md:block",
+                        "absolute -left-[2.4375rem] top-10 hidden size-4 rounded-full border-2 bg-base md:block",
                         current ? "border-live shadow-[0_0_12px_rgb(74_222_128/0.6)]" : "border-accent",
                       )}
                     />

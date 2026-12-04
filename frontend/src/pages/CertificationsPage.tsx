@@ -56,7 +56,7 @@ function CertPanel({ cert, color, onClose }: { cert: Certificate; color: string;
         onClick={onClose}
         className="absolute inset-0 animate-rise bg-black/60 backdrop-blur-sm [animation-duration:250ms]"
       />
-      <aside className="relative flex h-full w-full max-w-[480px] animate-slide-in flex-col gap-6 overflow-y-auto border-l border-line-2 bg-base p-6 md:p-8">
+      <aside className="relative flex h-full w-full max-w-[30rem] animate-slide-in flex-col gap-6 overflow-y-auto border-l border-line-2 bg-base p-6 md:p-8">
         <button
           ref={closeRef}
           type="button"
@@ -88,7 +88,7 @@ function CertPanel({ cert, color, onClose }: { cert: Certificate; color: string;
               href={cert.pdf_document_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-line-3 px-[18px] text-sm font-medium hover:bg-surface-2"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-line-3 px-[1.125rem] text-sm font-medium hover:bg-surface-2"
             >
               <FileText aria-hidden className="size-4" /> PDF
             </a>
@@ -209,7 +209,7 @@ const CertificationsPage = () => {
             </dl>
           )}
         </div>
-        <p className="mt-8 max-w-[600px] animate-rise text-body-l text-fg-2 [animation-delay:350ms] md:mt-10">
+        <p className="mt-8 max-w-[37.5rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms] md:mt-10">
           Courses and credentials across AI, engineering, cloud and business. Every one links to the issuer so
           you can verify it.
         </p>
@@ -270,7 +270,7 @@ const CertificationsPage = () => {
                       >
                         {a.count}
                       </span>
-                      <span className="text-[15px] font-medium leading-snug">{a.cat}</span>
+                      <span className="text-[0.9375rem] font-medium leading-snug">{a.cat}</span>
                       <span className="mt-auto h-1.5 overflow-hidden rounded-full bg-line-2">
                         <span
                           className="block h-full origin-left scale-x-0 rounded-full transition-transform duration-1000 ease-out group-data-[in=true]:scale-x-100"
@@ -330,13 +330,13 @@ const CertificationsPage = () => {
                           />
                         )}
                         {a.cat}
-                        <span className="font-mono text-[11px] opacity-60">{a.count}</span>
+                        <span className="font-mono text-[0.6875rem] opacity-60">{a.count}</span>
                       </button>
                     );
                   })}
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="relative flex items-center sm:w-[320px]">
+                  <label className="relative flex items-center sm:w-[20rem]">
                     <span className="sr-only">Search certificates</span>
                     <Search aria-hidden className="pointer-events-none absolute left-3.5 size-4 text-fg-3" />
                     <input
@@ -412,7 +412,7 @@ const CertificationsPage = () => {
                           </span>
                           <span className="mt-auto flex flex-wrap gap-1.5">
                             {(c.skills ?? []).slice(0, 3).map((s) => (
-                              <Tag key={s} className="h-6 px-2 text-[10px]">
+                              <Tag key={s} className="h-6 px-2 text-[0.625rem]">
                                 {s}
                               </Tag>
                             ))}
@@ -463,7 +463,9 @@ const CertificationsPage = () => {
                         title={`${s.count} certificate${s.count > 1 ? "s" : ""}`}
                       >
                         {s.name}
-                        <sup className="ml-0.5 font-mono text-[11px] font-normal text-fg-3">{s.count}</sup>
+                        <sup className="ml-0.5 font-mono text-[0.6875rem] font-normal text-fg-3">
+                          {s.count}
+                        </sup>
                         {onSkillsPage.has(skillKey(s.name)) && <span className="ml-1 text-accent">•</span>}
                       </button>
                     </li>
@@ -489,12 +491,12 @@ const CertificationsPage = () => {
             <Reveal>
               <SectionHeader id="pace" label="Pace" title="Certificates" soft="by year" />
             </Reveal>
-            <Reveal className="group flex h-[260px] items-end gap-3 border-b border-line-2 md:gap-6">
+            <Reveal className="group flex h-[16.25rem] items-end gap-3 border-b border-line-2 md:gap-6">
               {byYear.map(([y, n], i) => (
                 <div key={y} className="flex h-full flex-1 flex-col items-center justify-end gap-3">
                   <span className="font-mono text-meta text-fg-2">{n}</span>
                   <span
-                    className="w-full max-w-[72px] origin-bottom scale-y-0 rounded-t-[10px] bg-gradient-to-t from-accent/50 to-accent transition-transform duration-700 ease-out group-data-[in=true]:scale-y-100"
+                    className="w-full max-w-[4.5rem] origin-bottom scale-y-0 rounded-t-[10px] bg-gradient-to-t from-accent/50 to-accent transition-transform duration-700 ease-out group-data-[in=true]:scale-y-100"
                     style={{ height: `${(n / maxYear) * 80}%`, transitionDelay: `${i * 120}ms` }}
                   />
                 </div>
@@ -521,13 +523,13 @@ const CertificationsPage = () => {
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/projects"
-                className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5"
+                className="inline-flex h-[3.25rem] items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-transform hover:-translate-y-0.5"
               >
-                View projects <ArrowUpRight aria-hidden className="size-[18px]" />
+                View projects <ArrowUpRight aria-hidden className="size-[1.125rem]" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex h-[52px] items-center rounded-full border border-[rgb(17_17_19)]/30 px-6 text-[15px] font-medium transition-colors hover:bg-[rgb(17_17_19)]/10"
+                className="inline-flex h-[3.25rem] items-center rounded-full border border-[rgb(17_17_19)]/30 px-6 text-[0.9375rem] font-medium transition-colors hover:bg-[rgb(17_17_19)]/10"
               >
                 Let’s talk
               </Link>

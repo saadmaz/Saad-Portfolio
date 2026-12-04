@@ -59,7 +59,7 @@ function CiteButton({ pub }: { pub: Publication }) {
     }
   };
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-line-2 p-0.5 text-[13px]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-line-2 p-0.5 text-[0.8125rem]">
       <Quote aria-hidden className="ml-2 size-3.5 text-fg-3" />
       {(["apa", "bib"] as const).map((k) => (
         <button
@@ -112,7 +112,7 @@ function PubCard({ pub, large }: { pub: Publication; large?: boolean }) {
       <Authors list={pub.authors} />
       {abstract &&
         (large ? (
-          <p className="max-w-[760px] text-body-l text-fg-2">{abstract}</p>
+          <p className="max-w-[47.5rem] text-body-l text-fg-2">{abstract}</p>
         ) : (
           <details className="group">
             <summary className="cursor-pointer list-none font-mono text-meta text-fg-3 hover:text-fg [&::-webkit-details-marker]:hidden">
@@ -125,7 +125,7 @@ function PubCard({ pub, large }: { pub: Publication; large?: boolean }) {
       {pub.tags?.length ? (
         <div className="flex flex-wrap gap-1.5">
           {pub.tags.map((tag) => (
-            <span key={tag} className="rounded-full bg-surface-2 px-2.5 py-1 text-[12px] text-fg-2">
+            <span key={tag} className="rounded-full bg-surface-2 px-2.5 py-1 text-[0.75rem] text-fg-2">
               {tag}
             </span>
           ))}
@@ -187,7 +187,7 @@ function PatentCard({ patent: p }: { patent: Patent }) {
       {p.description && <p className="text-fg-2">{p.description}</p>}
       {steps.length > 0 && (
         <ol className="relative mt-auto flex gap-10 pt-4">
-          <span aria-hidden className="absolute left-1.5 right-0 top-[21px] h-px bg-line-2" />
+          <span aria-hidden className="absolute left-1.5 right-0 top-[1.3125rem] h-px bg-line-2" />
           {steps.map(([k, d]) => (
             <li key={k} className="relative flex flex-col gap-2">
               <span className="size-3 rounded-full border-2 bg-base" style={{ borderColor: color }} />
@@ -270,19 +270,19 @@ const PublicationsPage = () => {
       />
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Publications</span>}>
-        <div className="relative max-w-[760px]">
+        <div className="relative max-w-[47.5rem]">
           <div className="animate-rise">
             <Eyebrow>Publications</Eyebrow>
           </div>
           <h1 className="mt-8 text-display-xl font-medium md:mt-10">
             <RisingWords text="Published" /> <RisingWords text="work" from={1} className="soft" />
           </h1>
-          <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
             Papers, articles, talks and patents: the ideas I’ve put on the record. Every entry can be cited in
             one click.
           </p>
           {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[640px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>

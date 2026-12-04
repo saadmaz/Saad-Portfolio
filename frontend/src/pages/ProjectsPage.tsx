@@ -72,7 +72,9 @@ function Chip({
       )}
     >
       {children}
-      <span className={cn("font-mono text-[11px] tabular-nums", active ? "text-fg-inverse/60" : "text-fg-3")}>
+      <span
+        className={cn("font-mono text-[0.6875rem] tabular-nums", active ? "text-fg-inverse/60" : "text-fg-3")}
+      >
         {count}
       </span>
     </button>
@@ -119,7 +121,7 @@ function LatestShip({ project }: { project: Project }) {
   return (
     <Link
       to={`/projects/${project.slug}`}
-      className="group flex max-w-[360px] flex-col gap-3 rounded-card border border-line-2 bg-surface/70 p-6 backdrop-blur-sm transition-colors hover:border-accent"
+      className="group flex max-w-[22.5rem] flex-col gap-3 rounded-card border border-line-2 bg-surface/70 p-6 backdrop-blur-sm transition-colors hover:border-accent"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="label text-accent">Latest ship</span>
@@ -232,14 +234,14 @@ const ProjectsPage = () => {
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Projects</span>}>
         <div className="grid gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="max-w-[760px]">
+          <div className="max-w-[47.5rem]">
             <div className="animate-rise">
               <Eyebrow>Projects</Eyebrow>
             </div>
             <h1 className="mt-8 text-display-xl font-medium md:mt-10">
               <RisingWords text="Selected" /> <RisingWords text="work" from={1} className="soft" />
             </h1>
-            <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+            <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
               {INTRO}
             </p>
             <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:400ms]">
@@ -251,7 +253,7 @@ const ProjectsPage = () => {
               )}
             </div>
             {stats.length > 0 && (
-              <dl className="mt-12 grid max-w-[640px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+              <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
                 {stats.map((s) => (
                   <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                     <dt className="label text-fg-3">{s.label}</dt>
@@ -272,10 +274,10 @@ const ProjectsPage = () => {
       </PageHero>
 
       {/* Search and filters stay in reach while scrolling a long list. */}
-      <div className="sticky top-[84px] z-30 border-y border-line bg-base/90 backdrop-blur-xl lg:top-[92px]">
+      <div className="sticky top-[5.25rem] z-30 border-y border-line bg-base/90 backdrop-blur-xl lg:top-[5.75rem]">
         <div className="wrap flex flex-col gap-2 py-2 md:flex-row md:items-center md:gap-4">
           <div className="flex gap-2">
-            <label className="relative flex min-w-0 flex-1 items-center md:w-[220px] md:flex-none">
+            <label className="relative flex min-w-0 flex-1 items-center md:w-[13.75rem] md:flex-none">
               <span className="sr-only">Search projects</span>
               <Search aria-hidden className="pointer-events-none absolute left-3 size-3.5 text-fg-3" />
               <input
@@ -336,7 +338,7 @@ const ProjectsPage = () => {
               label="Status"
               value={status}
               onChange={(v) => setParam("status", v)}
-              className="flex-1 md:w-[150px] md:flex-none"
+              className="flex-1 md:w-[9.375rem] md:flex-none"
               options={[
                 { value: "", label: "Any status" },
                 ...PROJECT_STATUSES.map((s) => ({ value: s.id, label: s.label })),
@@ -347,7 +349,7 @@ const ProjectsPage = () => {
                 label="Stack"
                 value={stack}
                 onChange={(v) => setParam("stack", v)}
-                className="flex-1 md:w-[150px] md:flex-none"
+                className="flex-1 md:w-[9.375rem] md:flex-none"
                 options={[
                   { value: "", label: "Any stack" },
                   ...stacks.map(([t, n]) => ({ value: t, label: `${t} (${n})` })),
@@ -361,10 +363,10 @@ const ProjectsPage = () => {
       <div className="pb-24">
         {isLoading ? (
           <div className="wrap flex flex-col gap-6 pt-12">
-            <Skeleton className="h-[440px] w-full rounded-[28px]" />
+            <Skeleton className="h-[27.5rem] w-full rounded-[28px]" />
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-[420px] rounded-[22px]" />
+                <Skeleton key={i} className="h-[26.25rem] rounded-[22px]" />
               ))}
             </div>
           </div>
@@ -409,11 +411,14 @@ const ProjectsPage = () => {
                         title={g.title}
                         soft={g.soft}
                       />
-                      <p className="-mt-4 mb-10 max-w-[580px] text-fg-2">{g.intro}</p>
+                      <p className="-mt-4 mb-10 max-w-[36.25rem] text-fg-2">{g.intro}</p>
                     </Reveal>
                     <ul className="swipe-row grid-cols-1 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                       {items.map((p, i) => (
-                        <li key={p.id} className={cn("swipe-item", !open && i >= GROUP_PREVIEW && "sm:hidden")}>
+                        <li
+                          key={p.id}
+                          className={cn("swipe-item", !open && i >= GROUP_PREVIEW && "sm:hidden")}
+                        >
                           <Reveal className="h-full">
                             <ProjectCard project={p} />
                           </Reveal>
@@ -477,7 +482,7 @@ const ProjectsPage = () => {
             <h2 id="projects-faq" className="mt-6 text-h2 font-medium">
               The short <span className="soft">version</span>
             </h2>
-            <div className="mt-10 max-w-[820px] border-b border-line-2">
+            <div className="mt-10 max-w-[51.25rem] border-b border-line-2">
               {faq.map(({ question, answer }, i) => (
                 <details key={question} open={i === 0} className="group border-t border-line-2 py-6">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-body-l font-medium [&::-webkit-details-marker]:hidden">
@@ -489,7 +494,7 @@ const ProjectsPage = () => {
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 max-w-[680px] text-fg-2">{answer}</p>
+                  <p className="mt-3 max-w-[42.5rem] text-fg-2">{answer}</p>
                 </details>
               ))}
             </div>

@@ -132,7 +132,7 @@ export function ArticleRail({
                 strokeDashoffset={94.2 * (1 - pct / 100)}
               />
             </svg>
-            <span className="font-mono text-[10px] tabular-nums text-fg">{pct}</span>
+            <span className="font-mono text-[0.625rem] tabular-nums text-fg">{pct}</span>
           </span>
           {shareable &&
             links.map((l) => (

@@ -36,7 +36,7 @@ function Feature({ event, big }: { event: Event; big?: boolean }) {
       to={eventPath(event)}
       className={cn(
         "group relative flex h-full overflow-hidden rounded-media border border-line",
-        big ? "min-h-[420px] md:min-h-[560px]" : "min-h-[260px]",
+        big ? "min-h-[26.25rem] md:min-h-[35rem]" : "min-h-[16.25rem]",
       )}
     >
       <Media
@@ -190,19 +190,19 @@ const EventsPage = () => {
         className="mb-0"
         band={<span className="truncate">Saad Mazhar · Events & hosting</span>}
       >
-        <div className="relative max-w-[760px]">
+        <div className="relative max-w-[47.5rem]">
           <div className="animate-rise">
             <Eyebrow>Events & hosting</Eyebrow>
           </div>
           <h1 className="mt-8 text-display-xl font-medium md:mt-10">
             <RisingWords text="Every stage," /> <RisingWords text="a new story" from={2} className="soft" />
           </h1>
-          <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
             Hosting, compering, speaking and organising: the rooms I’ve held, the crowds I’ve met and the
             events I helped bring to life.
           </p>
           {heroStats.length > 0 && (
-            <dl className="mt-12 grid max-w-[680px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid max-w-[42.5rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
               {heroStats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>
@@ -247,18 +247,18 @@ const EventsPage = () => {
             <div ref={rail} className="relative mt-12 flex flex-col gap-20 md:pl-14">
               <span
                 aria-hidden
-                className="absolute bottom-0 left-[11px] top-2 hidden w-0.5 rounded-full bg-line-2 md:block"
+                className="absolute bottom-0 left-[0.6875rem] top-2 hidden w-0.5 rounded-full bg-line-2 md:block"
               />
               <span
                 aria-hidden
-                className="absolute left-[11px] top-2 hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-accent via-accent to-accent/30 md:block"
+                className="absolute left-[0.6875rem] top-2 hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-accent via-accent to-accent/30 md:block"
                 style={{ height: "calc(100% - 0.5rem)", transform: `scaleY(${fill})` }}
               />
               {groups.map(([year, list]) => (
                 <section key={year} aria-labelledby={`events-${year}`} className="relative">
                   <span
                     aria-hidden
-                    className="absolute -left-[51px] top-3 hidden size-4 rounded-full border-2 border-accent bg-base md:block"
+                    className="absolute -left-[3.1875rem] top-3 hidden size-4 rounded-full border-2 border-accent bg-base md:block"
                   />
                   <div className="mb-6 flex items-center gap-4 sm:mb-10">
                     <h2 id={`events-${year}`} className="text-h2 font-medium tabular-nums">
@@ -291,7 +291,11 @@ const EventsPage = () => {
             </Reveal>
             <div className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>*]:mb-3">
               {photos.map(({ e, src }, i) => (
-                <Reveal key={src} delay={(i % 4) * 60} className={cn("break-inside-avoid", i >= 8 && "max-sm:hidden")}>
+                <Reveal
+                  key={src}
+                  delay={(i % 4) * 60}
+                  className={cn("break-inside-avoid", i >= 8 && "max-sm:hidden")}
+                >
                   <Link to={eventPath(e)} className="group relative block overflow-hidden rounded-card">
                     <img
                       src={src}

@@ -32,7 +32,7 @@ const PreviewPage = () => {
         <title>Preview - {data?.post.title ?? "Draft"}</title>
         <meta name="robots" content="noindex, nofollow, noarchive" />
       </Helmet>
-      <div className="sticky top-[72px] z-40 border-b border-accent/30 bg-accent/[0.12] backdrop-blur lg:top-[88px]">
+      <div className="sticky top-[4.5rem] z-40 border-b border-accent/30 bg-accent/[0.12] backdrop-blur lg:top-[5.5rem]">
         <p className="wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm text-fg">
           <Eye aria-hidden className="size-4 text-accent" />
           <span className="font-medium">Preview</span>

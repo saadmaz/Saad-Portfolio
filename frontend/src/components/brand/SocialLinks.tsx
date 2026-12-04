@@ -5,7 +5,7 @@ import { BRAND_PATHS, type BrandId } from "@/lib/brand-icons";
 /** A filled brand mark (social profiles and share targets). */
 export function SocialIcon({ id, className }: { id: SocialId | BrandId; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={cn("size-[18px]", className)}>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={cn("size-[1.125rem]", className)}>
       <path fillRule="evenodd" d={BRAND_PATHS[id]} />
     </svg>
   );

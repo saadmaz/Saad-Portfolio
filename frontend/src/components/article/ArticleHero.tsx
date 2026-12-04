@@ -28,7 +28,7 @@ export function ArticleHero({
   const cover = coverOf(post) as Cover | null;
 
   return (
-    <section className="relative -mt-[72px] overflow-hidden lg:-mt-[88px]">
+    <section className="relative -mt-[4.5rem] overflow-hidden lg:-mt-[5.5rem]">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {cover?.url ? (
           <img
@@ -45,7 +45,7 @@ export function ArticleHero({
       </div>
 
       <div className="wrap relative flex flex-col items-center pb-12 pt-32 text-center md:pb-16 md:pt-44">
-        <div className="flex max-w-[860px] flex-col items-center gap-5 md:gap-6">
+        <div className="flex max-w-[53.75rem] flex-col items-center gap-5 md:gap-6">
           <div className="animate-rise">{breadcrumbs}</div>
           {notice}
           {eyebrow && (
@@ -58,7 +58,7 @@ export function ArticleHero({
             <RisingWords text={post.title} />
           </h1>
           {(post.subtitle || post.excerpt) && (
-            <p className="max-w-[680px] animate-rise text-pretty text-body-l text-fg-2 [animation-delay:400ms]">
+            <p className="max-w-[42.5rem] animate-rise text-pretty text-body-l text-fg-2 [animation-delay:400ms]">
               {post.subtitle || post.excerpt}
             </p>
           )}
@@ -68,7 +68,7 @@ export function ArticleHero({
 
       {cover?.url && (
         <figure className="wrap relative animate-rise pb-4 [animation-delay:600ms]">
-          <div className="mx-auto max-w-[1040px]">
+          <div className="mx-auto max-w-[65rem]">
             <Media
               asset={cover}
               alt={cover.alt || post.title}

@@ -56,7 +56,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
                   "hover:border-[rgb(var(--brand)/0.45)] hover:bg-[rgb(var(--brand)/0.12)] hover:text-[rgb(var(--brand))] focus-visible:text-[rgb(var(--brand))]",
                 )}
               >
-                <SocialIcon id={s.id as BrandId} className="size-[18px]" />
+                <SocialIcon id={s.id as BrandId} className="size-[1.125rem]" />
               </a>
             </li>
           );
@@ -66,7 +66,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
             type="button"
             onClick={copy}
             className={cn(
-              "inline-flex size-11 items-center justify-center gap-2 rounded-full border text-[13px] font-medium transition-colors duration-200 sm:w-auto sm:px-4",
+              "inline-flex size-11 items-center justify-center gap-2 rounded-full border text-[0.8125rem] font-medium transition-colors duration-200 sm:w-auto sm:px-4",
               copied
                 ? "border-live/40 bg-live/10 text-live"
                 : "border-line-2 bg-base/40 text-fg-2 hover:border-line-3 hover:bg-surface-2 hover:text-fg",
@@ -99,7 +99,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
               aria-label="More sharing options"
               className={cn(round, "hover:text-fg")}
             >
-              <Share className="size-[18px]" aria-hidden />
+              <Share className="size-[1.125rem]" aria-hidden />
             </button>
           </li>
         )}

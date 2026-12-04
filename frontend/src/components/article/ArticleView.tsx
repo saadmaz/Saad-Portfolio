@@ -131,7 +131,7 @@ export function ArticleView({ post, livePosts, preview = false }: ArticleViewPro
         }
         notice={
           post.unlisted && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-[13px] text-white/70">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-[0.8125rem] text-white/70">
               <EyeOff aria-hidden className="size-3.5" />
               Unlisted · only people with the link can see this
             </span>
@@ -152,7 +152,7 @@ export function ArticleView({ post, livePosts, preview = false }: ArticleViewPro
 
         <article
           ref={articleRef}
-          className="mx-auto w-full min-w-0 max-w-[780px] pb-8 sm:rounded-[28px] sm:border sm:border-line sm:bg-surface/30 sm:px-10 sm:pb-12 sm:pt-12 md:px-14 xl:col-start-2 xl:row-start-1"
+          className="mx-auto w-full min-w-0 max-w-[48.75rem] pb-8 sm:rounded-[28px] sm:border sm:border-line sm:bg-surface/30 sm:px-10 sm:pb-12 sm:pt-12 md:px-14 xl:col-start-2 xl:row-start-1"
         >
           <div className="mx-auto max-w-prose">
             {showNav && !(inlineToc && showToc) && (
@@ -236,10 +236,10 @@ export function ArticleView({ post, livePosts, preview = false }: ArticleViewPro
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.25),transparent_65%)]"
+            className="pointer-events-none absolute -right-24 -top-24 size-[28.75rem] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.25),transparent_65%)]"
           />
           <Reveal className="wrap relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
-            <div className="flex max-w-[640px] flex-col gap-4">
+            <div className="flex max-w-[40rem] flex-col gap-4">
               <span className="label flex items-center gap-2 text-fg-2">
                 <Mail aria-hidden className="size-4" /> Newsletter
               </span>
@@ -247,7 +247,7 @@ export function ArticleView({ post, livePosts, preview = false }: ArticleViewPro
                 New posts, <span className="font-light text-fg-2">straight to your inbox.</span>
               </h2>
             </div>
-            <SubscribeForm compact onAccent source="blog" className="w-full md:max-w-[460px]" />
+            <SubscribeForm compact onAccent source="blog" className="w-full md:max-w-[28.75rem]" />
           </Reveal>
         </section>
       )}

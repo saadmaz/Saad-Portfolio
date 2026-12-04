@@ -100,7 +100,7 @@ const SeriesPage = () => {
       {newsletter && (
         <section className="wrap pb-16 md:pb-20" aria-labelledby="series-subscribe">
           <div className="flex flex-col items-start gap-6 rounded-card border border-line-2 bg-surface p-6 md:flex-row md:items-center md:justify-between md:p-9">
-            <div className="flex max-w-[560px] flex-col gap-3">
+            <div className="flex max-w-[35rem] flex-col gap-3">
               <span className="label flex items-center gap-2 text-fg-3">
                 <Mail aria-hidden className="size-4" /> {newsletter.number} / {newsletter.label}
               </span>
@@ -113,7 +113,7 @@ const SeriesPage = () => {
               compact
               topics={[newsletter.id]}
               source={`series-${series.slug}`}
-              className="w-full md:max-w-[460px]"
+              className="w-full md:max-w-[28.75rem]"
             />
           </div>
         </section>

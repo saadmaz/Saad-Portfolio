@@ -80,7 +80,7 @@ function CopyBar({ block, label }: { block: HTMLElement; label: string }) {
         onClick={onCopy}
         aria-label={copied ? "Copied to clipboard" : label === "Code" ? "Copy code" : `Copy ${label} code`}
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium leading-none transition-colors duration-200",
+          "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium leading-none transition-colors duration-200",
           copied ? "bg-accent/[0.12] text-accent" : "text-fg-2 hover:bg-surface-2 hover:text-fg",
         )}
       >

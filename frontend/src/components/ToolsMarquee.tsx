@@ -85,7 +85,7 @@ function Row({ tools, reverse }: { tools: Tool[]; reverse?: boolean }) {
                   loading="lazy"
                   className="size-[clamp(36px,4.4vw,52px)] object-contain transition-transform duration-300 group-hover:scale-110"
                 />
-                <span className="px-2 text-center text-[13px] font-medium leading-tight text-fg-2 group-hover:text-fg">
+                <span className="px-2 text-center text-[0.8125rem] font-medium leading-tight text-fg-2 group-hover:text-fg">
                   {t.label}
                 </span>
               </div>

@@ -108,7 +108,7 @@ export function Reactions({ postId, disabled }: { postId: string; disabled?: boo
               disabled={disabled || pending === r.id}
               onClick={() => toggle(r.id)}
               className={cn(
-                "group relative flex h-[88px] flex-col justify-between overflow-hidden rounded-[14px] border p-3.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out",
+                "group relative flex h-[5.5rem] flex-col justify-between overflow-hidden rounded-[14px] border p-3.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out",
                 "active:scale-[0.97] disabled:cursor-default disabled:opacity-60",
                 on
                   ? "border-accent/45 bg-accent/[0.09] shadow-[0_6px_20px_-12px_rgb(var(--accent)/0.7)]"

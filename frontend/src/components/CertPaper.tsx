@@ -55,13 +55,13 @@ export function CertPaper({
             label={cert.issuer}
             className="size-10 rounded-[10px] border-[#1c1a17]/10 bg-white text-[#1c1a17]"
           />
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#1c1a17]/55">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-[#1c1a17]/55">
             {typeLabel(cert.type)}
           </span>
         </div>
         <div className="relative flex flex-1 flex-col gap-2">
           <span
-            className="font-mono text-[11px] uppercase tracking-[0.12em]"
+            className="font-mono text-[0.6875rem] uppercase tracking-[0.12em]"
             style={{ color: `color-mix(in srgb, ${color} 58%, #1c1a17)` }}
           >
             {cert.category || cert.issuer}
@@ -73,7 +73,7 @@ export function CertPaper({
             <span className="text-[#1c1a17]/55">Issued by</span>
             <span className="font-medium">{cert.issuer}</span>
             {cert.issue_date && (
-              <span className="font-mono text-[12px] text-[#1c1a17]/55">{monthYear(cert.issue_date)}</span>
+              <span className="font-mono text-[0.75rem] text-[#1c1a17]/55">{monthYear(cert.issue_date)}</span>
             )}
           </span>
           <span

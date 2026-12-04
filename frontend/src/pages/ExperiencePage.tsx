@@ -107,18 +107,18 @@ const ExperiencePage = () => {
       />
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Experience</span>}>
-        <div className="max-w-[820px]">
+        <div className="max-w-[51.25rem]">
           <div className="animate-rise">
             <Eyebrow>Work experience</Eyebrow>
           </div>
           <h1 className="mt-8 text-display-xl font-medium md:mt-10">
             <RisingWords text="Where I’ve" /> <RisingWords text="built" from={2} className="soft" />
           </h1>
-          <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
             {INTRO}
           </p>
           {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[680px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid max-w-[42.5rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>
@@ -236,7 +236,7 @@ const ExperiencePage = () => {
               <h2 id="experience-faq" className="mt-6 text-h2 font-medium">
                 The short <span className="soft">version</span>
               </h2>
-              <div className="mt-10 max-w-[820px] border-b border-line-2">
+              <div className="mt-10 max-w-[51.25rem] border-b border-line-2">
                 {faq.map(({ question, answer }, i) => (
                   <details key={question} open={i === 0} className="group border-t border-line-2 py-6">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-body-l font-medium [&::-webkit-details-marker]:hidden">
@@ -248,7 +248,7 @@ const ExperiencePage = () => {
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 max-w-[680px] text-fg-2">{answer}</p>
+                    <p className="mt-3 max-w-[42.5rem] text-fg-2">{answer}</p>
                   </details>
                 ))}
               </div>

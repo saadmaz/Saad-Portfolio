@@ -147,7 +147,7 @@ const TILE =
 const TILE_TITLE =
   "block text-[1.0625rem] font-medium leading-tight tracking-[-0.02em] md:text-[1.25rem] lg:text-[1.5rem]";
 const TILE_TOP = "contents md:flex md:items-center md:justify-between";
-const TILE_SUB = "mt-0.5 block text-[13px] md:mt-1.5 md:text-sm";
+const TILE_SUB = "mt-0.5 block text-[0.8125rem] md:mt-1.5 md:text-sm";
 
 /** Full-screen opener: a big promise, then three ways to reach me. */
 function ContactHero({
@@ -170,7 +170,7 @@ function ContactHero({
   return (
     <section
       aria-labelledby="contact-hero-heading"
-      className="relative -mt-[72px] flex min-h-[100svh] flex-col overflow-clip lg:-mt-[88px]"
+      className="relative -mt-[4.5rem] flex min-h-[100svh] flex-col overflow-clip lg:-mt-[5.5rem]"
     >
       <div
         aria-hidden
@@ -209,7 +209,7 @@ function ContactHero({
           </span>
         </h1>
 
-        <p className="mt-[clamp(16px,3svh,32px)] max-w-[720px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+        <p className="mt-[clamp(16px,3svh,32px)] max-w-[45rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
           {CONTACT_INTRO[0]}
         </p>
 
@@ -377,7 +377,7 @@ const ContactPage = () => {
             <h2 id="message-heading" className="text-h1 font-medium">
               Tell me what's <span className="soft">on your mind.</span>
             </h2>
-            <p className="max-w-[460px] text-fg-2">{CONTACT_INTRO[1]}</p>
+            <p className="max-w-[28.75rem] text-fg-2">{CONTACT_INTRO[1]}</p>
             <ul className="mt-2 flex flex-col gap-3 border-t border-line-2 pt-6">
               {[`Replies ${replyTime}`, "No perfectly written brief needed", "No mailing lists, ever"].map(
                 (t) => (
@@ -546,7 +546,7 @@ const ContactPage = () => {
                     )}
                   </div>
                   {/* Honeypot: hidden from people, bots fill it in. */}
-                  <label className="absolute -left-[9999px]" aria-hidden>
+                  <label className="absolute -left-[624.9375rem]" aria-hidden>
                     Website
                     <input
                       tabIndex={-1}
@@ -587,7 +587,7 @@ const ContactPage = () => {
                 What can we <span className="soft">work on?</span>
               </h2>
             </div>
-            <p className="max-w-[400px] text-fg-2">
+            <p className="max-w-[25rem] text-fg-2">
               A few things I spend my time doing. Not an exhaustive list, though. I'm open to interesting
               ideas.
             </p>
@@ -628,7 +628,7 @@ const ContactPage = () => {
                       <h3 className="relative text-[1.25rem] font-medium leading-snug tracking-[-0.02em] group-hover:text-accent lg:text-[1.375rem]">
                         {s.title}
                       </h3>
-                      <p className="relative text-[14px] leading-[1.6] text-fg-2">{s.body}</p>
+                      <p className="relative text-[0.875rem] leading-[1.6] text-fg-2">{s.body}</p>
                       <span className="relative mt-auto flex items-center justify-between gap-4 border-t border-line-2 pt-3 font-mono text-meta text-fg-3">
                         {proof[i]?.meta}
                         <ArrowUpRight
@@ -648,7 +648,7 @@ const ContactPage = () => {
       {/* Booking card */}
       <section aria-labelledby="call-heading" className="section screen theme-light border-t-0">
         <div className="wrap">
-          <Reveal className="theme-orange relative mx-auto max-w-[980px] overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#ff8a3d_0%,#ff5f00_42%,#d94a00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.55),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
+          <Reveal className="theme-orange relative mx-auto max-w-[61.25rem] overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#ff8a3d_0%,#ff5f00_42%,#d94a00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.55),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
             {/* Fine grid texture, faded toward the edges. */}
             <div
               aria-hidden
@@ -659,7 +659,7 @@ const ContactPage = () => {
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgb(255_255_255/0.28),transparent_70%),radial-gradient(ellipse_40%_60%_at_100%_100%,rgb(17_17_19/0.18),transparent_70%)]"
             />
-            <div className="relative mx-auto flex max-w-[640px] flex-col items-center gap-5">
+            <div className="relative mx-auto flex max-w-[40rem] flex-col items-center gap-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[rgb(17_17_19/0.15)] bg-[rgb(255_255_255/0.22)] px-3.5 py-1.5 text-sm font-medium shadow-[inset_0_1px_0_rgb(255_255_255/0.4)] backdrop-blur">
                 <CalendarDays aria-hidden className="size-4" /> Free · 30 minutes
               </span>
@@ -669,7 +669,7 @@ const ContactPage = () => {
               >
                 Prefer a conversation?
               </h2>
-              <p className="max-w-[520px] text-[15px] leading-relaxed text-fg-2 md:text-body-l">
+              <p className="max-w-[32.5rem] text-[0.9375rem] leading-relaxed text-fg-2 md:text-body-l">
                 Sometimes it's easier to talk things through than type out a whole brief. Grab a slot and
                 let's figure out what you're working on.
               </p>
@@ -710,10 +710,13 @@ const ContactPage = () => {
             </h2>
           </Reveal>
           <Reveal className="flow group relative mt-14">
-            <span aria-hidden className="absolute left-0 right-0 top-[19px] hidden h-px bg-line-2 md:block" />
             <span
               aria-hidden
-              className="absolute left-0 right-0 top-[18px] hidden h-[3px] origin-left scale-x-0 rounded-full bg-accent transition-transform duration-[1800ms] ease-[cubic-bezier(0.65,0,0.35,1)] group-data-[in=true]:scale-x-100 md:block"
+              className="absolute left-0 right-0 top-[1.1875rem] hidden h-px bg-line-2 md:block"
+            />
+            <span
+              aria-hidden
+              className="absolute left-0 right-0 top-[1.125rem] hidden h-[0.1875rem] origin-left scale-x-0 rounded-full bg-accent transition-transform duration-[1800ms] ease-[cubic-bezier(0.65,0,0.35,1)] group-data-[in=true]:scale-x-100 md:block"
             />
             <span aria-hidden className="flow__comet hidden md:block" />
             <ol className="relative grid gap-10 grid-cols-1 md:grid-cols-3">
@@ -732,7 +735,7 @@ const ContactPage = () => {
                   </span>
                   <div className="flow__body flex flex-col gap-4">
                     <h3 className="text-h3 font-medium">{s.title}</h3>
-                    <p className="max-w-[320px] text-fg-2">
+                    <p className="max-w-[20rem] text-fg-2">
                       {i === 0 ? `${s.body} Usually ${replyTime}.` : s.body}
                     </p>
                   </div>
@@ -766,7 +769,7 @@ const ContactPage = () => {
                     +
                   </span>
                 </summary>
-                <p className="mt-3 max-w-[640px] text-fg-2">{a}</p>
+                <p className="mt-3 max-w-[40rem] text-fg-2">{a}</p>
               </details>
             ))}
           </div>
@@ -776,12 +779,12 @@ const ContactPage = () => {
       {/* Sign-off card */}
       <section aria-labelledby="signoff-heading" className="section screen border-t-0">
         <div className="wrap">
-          <Reveal className="theme-orange relative mx-auto max-w-[980px] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ff7a26_0%,#ff5f00_50%,#e04e00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.5),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
+          <Reveal className="theme-orange relative mx-auto max-w-[61.25rem] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ff7a26_0%,#ff5f00_50%,#e04e00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.5),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_70%_at_100%_0%,rgb(255_255_255/0.22),transparent_70%),radial-gradient(ellipse_45%_60%_at_0%_100%,rgb(0_0_0/0.14),transparent_70%)]"
             />
-            <div className="relative mx-auto flex max-w-[640px] flex-col items-center gap-5">
+            <div className="relative mx-auto flex max-w-[40rem] flex-col items-center gap-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[rgb(17_17_19/0.2)] bg-[rgb(255_255_255/0.18)] px-3.5 py-1.5 text-sm font-medium backdrop-blur">
                 <PenLine aria-hidden className="size-4" /> Replies {replyTime}
               </span>
@@ -791,7 +794,7 @@ const ContactPage = () => {
               >
                 Made something interesting?
               </h2>
-              <p className="max-w-[520px] text-[15px] leading-relaxed text-fg-2 md:text-body-l">
+              <p className="max-w-[32.5rem] text-[0.9375rem] leading-relaxed text-fg-2 md:text-body-l">
                 I'd love to hear about it. A rough idea, a finished product or just a question, my inbox is
                 open.
               </p>
