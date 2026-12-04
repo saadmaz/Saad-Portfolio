@@ -22,7 +22,7 @@ import { articleTypeLabel, featuredPosts } from "@/lib/article-core";
 import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { PAGE_SEO, BASE_URL, homeSchemas } from "@/lib/seo-content";
-import portrait from "@/assets/profile-photo.webp";
+import portrait from "@/assets/hero-side.webp";
 import { resizedUrl } from "@/lib/images";
 
 function Hero({
