@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trophy,
   Users,
+  GraduationCap,
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
@@ -252,30 +253,28 @@ const AboutPage = () => {
           <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] animate-rise [animation-delay:300ms] md:max-w-none">
             <div
               aria-hidden
-              className="absolute left-1/2 top-[30%] aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.38),rgb(255_95_0/0.1)_52%,transparent_70%)]"
+              className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.45),transparent_70%)] blur-3xl"
             />
             <div
               aria-hidden
-              className="absolute left-1/2 top-[30%] aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/25"
+              className="absolute -inset-3 rounded-t-[999px] rounded-b-[2.25rem] border border-dashed border-accent/25"
             />
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-[30%] aspect-square w-[98%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/15"
-            />
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-[30%] aspect-square w-[125%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
-            />
-            <img
-              src={portrait}
-              alt="Saad Mazhar"
-              className="absolute inset-0 size-full object-contain object-bottom"
-            />
-            <div className="absolute -right-[4%] top-[6%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
+            <div className="relative size-full overflow-hidden rounded-t-[999px] rounded-b-[2rem] border border-accent/40 bg-[radial-gradient(ellipse_at_50%_22%,rgb(255_95_0/0.5),transparent_62%),linear-gradient(to_bottom,rgb(var(--surface-2)),rgb(var(--bg)))] shadow-[0_40px_90px_-40px_rgb(255_95_0/0.6),inset_0_1px_0_rgb(255_255_255/0.12)]">
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.07)_50%,transparent_65%)]"
+              />
+              <img
+                src={portrait}
+                alt="Saad Mazhar"
+                className="absolute inset-0 size-full object-cover object-[50%_100%] scale-[1.12] origin-bottom"
+              />
+            </div>
+            <div className="absolute -right-[4%] top-[7%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
               <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
               Developer & entrepreneur
             </div>
-            <div className="absolute -left-[8%] bottom-[28%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
+            <div className="absolute -left-[10%] bottom-[16%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
               <span className="size-2 rounded-full bg-accent" />
               CS undergraduate · Colombo
             </div>
@@ -284,23 +283,30 @@ const AboutPage = () => {
       </PageHero>
 
       {/* 2 · What I'm into */}
-      <section className="section screen theme-light border-t-0" aria-labelledby="into">
+      <section className="section screen border-t-0" aria-labelledby="into">
         <div className="wrap">
           <Reveal>
             <SectionHeader id="into" label="What I’m into" title="The things I" soft="keep coming back to" />
           </Reveal>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {INTO.map((t, i) => (
               <li key={t.title}>
                 <Reveal delay={i * 90} className="h-full">
-                  <div className="group flex h-full flex-col gap-3 rounded-[22px] border border-line-2 bg-surface/60 p-4 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-accent sm:gap-4 md:p-6">
-                    <span className="flex size-11 items-center justify-center rounded-[14px] bg-accent/[0.12] text-accent transition-colors group-hover:bg-accent group-hover:text-fg-inverse">
-                      <t.icon aria-hidden className="size-5" />
+                  <div className="card-frame card-hover group flex h-full flex-col gap-5 overflow-hidden p-6 md:p-8">
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgb(255_95_0/0.2),transparent_60%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    />
+                    <span className="relative flex items-start justify-between">
+                      <span className="flex size-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/[0.12] text-accent transition-colors group-hover:bg-accent group-hover:text-fg-inverse">
+                        <t.icon aria-hidden className="size-6" />
+                      </span>
+                      <span className="font-mono text-meta text-fg-3">{String(i + 1).padStart(2, "0")}</span>
                     </span>
-                    <h3 className="text-[1.0625rem] font-medium leading-snug tracking-[-0.02em] sm:text-[1.25rem]">
+                    <h3 className="relative text-[1.375rem] font-medium leading-snug tracking-[-0.02em]">
                       {t.title}
                     </h3>
-                    <p className="text-sm text-fg-2 sm:text-base">{t.body}</p>
+                    <p className="relative text-[1rem] leading-relaxed text-fg-2">{t.body}</p>
                   </div>
                 </Reveal>
               </li>
@@ -336,9 +342,12 @@ const AboutPage = () => {
           </Reveal>
           {stats.length > 0 && (
             <Reveal className="mt-12 md:mt-16">
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[rgb(17_17_19/0.2)] pt-8 md:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 {stats.map((s) => (
-                  <div key={s.label} className="flex flex-col-reverse gap-2">
+                  <div
+                    key={s.label}
+                    className="flex flex-col-reverse gap-3 rounded-[1.5rem] bg-[rgb(17_17_19/0.14)] p-5 md:p-7"
+                  >
                     <dt className="label text-fg-2">{s.label}</dt>
                     <dd className="text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.04em]">
                       <CountUp value={s.value} />
@@ -370,35 +379,40 @@ const AboutPage = () => {
                   }
                 />
               </Reveal>
-              <ol className="relative border-l border-line-2 pl-6 md:pl-8">
+              <ol className="flex flex-col gap-3">
                 {schools.map((e, i) => (
-                  <li key={e.id} className="relative pb-7 last:pb-0">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute -left-[1.9375rem] top-1.5 size-3 rounded-full border-2 md:-left-[2.4375rem]",
-                        e.is_current ? "border-accent bg-accent" : "border-line-3 bg-base",
-                      )}
-                    />
+                  <li key={e.id}>
                     <Reveal delay={i * 80}>
                       <Link
                         to={`/education/${schoolSlugOf(e)}`}
-                        className="group grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6"
+                        className={cn(
+                          "card-frame card-hover group flex items-center gap-4 p-4 md:gap-6 md:p-6",
+                          e.is_current && "border-accent/50 bg-accent/[0.06]",
+                        )}
                       >
-                        <span className="min-w-0">
-                          <span className="block text-[1.125rem] font-medium leading-snug transition-colors group-hover:text-accent md:text-[1.25rem]">
+                        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-line-2 bg-surface-2 md:size-16">
+                          {e.school_logo ? (
+                            <Mark src={e.school_logo} label={schoolNameOf(e)} className="size-8 md:size-9" />
+                          ) : (
+                            <GraduationCap aria-hidden className="size-6 text-fg-3" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[1.0625rem] font-medium leading-snug transition-colors group-hover:text-accent md:text-[1.25rem]">
                             {eduTitle(e)}
                           </span>
-                          <span className="mt-1 flex items-center gap-2 text-fg-2">
-                            {e.school_logo && (
-                              <Mark src={e.school_logo} label={schoolNameOf(e)} className="size-5" />
-                            )}
-                            {schoolNameOf(e)}
-                          </span>
+                          <span className="mt-1 block text-fg-2">{schoolNameOf(e)}</span>
                         </span>
-                        <span className="font-mono text-meta text-fg-3 sm:text-right">
+                        <span
+                          className={cn(
+                            "hidden shrink-0 rounded-full border px-3 py-1.5 font-mono text-meta sm:inline-block",
+                            e.is_current
+                              ? "border-accent/50 bg-accent/10 text-accent"
+                              : "border-line-2 text-fg-3",
+                          )}
+                        >
                           {eduPeriod(e)}
-                          {e.is_current && <span className="ml-2 text-accent">· Current</span>}
+                          {e.is_current && " · Current"}
                         </span>
                       </Link>
                     </Reveal>
@@ -408,20 +422,36 @@ const AboutPage = () => {
             </div>
 
             {languages.length > 0 && (
-              <Reveal className="flex flex-col gap-4 self-start rounded-[22px] border border-line-2 bg-surface/50 p-6 lg:sticky lg:top-32">
+              <Reveal className="card-frame flex flex-col gap-5 self-start p-6 md:p-7 lg:sticky lg:top-32">
                 <span className="label text-fg-3" id="languages">
                   Languages
                 </span>
-                <ul className="flex flex-col divide-y divide-line-2">
-                  {languages.map((l) => (
-                    <li
-                      key={l.id}
-                      className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0"
-                    >
-                      <span className="font-medium">{l.name}</span>
-                      <span className="text-right text-sm text-fg-2">{l.level}</span>
-                    </li>
-                  ))}
+                <ul className="flex flex-col gap-5">
+                  {languages.map((l) => {
+                    const lv = /native|bilingual/i.test(l.level)
+                      ? 5
+                      : /fluent|full/i.test(l.level)
+                        ? 4
+                        : /limited|basic|elementary/i.test(l.level)
+                          ? 2
+                          : 3;
+                    return (
+                      <li key={l.id} className="flex flex-col gap-2">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="font-medium">{l.name}</span>
+                          <span className="text-right text-sm text-fg-2">{l.level}</span>
+                        </span>
+                        <span aria-hidden className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <span
+                              key={n}
+                              className={cn("h-1.5 flex-1 rounded-full", n <= lv ? "bg-accent" : "bg-line-2")}
+                            />
+                          ))}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Reveal>
             )}
@@ -431,18 +461,14 @@ const AboutPage = () => {
 
       {/* 5 · Recognition */}
       {recognition.length > 0 && (
-        <section className="section screen theme-light border-t-0" aria-labelledby="recognition">
+        <section className="section screen border-t-0" aria-labelledby="recognition">
           <div className="wrap">
             <Reveal>
               <SectionHeader id="recognition" label="Recognition" title="A few things" soft="I’m proud of" />
             </Reveal>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {recognition.map((g, gi) => (
-                <Reveal
-                  key={g.key}
-                  delay={gi * 90}
-                  className="flex flex-col gap-4 rounded-[22px] border border-line-2 bg-surface/60 p-5 md:p-6"
-                >
+                <Reveal key={g.key} delay={gi * 90} className="card-frame flex flex-col gap-4 p-5 md:p-7">
                   <span className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-accent/[0.12] text-accent">
                       <g.icon aria-hidden className="size-5" />
@@ -523,8 +549,7 @@ const AboutPage = () => {
                     )}
                   </>
                 );
-                const cls =
-                  "group flex h-full items-start gap-4 rounded-[20px] border border-line-2 bg-surface/50 p-5 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/60";
+                const cls = "card-frame card-hover group flex h-full items-start gap-4 p-5 md:p-6";
                 return (
                   <li key={b.key}>
                     <Reveal delay={Math.min(i, 8) * 60} className="h-full">
@@ -547,7 +572,7 @@ const AboutPage = () => {
       {/* 7 · Moments */}
       {moments.length >= 3 && (
         <Gallery
-          className="theme-light border-t-0"
+          className="border-t-0"
           images={moments.map((m) => m.src)}
           alts={moments.map((m) => `Photo from ${m.title}`)}
           captions={moments.map((m) => m.title)}
@@ -578,10 +603,7 @@ const AboutPage = () => {
             <ul className="mt-10 grid grid-cols-1 gap-3 md:grid-cols-3">
               {now.map((n, i) => (
                 <li key={n.label}>
-                  <Reveal
-                    delay={i * 100}
-                    className="flex h-full flex-col gap-3 rounded-[22px] border border-line bg-surface/50 p-5"
-                  >
+                  <Reveal delay={i * 100} className="card-frame flex h-full flex-col gap-3 p-5 md:p-6">
                     <span className="flex items-center gap-2.5">
                       <span className="relative flex size-2.5">
                         <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-60 motion-reduce:animate-none" />
