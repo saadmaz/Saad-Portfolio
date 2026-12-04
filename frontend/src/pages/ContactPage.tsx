@@ -428,7 +428,7 @@ const ContactPage = () => {
                 <form onSubmit={submit} noValidate className="relative flex flex-col gap-7">
                   <fieldset>
                     <legend className="label mb-3 text-fg-3">What are you reaching out about?</legend>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-2">
                       {TOPICS.map((t) => {
                         const Icon = TOPIC_ICONS[t.id];
                         const active = topic.id === t.id;
@@ -439,7 +439,7 @@ const ContactPage = () => {
                             aria-pressed={active}
                             onClick={() => setTopic(t)}
                             className={cn(
-                              "flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm leading-tight [overflow-wrap:anywhere]",
+                              "flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm leading-tight",
                               choiceCls(active),
                             )}
                           >
@@ -466,7 +466,7 @@ const ContactPage = () => {
                       })}
                     </div>
                   </fieldset>
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
                     <Field
                       label="Your name"
                       name="name"
@@ -502,7 +502,7 @@ const ContactPage = () => {
                   {topic.kind === "event" && (
                     <div
                       key="event"
-                      className="grid animate-rise gap-4 [animation-duration:300ms] grid-cols-1 sm:grid-cols-2"
+                      className="grid animate-rise gap-4 [animation-duration:300ms] grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]"
                     >
                       <Field
                         label="Event date"
