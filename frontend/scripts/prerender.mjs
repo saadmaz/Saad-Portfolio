@@ -389,7 +389,7 @@ const orderedBy = (list, field) =>
 
 /** The bundled home portrait (hashed by Vite), preloaded so it paints with the first screen. */
 function homePortraitPreload() {
-  const file = readdirSync(join(DIST_DIR, "assets")).find((f) => /^profile-photo-[\w-]+\.webp$/.test(f));
+  const file = readdirSync(join(DIST_DIR, "assets")).find((f) => /^hero-side-[\w-]+\.webp$/.test(f));
   return file ? { href: `/assets/${file}` } : undefined;
 }
 
