@@ -48,19 +48,48 @@ function Hero({
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_78%_35%,rgb(255_95_0/0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_78%_35%,rgb(255_95_0/0.22),transparent_70%),radial-gradient(ellipse_40%_45%_at_12%_105%,rgb(255_95_0/0.1),transparent_70%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(var(--ink)/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--ink)/0.045)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_75%_at_72%_40%,black,transparent_75%)]"
       />
 
       {/* Everything above the stats band; the portrait and copy share it so nothing spills below the fold. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="wrap relative flex min-h-0 flex-1 flex-col justify-end pb-[clamp(16px,4svh,56px)] pt-[4.5rem] lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-12 lg:pb-0 lg:pt-[5.5rem]">
-          <img
-            src={portrait}
-            alt=""
-            aria-hidden
-            fetchPriority="high"
-            className="pointer-events-none absolute right-[-24%] top-[3rem] aspect-square h-[min(46%,96vw)] w-auto max-w-none opacity-75 [mask-image:linear-gradient(to_bottom,black_35%,transparent_80%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
-          />
+          <div className="contents lg:relative lg:col-start-2 lg:row-start-1 lg:block lg:h-full lg:min-h-0 lg:self-end lg:[container-type:size]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute bottom-0 left-1/2 hidden aspect-square w-[min(100cqw,100cqh)] origin-bottom -translate-x-1/2 scale-[1.32] lg:block"
+            >
+              <div className="absolute left-[53%] top-[44%] size-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.34),rgb(255_95_0/0.1)_52%,transparent_70%)]" />
+              <div className="absolute left-[53%] top-[44%] size-[54%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/25" />
+              <div className="absolute left-[53%] top-[44%] size-[76%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/15" />
+              <div className="absolute left-[53%] top-[44%] size-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line" />
+            </div>
+            <img
+              src={portrait}
+              alt=""
+              aria-hidden
+              fetchPriority="high"
+              className="pointer-events-none absolute right-[-24%] top-[3rem] aspect-square h-[min(46%,96vw)] w-auto max-w-none opacity-75 [mask-image:linear-gradient(to_bottom,black_35%,transparent_80%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:relative lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            />
+            <div
+              aria-hidden
+              className="absolute right-[2%] top-[16%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex"
+            >
+              <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
+              Open to collaborations
+            </div>
+            <div
+              aria-hidden
+              className="absolute bottom-[26%] left-0 hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex"
+            >
+              <span className="size-2 rounded-full bg-accent" />
+              Colombo, Sri Lanka
+            </div>
+          </div>
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
             <span className="mb-[clamp(12px,2.6svh,24px)] inline-flex w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 [@media(max-height:719px)]:hidden">
               <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
