@@ -646,7 +646,7 @@ const ContactPage = () => {
       </section>
 
       {/* Booking card */}
-      <section aria-labelledby="call-heading" className="section screen theme-light border-t-0">
+      <section aria-labelledby="call-heading" className="section theme-light border-t-0">
         <div className="wrap">
           <Reveal className="theme-orange relative mx-auto max-w-[61.25rem] overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#ff8a3d_0%,#ff5f00_42%,#d94a00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.55),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
             {/* Fine grid texture, faded toward the edges. */}
@@ -701,7 +701,7 @@ const ContactPage = () => {
       </section>
 
       {/* How it works */}
-      <section aria-labelledby="process-heading" className="section screen border-t-0">
+      <section aria-labelledby="process-heading" className="section border-t-0">
         <div className="wrap">
           <Reveal>
             <Eyebrow index="03">How it works</Eyebrow>
@@ -777,7 +777,7 @@ const ContactPage = () => {
       </section>
 
       {/* Sign-off card */}
-      <section aria-labelledby="signoff-heading" className="section screen border-t-0">
+      <section aria-labelledby="signoff-heading" className="section border-t-0">
         <div className="wrap">
           <Reveal className="theme-orange relative mx-auto max-w-[61.25rem] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ff7a26_0%,#ff5f00_50%,#e04e00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.5),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
             <div
