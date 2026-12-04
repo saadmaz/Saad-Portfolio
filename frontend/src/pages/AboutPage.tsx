@@ -35,7 +35,7 @@ import { schoolNameOf, schoolSlugOf } from "@/lib/schools";
 import { PAGE_SEO, BASE_URL } from "@/lib/seo-content";
 import { cn } from "@/lib/utils";
 import type { Education } from "@/types";
-import portrait from "@/assets/hero-side.webp";
+import portrait from "@/assets/about-portrait.webp";
 
 const sortKey = (date?: string | number) => {
   const t = typeof date === "number" ? new Date(date, 0, 1).getTime() : Date.parse(date ?? "");
@@ -219,18 +219,18 @@ const AboutPage = () => {
       {/* 1 · Hello */}
       <PageHero ambient band={<span className="truncate">Saad Mazhar · About</span>}>
         <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-16">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-[clamp(12px,2.4svh,28px)]">
             <div className="animate-rise">
               <Eyebrow>About</Eyebrow>
             </div>
-            <h1 className="text-display-xl font-medium">
+            <h1 className="text-[clamp(3.25rem,min(8.6vw,13.5svh),8.5rem)] font-medium leading-[0.92] tracking-[-0.05em]">
               <RisingWords text="Hey, I’m" /> <RisingWords text="Saad!" from={2} className="text-accent" />
             </h1>
-            <p className="max-w-[37.5rem] animate-rise text-h3 font-light leading-snug [animation-delay:300ms]">
+            <p className="max-w-[37.5rem] animate-rise text-[min(1.5rem,3.3svh)] font-light leading-snug [animation-delay:300ms]">
               I have a habit of turning <span className="text-accent">“wouldn’t it be cool if…”</span> into
               actual projects.
             </p>
-            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-4 text-body-l text-fg-2 [animation-delay:400ms]">
+            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-[clamp(8px,1.6svh,16px)] text-[min(1.1875rem,2.5svh)] leading-[1.55] text-fg-2 [animation-delay:400ms]">
               <p>
                 Sometimes it’s a startup, sometimes it’s a random app idea, sometimes it’s 2 AM and I’m
                 wondering if I can build something that probably doesn’t need to exist (yet).
@@ -249,33 +249,33 @@ const AboutPage = () => {
               <SocialLinks />
             </div>
           </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[22rem] animate-rise [animation-delay:300ms] md:max-w-none">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] animate-rise [animation-delay:300ms] md:max-w-none">
             <div
               aria-hidden
-              className="absolute left-[53%] top-[44%] size-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.38),rgb(255_95_0/0.1)_52%,transparent_70%)]"
+              className="absolute left-1/2 top-[30%] aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.38),rgb(255_95_0/0.1)_52%,transparent_70%)]"
             />
             <div
               aria-hidden
-              className="absolute left-[53%] top-[44%] size-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/25"
+              className="absolute left-1/2 top-[30%] aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/25"
             />
             <div
               aria-hidden
-              className="absolute left-[53%] top-[44%] size-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/15"
+              className="absolute left-1/2 top-[30%] aspect-square w-[98%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/15"
             />
             <div
               aria-hidden
-              className="absolute left-[53%] top-[44%] size-[100%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
+              className="absolute left-1/2 top-[30%] aspect-square w-[125%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
             />
             <img
               src={portrait}
               alt="Saad Mazhar"
-              className="absolute inset-0 size-full origin-bottom scale-[1.4] object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_70%,transparent_98%)]"
+              className="absolute inset-0 size-full object-contain object-bottom"
             />
-            <div className="absolute right-0 top-[4%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
+            <div className="absolute -right-[4%] top-[6%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
               <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
               Developer & entrepreneur
             </div>
-            <div className="absolute bottom-[24%] left-0 hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
+            <div className="absolute -left-[8%] bottom-[28%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
               <span className="size-2 rounded-full bg-accent" />
               CS undergraduate · Colombo
             </div>
