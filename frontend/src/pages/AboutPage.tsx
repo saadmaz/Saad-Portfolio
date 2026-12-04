@@ -35,7 +35,7 @@ import { schoolNameOf, schoolSlugOf } from "@/lib/schools";
 import { PAGE_SEO, BASE_URL } from "@/lib/seo-content";
 import { cn } from "@/lib/utils";
 import type { Education } from "@/types";
-import portrait from "@/assets/profile-photo.webp";
+import portrait from "@/assets/hero-side.webp";
 
 const sortKey = (date?: string | number) => {
   const t = typeof date === "number" ? new Date(date, 0, 1).getTime() : Date.parse(date ?? "");
@@ -218,7 +218,7 @@ const AboutPage = () => {
 
       {/* 1 · Hello */}
       <PageHero ambient band={<span className="truncate">Saad Mazhar · About</span>}>
-        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:gap-16">
+        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-16">
           <div className="flex flex-col gap-6">
             <div className="animate-rise">
               <Eyebrow>About</Eyebrow>
@@ -249,17 +249,35 @@ const AboutPage = () => {
               <SocialLinks />
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[18.75rem] animate-rise [animation-delay:300ms] md:max-w-[25rem]">
+          <div className="relative mx-auto aspect-square w-full max-w-[22rem] animate-rise [animation-delay:300ms] md:max-w-none">
             <div
               aria-hidden
-              className="absolute inset-[10%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.4),transparent_70%)] blur-3xl"
+              className="absolute left-[53%] top-[44%] size-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.38),rgb(255_95_0/0.1)_52%,transparent_70%)]"
             />
-            <div className="relative aspect-[4/5] animate-float overflow-hidden rounded-[28px] border border-line-2 bg-surface bg-[radial-gradient(ellipse_at_50%_30%,rgb(255_95_0/0.2),transparent_70%)] [animation-duration:7s]">
-              <img
-                src={portrait}
-                alt="Saad Mazhar"
-                className="absolute bottom-0 left-1/2 w-[135%] max-w-none -translate-x-1/2 mix-blend-lighten"
-              />
+            <div
+              aria-hidden
+              className="absolute left-[53%] top-[44%] size-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/25"
+            />
+            <div
+              aria-hidden
+              className="absolute left-[53%] top-[44%] size-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/15"
+            />
+            <div
+              aria-hidden
+              className="absolute left-[53%] top-[44%] size-[100%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
+            />
+            <img
+              src={portrait}
+              alt="Saad Mazhar"
+              className="absolute inset-0 size-full origin-bottom scale-[1.4] object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_70%,transparent_98%)]"
+            />
+            <div className="absolute right-0 top-[4%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
+              <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
+              Developer & entrepreneur
+            </div>
+            <div className="absolute bottom-[24%] left-0 hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
+              <span className="size-2 rounded-full bg-accent" />
+              CS undergraduate · Colombo
             </div>
           </div>
         </div>
