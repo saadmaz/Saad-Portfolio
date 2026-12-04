@@ -68,7 +68,7 @@ function Hero({
             </span>
             <h1 id="hero-heading" className="text-hero font-medium lg:text-hero-lg">
               {/* The name leads the H1: it's the query this page has to win. */}
-              <span className="mb-[clamp(8px,1.8svh,16px)] block font-mono text-meta font-normal text-fg-2">
+              <span className="mb-[clamp(8px,1.8svh,16px)] block font-mono tracking-normal text-meta font-normal text-fg-2">
                 Saad Mazhar
               </span>
               Building
