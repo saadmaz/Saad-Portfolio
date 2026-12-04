@@ -154,7 +154,7 @@ export function ProjectCard({
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5 md:p-6">
         <div className="flex items-center justify-between gap-4">
-          <span className="truncate font-mono text-meta text-fg-3">{projectMeta(project)}</span>
+          <span className="line-clamp-2 min-w-0 font-mono text-meta text-fg-3">{projectMeta(project)}</span>
           {arrow}
         </div>
         <h3 className="text-h3 font-medium transition-colors group-hover:text-accent">{project.title}</h3>

@@ -163,7 +163,7 @@ const ExperiencePage = () => {
                           <div className="flex items-center gap-3.5">
                             <Mark src={v.logo} label={v.name} className="size-11 rounded-[12px]" />
                             <div className="flex min-w-0 flex-col">
-                              <h3 className="truncate text-h3 font-medium">{v.name}</h3>
+                              <h3 className="line-clamp-2 text-h3 font-medium">{v.name}</h3>
                               <span className="font-mono text-meta text-fg-3">
                                 {[v.role, v.period].filter(Boolean).join(" · ")}
                               </span>
