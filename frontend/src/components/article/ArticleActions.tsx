@@ -11,7 +11,7 @@ import {
 } from "@/lib/prompts";
 
 const btn =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[0.8125rem] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 const quiet = "border-line-2 bg-base/40 text-fg-2 hover:border-line-3 hover:bg-surface-2 hover:text-fg";
 const done = "border-accent/40 bg-accent/10 text-accent";
 

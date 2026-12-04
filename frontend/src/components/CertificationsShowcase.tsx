@@ -62,7 +62,7 @@ export function CertificationsShowcase({ certs }: { certs: Certificate[] }) {
         <ul className="mt-[clamp(14px,2.6svh,24px)] flex flex-col gap-[clamp(10px,1.8svh,16px)] md:grid md:grid-cols-2 md:gap-x-8 lg:flex">
           {fields.map(([field, n], i) => (
             <li key={field} className={cn(i >= 4 && "hidden md:block")}>
-              <div className="flex items-baseline justify-between gap-4 text-[15px]">
+              <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
                 <span className="truncate text-fg">{field}</span>
                 <span className="font-mono text-meta text-fg-3">{n}</span>
               </div>
@@ -124,7 +124,7 @@ export function CertificationsShowcase({ certs }: { certs: Certificate[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Verify ${c.title} (opens in a new tab)`}
-                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-line-2 p-2 sm:px-3 sm:py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-fg-2 transition-colors duration-200 hover:border-accent/60 hover:text-accent md:right-4"
+                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-line-2 p-2 sm:px-3 sm:py-1.5 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-fg-2 transition-colors duration-200 hover:border-accent/60 hover:text-accent md:right-4"
                 >
                   <BadgeCheck className="size-3.5" aria-hidden />
                   <span className="hidden sm:inline">Verify</span>

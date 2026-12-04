@@ -73,7 +73,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="label text-fg-3">{label}</span>
-      <span className="text-[15px] leading-snug text-fg">{children}</span>
+      <span className="text-[0.9375rem] leading-snug text-fg">{children}</span>
     </div>
   );
 }
@@ -108,7 +108,7 @@ function SectionNav({ sections }: { sections: Section[] }) {
               <span
                 aria-hidden
                 className={cn(
-                  "font-mono text-[12px] leading-[1.6rem]",
+                  "font-mono text-[0.75rem] leading-[1.6rem]",
                   active === s.id ? "text-accent" : "text-fg-3",
                 )}
               >
@@ -140,7 +140,7 @@ function BrowserFrame({ src, alt, url }: { src?: string; alt: string; url?: stri
           <span className="size-2.5 rounded-full bg-fg/15" />
         </span>
         {host && (
-          <span className="mx-auto max-w-[60%] truncate rounded-full bg-base/60 px-4 py-1 font-mono text-[11px] text-fg-3">
+          <span className="mx-auto max-w-[60%] truncate rounded-full bg-base/60 px-4 py-1 font-mono text-[0.6875rem] text-fg-3">
             {host}
           </span>
         )}
@@ -236,7 +236,7 @@ const ProjectDetailPage = () => {
         {project.features.map((f) => (
           <li
             key={f}
-            className="flex gap-3 rounded-card border border-line bg-surface/40 p-4 text-[15px] leading-relaxed text-fg"
+            className="flex gap-3 rounded-card border border-line bg-surface/40 p-4 text-[0.9375rem] leading-relaxed text-fg"
           >
             <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent" strokeWidth={2.5} />
             {f}
@@ -300,13 +300,13 @@ const ProjectDetailPage = () => {
             </span>
             {c.wall && <p className="text-fg">{c.wall}</p>}
             {c.fix && (
-              <p className="border-l-2 border-live/50 pl-4 text-[15px]">
+              <p className="border-l-2 border-live/50 pl-4 text-[0.9375rem]">
                 <span className="label mr-2 text-live">Fix</span>
                 {c.fix}
               </p>
             )}
             {c.lesson && (
-              <p className="border-l-2 border-line-3 pl-4 text-[15px]">
+              <p className="border-l-2 border-line-3 pl-4 text-[0.9375rem]">
                 <span className="label mr-2 text-fg-3">Lesson</span>
                 {c.lesson}
               </p>
@@ -428,7 +428,7 @@ const ProjectDetailPage = () => {
             <ProjectPoster
               project={project}
               showTitle={false}
-              className="min-h-[180px] flex-1 rounded-[22px]"
+              className="min-h-[11.25rem] flex-1 rounded-[22px]"
             />
           )
         }
@@ -446,7 +446,7 @@ const ProjectDetailPage = () => {
           )}
         </nav>
         <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-[880px] flex-col gap-5">
+          <div className="flex max-w-[55rem] flex-col gap-5">
             <div className="flex flex-wrap items-center gap-2">
               <StageBadge stage={project.stage} />
               {project.is_ongoing && <Tag>Ongoing</Tag>}
@@ -464,7 +464,7 @@ const ProjectDetailPage = () => {
               )}
               {code && (
                 <Button href={code} variant="secondary" size="lg" icon={false}>
-                  <Github aria-hidden className="size-[18px]" />
+                  <Github aria-hidden className="size-[1.125rem]" />
                   View code
                 </Button>
               )}
@@ -574,7 +574,7 @@ const ProjectDetailPage = () => {
           )}
         </aside>
 
-        <article className="flex min-w-0 max-w-[720px] flex-col gap-20 text-body-l text-fg-2">
+        <article className="flex min-w-0 max-w-[45rem] flex-col gap-20 text-body-l text-fg-2">
           {sections.map((s, i) => (
             <Reveal key={s.id} className="flex flex-col gap-7">
               <h2 id={s.id} className="flex items-baseline gap-4 text-h2 font-medium text-fg">

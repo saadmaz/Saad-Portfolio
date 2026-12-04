@@ -133,11 +133,11 @@ function RoleJourney({ company }: { company: Company }) {
     <ol ref={ref} className="relative flex flex-col gap-6 pl-10 md:pl-14">
       <span
         aria-hidden
-        className="absolute bottom-2 left-[11px] top-2 w-0.5 rounded-full bg-line-2 md:left-[19px]"
+        className="absolute bottom-2 left-[0.6875rem] top-2 w-0.5 rounded-full bg-line-2 md:left-[1.1875rem]"
       />
       <span
         aria-hidden
-        className="absolute left-[11px] top-2 w-0.5 origin-top rounded-full bg-gradient-to-b from-accent to-accent/40 md:left-[19px]"
+        className="absolute left-[0.6875rem] top-2 w-0.5 origin-top rounded-full bg-gradient-to-b from-accent to-accent/40 md:left-[1.1875rem]"
         style={{ height: "calc(100% - 1rem)", transform: `scaleY(${fill})` }}
       />
       {company.roles.map((r, i) => (
@@ -316,7 +316,7 @@ const ExperienceDetailPage = () => {
           </Link>
         </nav>
         <div className="mt-8 flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex max-w-[820px] flex-col gap-6">
+          <div className="flex max-w-[51.25rem] flex-col gap-6">
             <div className="flex animate-rise flex-wrap items-center gap-2 [animation-delay:100ms]">
               {current && (
                 <span className="label inline-flex h-7 items-center gap-2 rounded-full border border-live/25 bg-live/10 px-2.5 text-live">
@@ -371,7 +371,7 @@ const ExperienceDetailPage = () => {
               <img
                 src={resizedUrl(company.illustration, 680)}
                 alt=""
-                className="relative size-[220px] animate-float object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.6)] md:size-[340px]"
+                className="relative size-[13.75rem] animate-float object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.6)] md:size-[21.25rem]"
               />
             </div>
           )}
@@ -560,11 +560,11 @@ const ExperienceDetailPage = () => {
           >
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-20 -top-20 size-[480px] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.25),transparent_65%)]"
+              className="pointer-events-none absolute -right-20 -top-20 size-[30rem] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.25),transparent_65%)]"
             />
             <div className="wrap relative">
               <Reveal>
-                <figure className="mx-auto flex max-w-[900px] flex-col items-center gap-8 text-center">
+                <figure className="mx-auto flex max-w-[56.25rem] flex-col items-center gap-8 text-center">
                   <Quote aria-hidden className="size-12 text-fg/30" />
                   <blockquote className="text-h2 font-medium leading-snug text-fg md:text-[2.5rem] md:leading-[1.2]">
                     “{company.testimonial.quote}”
@@ -642,7 +642,7 @@ const ExperienceDetailPage = () => {
             >
               <div
                 aria-hidden
-                className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.18),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
+                className="pointer-events-none absolute -right-24 -top-24 size-[26.25rem] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.18),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
               />
               <div className="relative flex flex-col gap-5">
                 <span className="label text-fg-3">Next stop</span>

@@ -226,11 +226,11 @@ const AboutPage = () => {
             <h1 className="text-display-xl font-medium">
               <RisingWords text="Hey, I’m" /> <RisingWords text="Saad!" from={2} className="text-accent" />
             </h1>
-            <p className="max-w-[600px] animate-rise text-h3 font-light leading-snug [animation-delay:300ms]">
+            <p className="max-w-[37.5rem] animate-rise text-h3 font-light leading-snug [animation-delay:300ms]">
               I have a habit of turning <span className="text-accent">“wouldn’t it be cool if…”</span> into
               actual projects.
             </p>
-            <div className="flex max-w-[600px] animate-rise flex-col gap-4 text-body-l text-fg-2 [animation-delay:400ms]">
+            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-4 text-body-l text-fg-2 [animation-delay:400ms]">
               <p>
                 Sometimes it’s a startup, sometimes it’s a random app idea, sometimes it’s 2 AM and I’m
                 wondering if I can build something that probably doesn’t need to exist (yet).
@@ -249,7 +249,7 @@ const AboutPage = () => {
               <SocialLinks />
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[300px] animate-rise [animation-delay:300ms] md:max-w-[400px]">
+          <div className="relative mx-auto w-full max-w-[18.75rem] animate-rise [animation-delay:300ms] md:max-w-[25rem]">
             <div
               aria-hidden
               className="absolute inset-[10%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.4),transparent_70%)] blur-3xl"
@@ -298,13 +298,13 @@ const AboutPage = () => {
             <SectionHeader id="story" label="My story" title="How I" soft="got here" />
           </Reveal>
           <Reveal>
-            <p className="max-w-[1000px] text-[clamp(1.6rem,3.4vw,3rem)] font-medium leading-[1.2] tracking-[-0.025em]">
+            <p className="max-w-[62.5rem] text-[clamp(1.6rem,3.4vw,3rem)] font-medium leading-[1.2] tracking-[-0.025em]">
               I’m a computer science undergraduate and the founder of <Mark_>TankSudda</Mark_> and{" "}
               <Mark_>Stopwash</Mark_>. I’ve been writing software for {WORDS[yearsBuilding] ?? yearsBuilding}{" "}
               years and <Mark_>selling it for three</Mark_>.
             </p>
           </Reveal>
-          <Reveal className="mt-8 grid max-w-[1000px] grid-cols-1 gap-6 text-body-l text-fg-2 md:mt-10 md:grid-cols-2">
+          <Reveal className="mt-8 grid max-w-[62.5rem] grid-cols-1 gap-6 text-body-l text-fg-2 md:mt-10 md:grid-cols-2">
             <p>
               Outside the code I host and speak at tech events across Sri Lanka, from small meetups to packed
               summits.
@@ -358,7 +358,7 @@ const AboutPage = () => {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute -left-[31px] top-1.5 size-3 rounded-full border-2 md:-left-[39px]",
+                        "absolute -left-[1.9375rem] top-1.5 size-3 rounded-full border-2 md:-left-[2.4375rem]",
                         e.is_current ? "border-accent bg-accent" : "border-line-3 bg-base",
                       )}
                     />
@@ -550,7 +550,7 @@ const AboutPage = () => {
             <Eyebrow>Currently</Eyebrow>
             <p
               id="now"
-              className="mt-6 max-w-[980px] text-[clamp(1.6rem,3.6vw,3rem)] font-medium leading-[1.2] tracking-[-0.025em]"
+              className="mt-6 max-w-[61.25rem] text-[clamp(1.6rem,3.6vw,3rem)] font-medium leading-[1.2] tracking-[-0.025em]"
             >
               Building products, exploring AI, working on startups and trying to turn a few more ideas into{" "}
               <span className="text-accent">reality.</span>
@@ -584,9 +584,9 @@ const AboutPage = () => {
             </h2>
             <Link
               to="/contact"
-              className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[15px] font-medium text-[#fff] transition-transform hover:-translate-y-0.5"
+              className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-[#fff] transition-transform hover:-translate-y-0.5"
             >
-              Get in touch <ArrowUpRight aria-hidden className="size-[18px]" />
+              Get in touch <ArrowUpRight aria-hidden className="size-[1.125rem]" />
             </Link>
           </Reveal>
         </div>

@@ -92,7 +92,7 @@ function Orbit({ skills }: { skills: Item[] }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute right-[-12%] top-1/2 hidden size-[620px] -translate-y-1/2 opacity-80 lg:block xl:right-[-4%]"
+      className="pointer-events-none absolute right-[-12%] top-1/2 hidden size-[38.75rem] -translate-y-1/2 opacity-80 lg:block xl:right-[-4%]"
     >
       <div className="absolute inset-[30%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.35),transparent_70%)] blur-2xl" />
       {rings.map((ring, r) => {
@@ -213,7 +213,7 @@ function SkillPanel({ skill, usage, onClose }: { skill: Item; usage?: SkillUsage
         onClick={onClose}
         className="absolute inset-0 animate-rise bg-black/60 backdrop-blur-sm [animation-duration:250ms]"
       />
-      <aside className="relative flex h-full w-full max-w-[440px] animate-slide-in flex-col overflow-y-auto border-l border-line-2 bg-base">
+      <aside className="relative flex h-full w-full max-w-[27.5rem] animate-slide-in flex-col overflow-y-auto border-l border-line-2 bg-base">
         <div
           className="relative overflow-hidden p-6 pb-8 md:p-8"
           style={{ background: `linear-gradient(160deg, ${lvl.color}33, transparent 70%)` }}
@@ -422,19 +422,19 @@ const SkillsPage = () => {
       {/* 1 · Hero */}
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Skills</span>}>
         <Orbit skills={items} />
-        <div className="relative max-w-[720px]">
+        <div className="relative max-w-[45rem]">
           <div className="animate-rise">
             <Eyebrow>Skills</Eyebrow>
           </div>
           <h1 className="mt-8 text-display-xl font-medium md:mt-10">
             <RisingWords text="Tech stack" /> <RisingWords text="& skills" from={2} className="soft" />
           </h1>
-          <p className="mt-8 max-w-[560px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+          <p className="mt-8 max-w-[35rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
             The tools I reach for every day, the ones I’m strong in, and the ones I’m still learning. Click
             any tool to see where I’ve used it.
           </p>
           {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[640px] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>
@@ -511,7 +511,7 @@ const SkillsPage = () => {
                       aria-selected={category === c}
                       onClick={() => setCategory(c)}
                       className={cn(
-                        "shrink-0 whitespace-nowrap px-4 pb-3 pt-1 text-[15px] transition-colors",
+                        "shrink-0 whitespace-nowrap px-4 pb-3 pt-1 text-[0.9375rem] transition-colors",
                         category === c ? "font-medium text-fg" : "text-fg-3 hover:text-fg",
                       )}
                     >
@@ -550,7 +550,7 @@ const SkillsPage = () => {
                       );
                     })}
                   </div>
-                  <label className="relative flex items-center md:w-[260px]">
+                  <label className="relative flex items-center md:w-[16.25rem]">
                     <span className="sr-only">Search skills</span>
                     <Search aria-hidden className="pointer-events-none absolute left-3.5 size-4 text-fg-3" />
                     <input
@@ -582,7 +582,10 @@ const SkillsPage = () => {
                       <li
                         key={s.category + s.name}
                         // Phones show the first dozen until "Show all"; wider screens show everything.
-                        className={cn("animate-rise", i >= 12 && !expanded.has("explorer") && "max-sm:hidden")}
+                        className={cn(
+                          "animate-rise",
+                          i >= 12 && !expanded.has("explorer") && "max-sm:hidden",
+                        )}
                         style={{ animationDelay: `${Math.min(i, 18) * 25}ms` }}
                       >
                         <button
@@ -600,14 +603,14 @@ const SkillsPage = () => {
                               className="size-full text-sm text-fg-2 transition-transform duration-300 group-hover:scale-110"
                             />
                           </span>
-                          <span className="w-full truncate text-[15px] font-medium">{s.name}</span>
+                          <span className="w-full truncate text-[0.9375rem] font-medium">{s.name}</span>
                           <span
-                            className="font-mono text-[11px] uppercase tracking-wider"
+                            className="font-mono text-[0.6875rem] uppercase tracking-wider"
                             style={{ color: tint(lvl.color) }}
                           >
                             {lvl.label}
                           </span>
-                          <span className="font-mono text-[11px] text-fg-3">
+                          <span className="font-mono text-[0.6875rem] text-fg-3">
                             {yearsOf(s) ? `${yearsOf(s)} yr${yearsOf(s) > 1 ? "s" : ""}` : "New"}
                             {count > 0 && ` · used ${count}×`}
                           </span>
@@ -641,16 +644,16 @@ const SkillsPage = () => {
           </div>
           <div className="wrap overflow-x-auto pb-4 [scrollbar-width:thin]">
             <Reveal className="group relative flex min-w-max gap-4 pt-10 md:gap-6">
-              <span aria-hidden className="absolute inset-x-0 top-[13px] h-px bg-line-2" />
+              <span aria-hidden className="absolute inset-x-0 top-[0.8125rem] h-px bg-line-2" />
               <span
                 aria-hidden
-                className="absolute inset-x-0 top-[12px] h-[3px] origin-left scale-x-0 rounded-full bg-gradient-to-r from-accent/40 via-accent to-accent transition-transform duration-[1600ms] ease-out group-data-[in=true]:scale-x-100"
+                className="absolute inset-x-0 top-[0.75rem] h-[0.1875rem] origin-left scale-x-0 rounded-full bg-gradient-to-r from-accent/40 via-accent to-accent transition-transform duration-[1600ms] ease-out group-data-[in=true]:scale-x-100"
               />
               {byYear.map(([year, list], yi) => (
-                <div key={year} className="relative flex w-[200px] shrink-0 flex-col gap-4">
+                <div key={year} className="relative flex w-[12.5rem] shrink-0 flex-col gap-4">
                   <span
                     aria-hidden
-                    className="absolute -top-[33px] left-0 size-3 rounded-full border-2 border-accent bg-base opacity-0 transition-opacity duration-500 group-data-[in=true]:opacity-100"
+                    className="absolute -top-[2.0625rem] left-0 size-3 rounded-full border-2 border-accent bg-base opacity-0 transition-opacity duration-500 group-data-[in=true]:opacity-100"
                     style={{ transitionDelay: `${yi * 140}ms` }}
                   />
                   <span className="text-display-m font-medium leading-none">{year}</span>
@@ -662,7 +665,7 @@ const SkillsPage = () => {
                         className="flex translate-y-3 items-center gap-2.5 rounded-xl border border-line bg-surface/60 px-3 py-2 opacity-0 transition-[opacity,transform] duration-500 group-data-[in=true]:translate-y-0 group-data-[in=true]:opacity-100"
                         style={{ transitionDelay: `${yi * 140 + i * 60 + 200}ms` }}
                       >
-                        <span className="size-5 shrink-0 text-[10px] text-fg-3">
+                        <span className="size-5 shrink-0 text-[0.625rem] text-fg-3">
                           <Logo skill={s} className="size-full" />
                         </span>
                         <span className="truncate text-sm">{s.name}</span>
@@ -727,7 +730,7 @@ const SkillsPage = () => {
                             onMouseEnter={(e) => (e.currentTarget.style.borderColor = l.color)}
                             onMouseLeave={(e) => (e.currentTarget.style.borderColor = "")}
                           >
-                            <span className="size-6 shrink-0 rounded-full bg-surface p-1 text-[9px] text-fg-3">
+                            <span className="size-6 shrink-0 rounded-full bg-surface p-1 text-[0.5625rem] text-fg-3">
                               <Logo skill={s} className="size-full" />
                             </span>
                             <span className="min-w-0 truncate">{s.name}</span>
@@ -785,9 +788,9 @@ const SkillsPage = () => {
             </h2>
             <Link
               to="/contact"
-              className="inline-flex h-[52px] shrink-0 items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5"
+              className="inline-flex h-[3.25rem] shrink-0 items-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-transform hover:-translate-y-0.5"
             >
-              Let’s talk <ArrowUpRight aria-hidden className="size-[18px]" />
+              Let’s talk <ArrowUpRight aria-hidden className="size-[1.125rem]" />
             </Link>
           </Reveal>
         </div>

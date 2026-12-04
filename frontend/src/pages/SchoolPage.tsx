@@ -113,7 +113,7 @@ const SchoolPage = () => {
               className="size-20 shrink-0 animate-rise rounded-2xl border border-line-2 bg-white object-contain p-2 md:size-28"
             />
           )}
-          <div className="flex max-w-[820px] flex-col gap-4">
+          <div className="flex max-w-[51.25rem] flex-col gap-4">
             <h1 className="text-display-l font-medium">{fullName}</h1>
             <p className="animate-rise text-body-l text-fg-2 [animation-delay:300ms]">
               {[program, period].filter(Boolean).join(" · ")}
@@ -139,7 +139,7 @@ const SchoolPage = () => {
             {paragraphs.length > 0 && (
               <Reveal>
                 <SectionHeader id="story" label="Overview" title="My time" soft="there" />
-                <div className="flex max-w-[680px] flex-col gap-4 text-body-l text-fg-2">
+                <div className="flex max-w-[42.5rem] flex-col gap-4 text-body-l text-fg-2">
                   {paragraphs.map((p) => (
                     <p key={p} className="whitespace-pre-line">
                       {p}

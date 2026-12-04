@@ -52,7 +52,7 @@ function PromptList({
     <div className="flex flex-col gap-3">
       {groupByStage(prompts).map((group, gi) => (
         <div key={`${group.stage}-${gi}`}>
-          {group.stage && <p className="mb-1.5 text-[13px] font-medium text-fg-2">{group.stage}</p>}
+          {group.stage && <p className="mb-1.5 text-[0.8125rem] font-medium text-fg-2">{group.stage}</p>}
           <ol className="flex flex-col gap-0.5 border-l border-line-2">
             {group.items.map((p) => (
               <li key={p.id}>
@@ -65,7 +65,7 @@ function PromptList({
                   <span
                     aria-hidden
                     className={cn(
-                      "font-mono text-[12px] leading-[1.6rem]",
+                      "font-mono text-[0.75rem] leading-[1.6rem]",
                       active === p.id ? "text-accent" : "text-fg-3",
                     )}
                   >

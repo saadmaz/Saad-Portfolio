@@ -101,7 +101,7 @@ export function ProjectPoster({
           </span>
         )}
         {stack.length > 0 && (
-          <span className="truncate font-mono text-[11px] uppercase tracking-[0.08em] text-fg/45">
+          <span className="truncate font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-fg/45">
             {stack.join(" · ")}
           </span>
         )}
@@ -186,14 +186,14 @@ export function ProjectFeature({ project }: { project: Project }) {
         <Media
           src={img}
           alt={project.altText || project.title}
-          className="aspect-[16/10] rounded-[20px] md:aspect-auto md:min-h-[440px]"
+          className="aspect-[16/10] rounded-[20px] md:aspect-auto md:min-h-[27.5rem]"
           imgClassName="object-top"
           priority
         />
       ) : (
         <ProjectPoster
           project={project}
-          className="aspect-[16/10] rounded-[20px] md:aspect-auto md:min-h-[440px]"
+          className="aspect-[16/10] rounded-[20px] md:aspect-auto md:min-h-[27.5rem]"
         />
       )}
       <div className="flex flex-col gap-6 p-5 md:p-8 lg:p-10">
@@ -259,7 +259,7 @@ export function ProjectTile({ project, tabIndex }: { project: Project; tabIndex?
         <span className="notch" aria-hidden />
         <span
           aria-hidden
-          className="absolute bottom-0 right-0 flex size-[68px] items-center justify-center rounded-full bg-fg text-base transition-colors duration-200 group-hover:bg-accent group-hover:text-white"
+          className="absolute bottom-0 right-0 flex size-[4.25rem] items-center justify-center rounded-full bg-fg text-base transition-colors duration-200 group-hover:bg-accent group-hover:text-white"
         >
           <ArrowUpRight className="size-6 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
@@ -285,7 +285,7 @@ export function ProjectTile({ project, tabIndex }: { project: Project; tabIndex?
 export function EventCard({ event, className }: { event: Event; className?: string }) {
   const cover = event.image || event.images?.[0];
   return (
-    <Link to={eventPath(event)} className={cn("group flex flex-col gap-[18px]", className)}>
+    <Link to={eventPath(event)} className={cn("group flex flex-col gap-[1.125rem]", className)}>
       <div className="relative">
         {cover ? (
           <Media src={cover} alt={eventPhotoAlt(event, cover)} className="aspect-video" />
@@ -345,7 +345,7 @@ export function Row({
 }) {
   const body = (
     <>
-      {lead && <span className="font-mono text-meta text-fg-3 md:w-[160px] md:shrink-0">{lead}</span>}
+      {lead && <span className="font-mono text-meta text-fg-3 md:w-[10rem] md:shrink-0">{lead}</span>}
       <div className="flex min-w-0 flex-1 items-center gap-4">
         {mark}
         <div className="min-w-0">
@@ -358,7 +358,7 @@ export function Row({
       {(trail || to || href) && (
         <div className="flex items-center justify-between gap-6 md:shrink-0 md:justify-end md:gap-8">
           {trail && (
-            <span className="font-mono text-meta text-fg-3 md:min-w-[128px] md:text-right">{trail}</span>
+            <span className="font-mono text-meta text-fg-3 md:min-w-[8rem] md:text-right">{trail}</span>
           )}
           {(to || href) && <span className="ml-auto md:ml-0">{arrow}</span>}
         </div>

@@ -108,7 +108,11 @@ export function Stat({ value, label, className }: { value: ReactNode; label: str
 /** Segmented meter, e.g. skill or language level. */
 export function Meter({ value, max = 4, className }: { value: number; max?: number; className?: string }) {
   return (
-    <span className={cn("inline-flex gap-[3px]", className)} aria-label={`${value} of ${max}`} role="img">
+    <span
+      className={cn("inline-flex gap-[0.1875rem]", className)}
+      aria-label={`${value} of ${max}`}
+      role="img"
+    >
       {Array.from({ length: max }, (_, i) => (
         <span key={i} className={cn("h-1 w-2.5 rounded-full", i < value ? "bg-accent" : "bg-line-3")} />
       ))}
@@ -253,7 +257,7 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "relative -mt-[72px] flex min-h-[100svh] flex-col overflow-hidden lg:-mt-[88px]",
+        "relative -mt-[4.5rem] flex min-h-[100svh] flex-col overflow-hidden lg:-mt-[5.5rem]",
         className,
       )}
     >
@@ -279,7 +283,7 @@ export function PageHero({
         )}
       >
         <div className={cn("flex flex-col", centered && "items-center")}>{children}</div>
-        {media && <div className="relative flex min-h-[160px] flex-1 flex-col">{media}</div>}
+        {media && <div className="relative flex min-h-[10rem] flex-1 flex-col">{media}</div>}
       </div>
       <div className="relative shrink-0 border-t border-line bg-base/60 backdrop-blur-sm">
         <div className="wrap flex items-center justify-between gap-6 py-[clamp(14px,2.6svh,24px)]">
@@ -358,7 +362,7 @@ export function PageHeader({
         {aside && <div className="animate-rise [animation-delay:450ms]">{aside}</div>}
       </div>
       {intro && (
-        <p className="mt-8 max-w-[640px] animate-rise text-body-l text-fg-2 [animation-delay:350ms] md:mt-10">
+        <p className="mt-8 max-w-[40rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms] md:mt-10">
           {intro}
         </p>
       )}
@@ -442,8 +446,10 @@ export function Field({
   optional,
 }: FieldProps) {
   const cls = cn(
-    "w-full rounded-xl border bg-base/60 px-4 text-[15px] text-fg placeholder:text-fg-3 transition-[border-color,background-color,box-shadow] duration-200 focus:bg-base/80 focus:outline-none focus:ring-4",
-    error ? "border-danger focus:ring-danger/10" : "border-line-2 hover:border-line-3 focus:border-accent focus:ring-accent/10",
+    "w-full rounded-xl border bg-base/60 px-4 text-[0.9375rem] text-fg placeholder:text-fg-3 transition-[border-color,background-color,box-shadow] duration-200 focus:bg-base/80 focus:outline-none focus:ring-4",
+    error
+      ? "border-danger focus:ring-danger/10"
+      : "border-line-2 hover:border-line-3 focus:border-accent focus:ring-accent/10",
   );
   return (
     <label className="flex flex-col gap-2.5">
@@ -460,7 +466,7 @@ export function Field({
           required={required}
           rows={5}
           maxLength={maxLength}
-          className={cn(cls, "min-h-[140px] resize-y py-3.5 leading-relaxed")}
+          className={cn(cls, "min-h-[8.75rem] resize-y py-3.5 leading-relaxed")}
         />
       ) : (
         <input

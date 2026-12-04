@@ -17,7 +17,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
 };
 
 const btn =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium leading-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium leading-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
 /** Host elements CmsContent inserts into a `[data-prompt]` block for this card. */
 export interface PromptHosts {
@@ -135,7 +135,7 @@ export function PromptCard({ prompt, hosts }: { prompt: ArticlePrompt; hosts: Pr
       {customising &&
         createPortal(
           <div id={panelId} className="prompt-vars-panel">
-            <p className="text-[13px] text-fg-3">
+            <p className="text-[0.8125rem] text-fg-3">
               Fill in what applies to you. Blank fields keep their placeholder. Nothing you type leaves this
               page.
             </p>
@@ -207,7 +207,7 @@ function VariableInput({
   const id = useId();
   return (
     <label htmlFor={id} className="flex flex-col gap-1">
-      <span className="font-mono text-[11px] uppercase tracking-wider text-fg-3">{name}</span>
+      <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-fg-3">{name}</span>
       <input
         id={id}
         type="text"
@@ -249,7 +249,7 @@ function CollapseToggle({ block, content }: { block: HTMLElement; content: HTMLE
         // Collapsing a long prompt would otherwise leave the reader far below it.
         if (open) block.scrollIntoView({ block: "start", behavior: "smooth" });
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
+      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-medium text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
     >
       {open ? "Show less" : "Show full prompt"}
       <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />

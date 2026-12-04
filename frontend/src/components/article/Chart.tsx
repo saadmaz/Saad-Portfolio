@@ -33,7 +33,12 @@ export function Chart({ type, data, title }: { type: "bar" | "line"; data: Chart
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / 0.08)" />
-            <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" className="fill-fg-3 font-mono text-[11px]">
+            <text
+              x={pad.left - 8}
+              y={y(t) + 4}
+              textAnchor="end"
+              className="fill-fg-3 font-mono text-[0.6875rem]"
+            >
               {fmt(t)}
             </text>
           </g>
@@ -44,7 +49,7 @@ export function Chart({ type, data, title }: { type: "bar" | "line"; data: Chart
             x={pad.left + band * i + band / 2}
             y={H - pad.bottom + 18}
             textAnchor="middle"
-            className="fill-fg-3 font-mono text-[11px]"
+            className="fill-fg-3 font-mono text-[0.6875rem]"
           >
             {label.length > 10 ? `${label.slice(0, 9)}…` : label}
           </text>

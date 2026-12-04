@@ -117,6 +117,8 @@
     @apply bg-base text-fg antialiased;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* Wide screens: grow the rem so type, spacing and the content column scale together (16px up to 1920px, 26px at ~3400px). */
+    font-size: clamp(16px, calc(16px + (100vw - 1920px) * 0.0066), 26px);
   }
   body {
     @apply bg-base font-sans text-[1rem] leading-relaxed text-fg;
@@ -1144,18 +1146,41 @@
     flow-travel var(--loop) linear var(--loop-start) infinite;
 }
 @keyframes flow-comet {
-  0% { left: 0; opacity: 0; }
-  8% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { left: 100%; opacity: 0; }
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
 }
 /* Travels during the first 72% of each loop, then rests out of sight. */
 @keyframes flow-travel {
-  0% { left: 0; opacity: 0; }
-  5% { opacity: 1; }
-  68% { opacity: 1; }
-  72% { left: 100%; opacity: 0; }
-  100% { left: 100%; opacity: 0; }
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+  }
+  72% {
+    left: 100%;
+    opacity: 0;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
 }
 .flow__dot {
   transition:
@@ -1189,13 +1214,28 @@
     flow-ripple var(--loop) ease-out calc(var(--loop-start) + var(--t, 0ms)) infinite;
 }
 @keyframes flow-ping {
-  0% { transform: scale(1); opacity: 0.75; }
-  100% { transform: scale(2.2); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
 @keyframes flow-ripple {
-  0% { transform: scale(1); opacity: 0.6; }
-  22% { transform: scale(2.1); opacity: 0; }
-  100% { transform: scale(2.1); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  22% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
 }
 @keyframes flow-glow {
   0% {
@@ -1226,9 +1266,15 @@
   filter: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .flow__comet { display: none; }
+  .flow__comet {
+    display: none;
+  }
   .flow__dot,
-  .flow__body { transition: none; }
+  .flow__body {
+    transition: none;
+  }
   .flow[data-in="true"] .flow__dot,
-  .flow[data-in="true"] .flow__dot::after { animation: none; }
+  .flow[data-in="true"] .flow__dot::after {
+    animation: none;
+  }
 }

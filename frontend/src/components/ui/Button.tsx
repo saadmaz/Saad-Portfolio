@@ -30,8 +30,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  md: "h-10 px-[18px] text-sm gap-2",
-  lg: "h-[52px] px-6 text-[15px] gap-2.5",
+  md: "h-10 px-[1.125rem] text-sm gap-2",
+  lg: "h-[3.25rem] px-6 text-[0.9375rem] gap-2.5",
 };
 
 export function Button({
@@ -62,7 +62,7 @@ export function Button({
           aria-hidden
           className={cn(
             "transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
-            size === "lg" ? "size-[18px]" : "size-4",
+            size === "lg" ? "size-[1.125rem]" : "size-4",
           )}
         />
       )}

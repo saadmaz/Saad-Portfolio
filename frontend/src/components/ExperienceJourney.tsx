@@ -241,7 +241,7 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
                   stops.current[i] = el;
                 }}
                 className={cn(
-                  "relative flex size-16 items-center justify-center md:size-[220px] md:justify-self-center",
+                  "relative flex size-16 items-center justify-center md:size-[13.75rem] md:justify-self-center",
                   flip && "md:order-2",
                 )}
               >

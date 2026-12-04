@@ -56,7 +56,11 @@ function activeMenu(pathname: string): string | null {
 
 function Wordmark() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-[15px] font-medium" aria-label="Saad Mazhar, home">
+    <Link
+      to="/"
+      className="flex items-center gap-2.5 text-[0.9375rem] font-medium"
+      aria-label="Saad Mazhar, home"
+    >
       <LogoMark />
       Saad Mazhar
     </Link>
@@ -124,7 +128,7 @@ function useFeature(menu: string): FeatureContent | null {
         <img
           src={portrait}
           alt=""
-          className="absolute -left-2.5 -top-5 size-[220px] max-w-none object-cover mix-blend-lighten"
+          className="absolute -left-2.5 -top-5 size-[13.75rem] max-w-none object-cover mix-blend-lighten"
         />
       ),
       label: "About Saad",
@@ -152,7 +156,7 @@ function useFeature(menu: string): FeatureContent | null {
     return {
       media: (
         <div className="absolute inset-0 bg-surface bg-[radial-gradient(50%_43%_at_60%_79%,rgb(255_95_0/0.35),transparent)]">
-          <span className="absolute left-4 top-6 text-[64px] font-medium leading-none tracking-[-0.035em] text-fg">
+          <span className="absolute left-4 top-6 text-[4rem] font-medium leading-none tracking-[-0.035em] text-fg">
             {n}
           </span>
         </div>
@@ -187,8 +191,8 @@ function FeaturePanel({ menu, onClose }: { menu: string; onClose: () => void }) 
   const feature = useFeature(menu);
   if (!feature) return null;
   return (
-    <div className="flex w-[232px] shrink-0 flex-col gap-3 self-stretch overflow-hidden rounded-[14px] border border-line bg-base p-4">
-      <div className="relative h-[120px] w-[200px] shrink-0 overflow-hidden rounded-[10px] bg-surface">
+    <div className="flex w-[14.5rem] shrink-0 flex-col gap-3 self-stretch overflow-hidden rounded-[14px] border border-line bg-base p-4">
+      <div className="relative h-[7.5rem] w-[12.5rem] shrink-0 overflow-hidden rounded-[10px] bg-surface">
         {feature.media}
       </div>
       <p className="label line-clamp-1 text-accent">{feature.label}</p>
@@ -249,22 +253,22 @@ function Dropdown({
         )}
       >
         {mounted && <FeaturePanel menu={menu.label} onClose={onClose} />}
-        <div className={cn("py-1", grid ? "w-[548px]" : "w-[300px]")}>
+        <div className={cn("py-1", grid ? "w-[34.25rem]" : "w-[18.75rem]")}>
           <ul className={grid ? "flex flex-wrap gap-x-1 gap-y-0.5" : "flex flex-col gap-0.5"}>
             {menu.items.map((item) => {
               const Icon = ITEM_ICONS[item.title] ?? ArrowUpRight;
               return (
-                <li key={item.title} className={grid ? "w-[272px]" : "w-full"}>
+                <li key={item.title} className={grid ? "w-[17rem]" : "w-full"}>
                   <Link
                     to={item.href}
                     onClick={onClose}
                     className="group/item relative flex items-center gap-3.5 rounded-xl p-3 outline-none transition-colors duration-200 hover:bg-surface-2 focus-visible:bg-surface-2"
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface-2 text-fg-2 transition-colors duration-200 group-hover/item:bg-accent/[0.12] group-hover/item:text-accent group-focus-visible/item:bg-accent/[0.12] group-focus-visible/item:text-accent">
-                      <Icon aria-hidden className="size-[18px]" strokeWidth={1.75} />
+                      <Icon aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                      <span className="truncate text-[15px] font-medium leading-none tracking-[-0.003em] text-fg">
+                    <span className="flex min-w-0 flex-1 flex-col gap-[0.1875rem]">
+                      <span className="truncate text-[0.9375rem] font-medium leading-none tracking-[-0.003em] text-fg">
                         {item.title}
                       </span>
                       <span className="truncate text-sm leading-[1.5] tracking-[-0.002em] text-fg-3">
@@ -377,7 +381,7 @@ function DesktopNav({ current }: { current: string | null }) {
 function MobileMenu({ onClose }: { onClose: () => void }) {
   const [expanded, setExpanded] = useState<string | null>(NAV_MENUS[0].label);
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-base pt-[72px] lg:hidden">
+    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-base pt-[4.5rem] lg:hidden">
       <nav aria-label="Mobile" className="gutter">
         {NAV_MENUS.map((menu, i) => {
           const isOpen = expanded === menu.label;
@@ -387,7 +391,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setExpanded(isOpen ? null : menu.label)}
-                className="flex w-full items-center justify-between py-[18px]"
+                className="flex w-full items-center justify-between py-[1.125rem]"
               >
                 <span className="flex items-center gap-3.5">
                   <span className={cn("label", isOpen ? "text-accent" : "text-fg-3")}>0{i + 1}</span>
@@ -423,7 +427,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         <Link
           to="/contact"
           onClick={onClose}
-          className="flex items-center justify-between border-y border-line-2 py-[18px]"
+          className="flex items-center justify-between border-y border-line-2 py-[1.125rem]"
         >
           <span className="flex items-center gap-3.5">
             <span className="label text-fg-3">05</span>
@@ -463,14 +467,14 @@ export function Header() {
         {/*
           Shape and inner padding stay the same in both states; only width, spacing and
           the surface fade. At the top the pill is invisible and pulled out by its own
-          padding plus border (-ml-[13px]/-mr-[9px]) so the logo and button sit on the page gutter.
+          padding plus border (-ml-[0.8125rem]/-mr-[0.5625rem]) so the logo and button sit on the page gutter.
         */}
         <div
           className={cn(
             "flex items-center justify-between rounded-full border pl-3 pr-2 transition-[width,max-width,margin,padding,background-color,border-color,box-shadow] duration-300 ease-out",
             scrolled && !mobileOpen
-              ? "mx-0 w-full max-w-[920px] border-line-2 bg-surface/75 py-2 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.4)] backdrop-blur-xl"
-              : "-ml-[13px] -mr-[9px] w-[calc(100%+22px)] max-w-[calc(theme(maxWidth.wrap)+22px)] border-transparent bg-transparent py-3 shadow-none lg:py-4",
+              ? "mx-0 w-full max-w-[57.5rem] border-line-2 bg-surface/75 py-2 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.4)] backdrop-blur-xl"
+              : "-ml-[0.8125rem] -mr-[0.5625rem] w-[calc(100%+22px)] max-w-[calc(theme(maxWidth.wrap)+22px)] border-transparent bg-transparent py-3 shadow-none lg:py-4",
           )}
         >
           <Wordmark />

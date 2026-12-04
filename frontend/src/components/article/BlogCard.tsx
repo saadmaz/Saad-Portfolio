@@ -37,7 +37,7 @@ function Stats({ minutes, kind, date }: { minutes: number; kind: string; date: s
             <Icon aria-hidden className="size-3.5 shrink-0 text-accent" />
             <span className="truncate">{value}</span>
           </dd>
-          <dt className="font-mono text-[11px] uppercase tracking-wider text-fg-3">{label}</dt>
+          <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-fg-3">{label}</dt>
         </div>
       ))}
     </dl>
@@ -101,7 +101,7 @@ export function BlogCard({ post, wpm, typeLabel, priority, className }: CardProp
       {/* Resting face: decorative, the details panel below carries the accessible text. */}
       <div aria-hidden className="blog-card__front">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-white">
+          <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[0.6562rem] uppercase tracking-wider text-white">
             {kind}
           </span>
           <span className="font-mono text-meta text-white/75">
@@ -140,7 +140,7 @@ export function FeaturedPostCard({
       to={articlePath(post)}
       className="theme-dark group grid overflow-hidden rounded-[28px] border border-line bg-surface p-2.5 transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] lg:aspect-auto lg:min-h-[380px]">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] lg:aspect-auto lg:min-h-[23.75rem]">
         <Media
           asset={cover as ImageAsset | null}
           alt={cover?.alt || ""}
@@ -148,7 +148,7 @@ export function FeaturedPostCard({
           priority
           className="size-full rounded-none border-0"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white">
+        <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-wider text-white">
           {label}
         </span>
       </div>
@@ -159,7 +159,7 @@ export function FeaturedPostCard({
         </h3>
         {blurb && <p className="line-clamp-3 text-fg-2">{blurb}</p>}
         <Stats minutes={minutes} kind={kind} date={date} />
-        <div className="w-full sm:max-w-[300px]">
+        <div className="w-full sm:max-w-[18.75rem]">
           <ReadPill />
         </div>
       </div>

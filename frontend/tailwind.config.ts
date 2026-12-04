@@ -41,7 +41,7 @@ export default {
         label: ["0.75rem", { lineHeight: "1", letterSpacing: "0.06em" }],
         meta: ["0.8125rem", { lineHeight: "1.4" }],
       },
-      maxWidth: { wrap: "1200px", prose: "680px" },
+      maxWidth: { wrap: "75rem", prose: "680px" },
       borderRadius: { card: "16px", media: "20px" },
       transitionTimingFunction: { out: "cubic-bezier(0.16, 1, 0.3, 1)" },
       keyframes: {

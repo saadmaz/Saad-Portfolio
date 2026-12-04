@@ -59,7 +59,7 @@ export function Footer({ hideSubscribe = false }: { hideSubscribe?: boolean }) {
           <div
             className={`grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 ${hideSubscribe ? "" : "mt-8 md:mt-10"}`}
           >
-            <div className="flex max-w-[300px] flex-col gap-2.5">
+            <div className="flex max-w-[18.75rem] flex-col gap-2.5">
               <p className="text-h4 font-medium">Have something in mind?</p>
               <p className="text-sm text-fg-2">
                 Product builds, AI work, speaking and hosting. I reply within a day.

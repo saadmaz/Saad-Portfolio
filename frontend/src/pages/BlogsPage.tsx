@@ -183,7 +183,7 @@ const BlogsPage = () => {
         }
       >
         <div>
-          <div className="max-w-[760px]">
+          <div className="max-w-[47.5rem]">
             <div className="animate-rise">
               <Eyebrow>{category ? "Blog · Topic" : "Blog"}</Eyebrow>
             </div>
@@ -196,7 +196,7 @@ const BlogsPage = () => {
                 </>
               )}
             </h1>
-            <p className="mt-8 max-w-[580px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+            <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
               {category?.description || INTRO}
             </p>
             <div className="mt-8 flex animate-rise flex-wrap items-center gap-3 [animation-delay:400ms]">
@@ -206,7 +206,7 @@ const BlogsPage = () => {
               <SocialLinks size="sm" />
             </div>
             {stats.length > 0 && (
-              <dl className="mt-12 grid max-w-[560px] animate-rise grid-cols-3 gap-6 [animation-delay:450ms]">
+              <dl className="mt-12 grid max-w-[35rem] animate-rise grid-cols-3 gap-6 [animation-delay:450ms]">
                 {stats.map((s) => (
                   <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                     <dt className="label text-fg-3">{s.label}</dt>

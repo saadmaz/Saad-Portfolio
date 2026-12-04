@@ -221,7 +221,7 @@ const AuthorPage = () => {
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Author</span>}>
         <div className="grid gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div className="max-w-[720px]">
+          <div className="max-w-[45rem]">
             <div className="flex items-center gap-5 animate-rise">
               {author.avatar && (
                 <img
@@ -239,7 +239,7 @@ const AuthorPage = () => {
               <p className="mt-6 animate-rise text-body-l text-fg [animation-delay:300ms]">{author.title}</p>
             )}
             {author.bio && (
-              <p className="mt-4 max-w-[620px] animate-rise text-fg-2 [animation-delay:350ms]">
+              <p className="mt-4 max-w-[38.75rem] animate-rise text-fg-2 [animation-delay:350ms]">
                 {author.bio}
               </p>
             )}
@@ -268,7 +268,7 @@ const AuthorPage = () => {
               )}
             </div>
             {stats.length > 0 && (
-              <dl className="mt-12 grid max-w-[720px] animate-rise grid-cols-3 gap-6 [animation-delay:450ms] sm:grid-cols-6">
+              <dl className="mt-12 grid max-w-[45rem] animate-rise grid-cols-3 gap-6 [animation-delay:450ms] sm:grid-cols-6">
                 {stats.map((s) => (
                   <div key={s.label} className="border-l border-line-2 pl-4">
                     <Link
@@ -416,7 +416,7 @@ const AuthorPage = () => {
           <h2 id="author-faq" className="mt-6 text-h2 font-medium">
             Quick <span className="soft">answers</span>
           </h2>
-          <div className="mt-10 max-w-[820px] border-b border-line-2">
+          <div className="mt-10 max-w-[51.25rem] border-b border-line-2">
             {faq.map(({ question, answer }, i) => (
               <details key={question} open={i === 0} className="group border-t border-line-2 py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-body-l font-medium [&::-webkit-details-marker]:hidden">
@@ -428,7 +428,7 @@ const AuthorPage = () => {
                     +
                   </span>
                 </summary>
-                <p className="mt-3 max-w-[680px] text-fg-2">{answer}</p>
+                <p className="mt-3 max-w-[42.5rem] text-fg-2">{answer}</p>
               </details>
             ))}
           </div>

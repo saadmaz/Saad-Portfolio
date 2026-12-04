@@ -118,7 +118,7 @@ export function BlogCarousel({
           post={p}
           wpm={wpm}
           typeLabel={typeOf?.(p)}
-          className="aspect-[5/7] w-[280px] shrink-0 snap-start sm:aspect-[3/4] sm:w-[320px] lg:w-[340px]"
+          className="aspect-[5/7] w-[17.5rem] shrink-0 snap-start sm:aspect-[3/4] sm:w-[20rem] lg:w-[21.25rem]"
         />
       ))}
     </div>

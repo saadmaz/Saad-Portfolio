@@ -27,7 +27,7 @@ export function Layout({
       {/* At least a screen tall, so the footer doesn't paint high and then jump when content loads. */}
       <main
         id="main-content"
-        className={cn("flex-1 pt-[72px] lg:pt-[88px]", hideFooter ? "min-h-0" : "min-h-[100svh]")}
+        className={cn("flex-1 pt-[4.5rem] lg:pt-[5.5rem]", hideFooter ? "min-h-0" : "min-h-[100svh]")}
       >
         {children}
       </main>

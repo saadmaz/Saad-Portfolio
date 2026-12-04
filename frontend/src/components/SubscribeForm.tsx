@@ -116,7 +116,7 @@ export function SubscribeForm({
           autoComplete="off"
           value={website}
           onChange={(e) => setWebsite(e.target.value)}
-          className="absolute -left-[9999px]"
+          className="absolute -left-[624.9375rem]"
         />
         <Button
           type="submit"

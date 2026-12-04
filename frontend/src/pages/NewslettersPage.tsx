@@ -173,19 +173,19 @@ const NewslettersPage = () => {
 
       <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Newsletter</span>}>
         <div className="relative grid gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-end lg:gap-20">
-          <div className="max-w-[680px]">
+          <div className="max-w-[42.5rem]">
             <div className="animate-rise">
               <Eyebrow>Newsletter</Eyebrow>
             </div>
             <h1 className="mt-8 text-display-xl font-medium md:mt-10">
               <RisingWords text="Notes from" /> <RisingWords text="the build" from={2} className="soft" />
             </h1>
-            <p className="mt-8 max-w-[560px] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
+            <p className="mt-8 max-w-[35rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
               Shipping products, applied AI and the Sri Lankan startup scene. Short, practical issues when
               there’s something worth sharing, never more than a couple a month.
             </p>
             {stats.length > 1 && (
-              <dl className="mt-12 grid max-w-[480px] animate-rise grid-cols-3 gap-6 [animation-delay:450ms]">
+              <dl className="mt-12 grid max-w-[30rem] animate-rise grid-cols-3 gap-6 [animation-delay:450ms]">
                 {stats.map((s) => (
                   <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                     <dt className="label text-fg-3">{s.label}</dt>
@@ -246,7 +246,7 @@ const NewslettersPage = () => {
                       <span>{count ? `${count} issue${count > 1 ? "s" : ""}` : "Coming soon"}</span>
                     </span>
                     <span className="text-h3 font-medium">{s.label}</span>
-                    <span className="max-w-[440px] text-fg-2">{s.blurb}</span>
+                    <span className="max-w-[27.5rem] text-fg-2">{s.blurb}</span>
                     {data.length > 0 && (
                       <span className="mt-auto pt-2 font-mono text-meta text-fg-3 group-hover:text-fg">
                         {active ? "Showing this series · show all" : "Show only this series"}
@@ -405,10 +405,10 @@ const NewslettersPage = () => {
         aria-labelledby="subscribe-cta"
       >
         <div className="wrap flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
-          <h2 id="subscribe-cta" className="max-w-[560px] text-display-m font-medium">
+          <h2 id="subscribe-cta" className="max-w-[35rem] text-display-m font-medium">
             Don’t miss <span className="font-light text-fg-2">the next one.</span>
           </h2>
-          <SubscribeForm compact onAccent source="newsletters-cta" className="w-full md:max-w-[460px]" />
+          <SubscribeForm compact onAccent source="newsletters-cta" className="w-full md:max-w-[28.75rem]" />
         </div>
       </section>
     </Layout>

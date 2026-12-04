@@ -86,7 +86,7 @@ const EventDetailPage = () => {
           )}
           {event.type && event.type !== "Other" && <Tag>{event.type}</Tag>}
         </div>
-        <h1 className="mt-6 max-w-[1100px] text-[clamp(2.25rem,min(5.6vw,6.8svh),6rem)] font-medium leading-[0.95] tracking-[-0.045em]">
+        <h1 className="mt-6 max-w-[68.75rem] text-[clamp(2.25rem,min(5.6vw,6.8svh),6rem)] font-medium leading-[0.95] tracking-[-0.045em]">
           {event.title}
         </h1>
         <p className="mt-6 text-h2 font-light text-fg-2">{event.organizer}</p>
