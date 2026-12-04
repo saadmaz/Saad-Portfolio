@@ -81,7 +81,7 @@ function parseRoles(text = "") {
 /** School crests are mostly drawn for white paper, so they sit on a light tile. */
 function LogoTile({ src, label }: { src?: string; label: string }) {
   const size = "size-[4.5rem] rounded-[18px] md:size-28 md:rounded-[26px]";
-  if (!src) return <Mark label={label} className={cn(size, "text-base md:text-xl")} />;
+  if (!src) return <Mark label={label} className={cn(size, "text-[1rem] md:text-xl")} />;
   return (
     <span
       className={cn(
