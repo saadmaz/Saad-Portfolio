@@ -32,13 +32,7 @@ function Stats({ minutes, kind, date }: { minutes: number; kind: string; date: s
   return (
     <dl className="grid auto-cols-fr grid-flow-col gap-2 border-y border-line py-2.5">
       {items.map(({ icon: Icon, value, label }) => (
-        <div
-          key={label}
-          className={cn(
-            "flex min-w-0 flex-col items-center gap-1 text-center",
-            label === "Type" && "bc-stat-type",
-          )}
-        >
+        <div key={label} className="flex min-w-0 flex-col items-center gap-1 text-center">
           <dd className="flex max-w-full items-center gap-1.5 text-sm font-medium">
             <Icon aria-hidden className="size-3.5 shrink-0 text-accent" />
             <span className="truncate">{value}</span>
@@ -55,9 +49,7 @@ function ReadPill({ glass }: { glass?: boolean }) {
     <span
       className={cn(
         "flex h-11 items-center gap-3 rounded-full pl-1.5 pr-5 text-sm font-medium",
-        glass
-          ? "border border-white/20 bg-white/10 text-white backdrop-blur-md"
-          : "bg-[linear-gradient(90deg,rgb(var(--fg))_55%,rgb(var(--fg)/0.55))] text-fg-inverse",
+        glass ? "border border-white/20 bg-white/10 text-white backdrop-blur-md" : "bg-fg text-fg-inverse",
       )}
     >
       <span
@@ -121,12 +113,21 @@ export function BlogCard({ post, wpm, typeLabel, priority, className }: CardProp
         </div>
       </div>
 
-      <div className="blog-card__back">
-        <span className="label text-accent">{post.category || kind}</span>
+      <div className="blog-card__sheet">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="label max-w-full truncate text-accent">{post.category || kind}</span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-meta text-white/60">
+            {[date, `${minutes} min`].filter(Boolean).join(" · ")}
+          </span>
+        </div>
         <h3 className="line-clamp-2 text-h4 font-medium leading-snug">{post.title}</h3>
-        {blurb && <p className="blog-card__blurb line-clamp-2 text-sm text-fg-2">{blurb}</p>}
-        <Stats minutes={minutes} kind={kind} date={date} />
-        <ReadPill />
+        {blurb && <p className="blog-card__blurb line-clamp-2 text-sm text-white/70">{blurb}</p>}
+        <span className="blog-card__cta">
+          Read article
+          <span className="blog-card__arrow">
+            <ArrowUpRight aria-hidden className="size-[1.125rem]" />
+          </span>
+        </span>
       </div>
     </Link>
   );
