@@ -219,9 +219,16 @@ const AboutPage = () => {
 
       {/* 1 · Hello */}
       <PageHero ambient band={<span className="truncate">Saad Mazhar · About</span>}>
-        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-16">
-          <div className="flex flex-col gap-[clamp(12px,2.4svh,28px)]">
-            <div className="animate-rise">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_min(25rem,52svh)] lg:gap-16">
+          <div className="flex flex-col gap-[clamp(10px,2svh,28px)]">
+            <div className="flex animate-rise items-center gap-4">
+              <div className="relative aspect-[4/5] w-10 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-lg border border-accent/40 bg-[radial-gradient(ellipse_at_50%_22%,rgb(255_95_0/0.5),transparent_62%),rgb(var(--surface-2))] sm:w-14 lg:hidden">
+                <img
+                  src={portrait}
+                  alt=""
+                  className="absolute inset-0 size-full object-cover object-[50%_100%]"
+                />
+              </div>
               <Eyebrow>About</Eyebrow>
             </div>
             <h1 className="text-[clamp(3.25rem,min(8.6vw,13.5svh),8.5rem)] font-medium leading-[0.92] tracking-[-0.05em]">
@@ -231,8 +238,8 @@ const AboutPage = () => {
               I have a habit of turning <span className="text-accent">“wouldn’t it be cool if…”</span> into
               actual projects.
             </p>
-            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-[clamp(8px,1.6svh,16px)] text-[min(1.1875rem,2.5svh)] leading-[1.55] text-fg-2 [animation-delay:400ms]">
-              <p>
+            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-[clamp(8px,1.6svh,16px)] text-[clamp(0.9375rem,2.3svh,1.1875rem)] leading-[1.55] text-fg-2 [animation-delay:400ms]">
+              <p className="hidden sm:block">
                 Sometimes it’s a startup, sometimes it’s a random app idea, sometimes it’s 2 AM and I’m
                 wondering if I can build something that probably doesn’t need to exist (yet).
               </p>
@@ -241,7 +248,9 @@ const AboutPage = () => {
                 enjoy building products, exploring AI, figuring out how businesses work and bringing
                 interesting ideas to life.
               </p>
-              <p className="font-medium text-fg">A little bit of everything, and a lot of curiosity.</p>
+              <p className="hidden font-medium text-fg sm:block">
+                A little bit of everything, and a lot of curiosity.
+              </p>
             </div>
             <div className="flex animate-rise flex-wrap items-center gap-4 [animation-delay:500ms]">
               <Button to="/contact" size="lg">
@@ -250,7 +259,7 @@ const AboutPage = () => {
               <SocialLinks />
             </div>
           </div>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] animate-rise [animation-delay:300ms] md:max-w-none">
+          <div className="relative hidden aspect-[4/5] w-full animate-rise [animation-delay:300ms] lg:block">
             <div
               aria-hidden
               className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.45),transparent_70%)] blur-3xl"
@@ -283,16 +292,16 @@ const AboutPage = () => {
       </PageHero>
 
       {/* 2 · What I'm into */}
-      <section className="section screen theme-light border-t-0" aria-labelledby="into">
+      <section className="blade theme-light" aria-labelledby="into">
         <div className="wrap">
           <Reveal>
             <SectionHeader id="into" label="What I’m into" title="The things I" soft="keep coming back to" />
           </Reveal>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="swipe-row gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {INTO.map((t, i) => (
-              <li key={t.title}>
+              <li key={t.title} className="swipe-item">
                 <Reveal delay={i * 90} className="h-full">
-                  <div className="card-frame card-hover group flex h-full flex-col gap-5 overflow-hidden p-6 md:p-8">
+                  <div className="card-frame card-hover group flex h-full flex-col gap-4 overflow-hidden p-6 lg:gap-5 lg:p-8">
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgb(255_95_0/0.2),transparent_60%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
@@ -316,19 +325,19 @@ const AboutPage = () => {
       </section>
 
       {/* 3 · Story + highlights */}
-      <section className="section screen theme-orange border-t-0" aria-labelledby="story">
+      <section className="blade theme-orange" aria-labelledby="story">
         <div className="wrap">
           <Reveal>
             <SectionHeader id="story" label="My story" title="How I" soft="got here" />
           </Reveal>
           <Reveal>
-            <p className="max-w-[62.5rem] text-[clamp(1.6rem,3.4vw,3rem)] font-medium leading-[1.2] tracking-[-0.025em]">
+            <p className="max-w-[62.5rem] text-[clamp(1.4rem,min(3.4vw,4.8svh),3rem)] font-medium leading-[1.2] tracking-[-0.025em]">
               I’m a computer science undergraduate and the founder of <Mark_>TankSudda</Mark_> and{" "}
               <Mark_>Stopwash</Mark_>. I’ve been writing software for {WORDS[yearsBuilding] ?? yearsBuilding}{" "}
               years and <Mark_>selling it for three</Mark_>.
             </p>
           </Reveal>
-          <Reveal className="mt-8 grid max-w-[62.5rem] grid-cols-1 gap-6 text-body-l text-fg-2 md:mt-10 md:grid-cols-2">
+          <Reveal className="mt-[clamp(1rem,3svh,2.5rem)] grid max-w-[62.5rem] grid-cols-1 gap-[clamp(0.5rem,2svh,1.5rem)] text-body-l text-fg-2 md:grid-cols-2">
             <p>
               Outside the code I host and speak at tech events across Sri Lanka, from small meetups to packed
               summits.
@@ -341,15 +350,15 @@ const AboutPage = () => {
             </p>
           </Reveal>
           {stats.length > 0 && (
-            <Reveal className="mt-12 md:mt-16">
+            <Reveal className="mt-[clamp(1.5rem,5svh,4rem)]">
               <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 {stats.map((s) => (
                   <div
                     key={s.label}
-                    className="flex flex-col-reverse gap-3 rounded-[1.5rem] bg-[rgb(17_17_19/0.14)] p-5 md:p-7"
+                    className="flex flex-col-reverse gap-2 rounded-[1.5rem] bg-[rgb(17_17_19/0.14)] p-4 md:gap-3 md:p-[clamp(1rem,2.6svh,1.75rem)]"
                   >
                     <dt className="label text-fg-2">{s.label}</dt>
-                    <dd className="text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.04em]">
+                    <dd className="text-[clamp(2rem,min(6vw,7.5svh),4.5rem)] font-semibold leading-none tracking-[-0.04em]">
                       <CountUp value={s.value} />
                       {s.suffix}
                     </dd>
@@ -363,8 +372,8 @@ const AboutPage = () => {
 
       {/* 4 · Education & learning (+ languages) */}
       {schools.length > 0 && (
-        <section className="section screen theme-light border-t-0" aria-labelledby="education-heading">
-          <div className="wrap grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
+        <section className="blade theme-light" aria-labelledby="education-heading">
+          <div className="wrap grid grid-cols-1 gap-5 md:gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
             <div>
               <Reveal>
                 <SectionHeader
@@ -379,18 +388,18 @@ const AboutPage = () => {
                   }
                 />
               </Reveal>
-              <ol className="flex flex-col gap-3">
+              <ol className="flex flex-col gap-2 sm:gap-3">
                 {schools.map((e, i) => (
                   <li key={e.id}>
                     <Reveal delay={i * 80}>
                       <Link
                         to={`/education/${schoolSlugOf(e)}`}
                         className={cn(
-                          "card-frame card-hover group flex items-center gap-4 p-4 md:gap-6 md:p-6",
+                          "card-frame card-hover group flex items-center gap-3 p-3 sm:gap-4 sm:p-3.5 md:gap-6 md:p-[clamp(1rem,2.4svh,1.5rem)]",
                           e.is_current && "border-accent/50 bg-accent/[0.06]",
                         )}
                       >
-                        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-line-2 bg-surface-2 md:size-16">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-14 sm:rounded-2xl border border-line-2 bg-surface-2 lg:size-16">
                           {e.school_logo ? (
                             <Mark src={e.school_logo} label={schoolNameOf(e)} className="size-8 md:size-9" />
                           ) : (
@@ -398,10 +407,12 @@ const AboutPage = () => {
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[1.0625rem] font-medium leading-snug transition-colors group-hover:text-accent md:text-[1.25rem]">
+                          <span className="block text-[0.9375rem] font-medium leading-snug sm:text-[1.0625rem] transition-colors group-hover:text-accent md:text-[1.25rem]">
                             {eduTitle(e)}
                           </span>
-                          <span className="mt-1 block text-fg-2">{schoolNameOf(e)}</span>
+                          <span className="mt-0.5 block truncate text-sm text-fg-2 sm:mt-1 sm:text-base">
+                            {schoolNameOf(e)}
+                          </span>
                         </span>
                         <span
                           className={cn(
@@ -422,11 +433,11 @@ const AboutPage = () => {
             </div>
 
             {languages.length > 0 && (
-              <Reveal className="card-frame flex flex-col gap-5 self-start p-6 md:p-7 lg:sticky lg:top-32">
+              <Reveal className="card-frame flex flex-col gap-3 self-start p-4 sm:gap-4 sm:p-5 md:p-7 lg:sticky lg:top-32 lg:gap-5">
                 <span className="label text-fg-3" id="languages">
                   Languages
                 </span>
-                <ul className="flex flex-col gap-5">
+                <ul className="grid grid-cols-3 gap-x-4 gap-y-3 sm:gap-x-6 lg:flex lg:flex-col lg:gap-5">
                   {languages.map((l) => {
                     const lv = /native|bilingual/i.test(l.level)
                       ? 5
@@ -437,9 +448,9 @@ const AboutPage = () => {
                           : 3;
                     return (
                       <li key={l.id} className="flex flex-col gap-2">
-                        <span className="flex items-baseline justify-between gap-3">
+                        <span className="flex flex-col gap-0.5 lg:flex-row lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-3">
                           <span className="font-medium">{l.name}</span>
-                          <span className="text-right text-sm text-fg-2">{l.level}</span>
+                          <span className="text-xs text-fg-2 sm:text-sm lg:text-right">{l.level}</span>
                         </span>
                         <span aria-hidden className="flex gap-1">
                           {[1, 2, 3, 4, 5].map((n) => (
@@ -461,14 +472,18 @@ const AboutPage = () => {
 
       {/* 5 · Recognition */}
       {recognition.length > 0 && (
-        <section className="section screen border-t-0" aria-labelledby="recognition">
+        <section className="blade" aria-labelledby="recognition">
           <div className="wrap">
             <Reveal>
               <SectionHeader id="recognition" label="Recognition" title="A few things" soft="I’m proud of" />
             </Reveal>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="swipe-row gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {recognition.map((g, gi) => (
-                <Reveal key={g.key} delay={gi * 90} className="card-frame flex flex-col gap-4 p-5 md:p-7">
+                <Reveal
+                  key={g.key}
+                  delay={gi * 90}
+                  className="card-frame swipe-item flex flex-col gap-4 p-5 lg:p-7"
+                >
                   <span className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-accent/[0.12] text-accent">
                       <g.icon aria-hidden className="size-5" />
@@ -514,7 +529,7 @@ const AboutPage = () => {
 
       {/* 6 · Leadership & community */}
       {community.length > 0 && (
-        <section className="section screen theme-light border-t-0" aria-labelledby="community">
+        <section className="blade theme-light" aria-labelledby="community">
           <div className="wrap">
             <Reveal>
               <SectionHeader
@@ -572,6 +587,7 @@ const AboutPage = () => {
       {/* 7 · Moments */}
       {moments.length >= 3 && (
         <Gallery
+          fit
           className="border-t-0"
           images={moments.map((m) => m.src)}
           alts={moments.map((m) => `Photo from ${m.title}`)}
@@ -587,7 +603,7 @@ const AboutPage = () => {
       )}
 
       {/* 8 · Currently + call to action */}
-      <section className="section screen border-t-0" aria-labelledby="now">
+      <section className="blade" aria-labelledby="now">
         <div className="wrap">
           <Reveal>
             <Eyebrow>Currently</Eyebrow>

@@ -70,6 +70,7 @@ export function Gallery({
   label = "Gallery",
   heading,
   className,
+  fit = false,
 }: {
   images: string[];
   title: string;
@@ -81,13 +82,15 @@ export function Gallery({
   heading?: ReactNode;
   /** Extra section classes, e.g. a theme band. */
   className?: string;
+  /** One-screen blade: a fixed mosaic of the first few photos, the rest behind "View all". */
+  fit?: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const tiles = layout(images.length);
   const single = images.length === 1;
 
   return (
-    <section className={cn("section screen", className)} aria-labelledby="gallery-heading">
+    <section className={cn(fit ? "blade" : "section screen", className)} aria-labelledby="gallery-heading">
       <div className="wrap">
         <div className="flex items-end justify-between gap-6">
           <div className="flex flex-col gap-6">
@@ -107,55 +110,65 @@ export function Gallery({
             <button
               type="button"
               onClick={() => setOpen(0)}
-              className="label hidden h-10 shrink-0 items-center gap-2 rounded-full border border-line-2 px-4 text-fg-2 transition-colors hover:border-line-3 hover:text-fg sm:inline-flex"
+              className={cn(
+                "label h-10 shrink-0 items-center gap-2 rounded-full border border-line-2 px-4 text-fg-2 transition-colors hover:border-line-3 hover:text-fg",
+                fit ? "inline-flex" : "hidden sm:inline-flex",
+              )}
             >
               <Maximize2 aria-hidden className="size-3.5" />
-              View all
+              View all{fit && ` ${images.length}`}
             </button>
           )}
         </div>
 
-        <ul className="mt-10 grid grid-flow-dense grid-cols-2 gap-3 md:mt-12 md:grid-cols-6 md:gap-4 lg:gap-5">
-          {images.map((src, i) => {
-            const t = tiles[i];
-            const big = t.size === "feature";
-            return (
-              <li
-                key={src}
-                className={cn("relative", t.wide && "col-span-2", SIZE[t.size], t.flip && "md:col-start-3")}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpen(i)}
-                  aria-label={`Open photo ${i + 1} of ${images.length}`}
-                  // The feature fills its 2×2 area; the small tiles' aspect ratio sets the row heights.
-                  className={cn("group relative block w-full rounded-media", big && "md:absolute md:inset-0")}
+        {fit ? (
+          <FitMosaic images={images} title={title} alts={alts} onOpen={setOpen} />
+        ) : (
+          <ul className="mt-10 grid grid-flow-dense grid-cols-2 gap-3 md:mt-12 md:grid-cols-6 md:gap-4 lg:gap-5">
+            {images.map((src, i) => {
+              const t = tiles[i];
+              const big = t.size === "feature";
+              return (
+                <li
+                  key={src}
+                  className={cn("relative", t.wide && "col-span-2", SIZE[t.size], t.flip && "md:col-start-3")}
                 >
-                  <Media
-                    src={src}
-                    alt={alts?.[i] || `${title} (${i + 1} of ${images.length})`}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(i)}
+                    aria-label={`Open photo ${i + 1} of ${images.length}`}
+                    // The feature fills its 2×2 area; the small tiles' aspect ratio sets the row heights.
                     className={cn(
-                      "transition-colors duration-300 group-hover:border-line-3",
-                      single ? "aspect-video" : "aspect-[4/3]",
-                      t.size === "half" && "md:aspect-[3/2]",
-                      big && "md:aspect-auto md:h-full",
+                      "group relative block w-full rounded-media",
+                      big && "md:absolute md:inset-0",
                     )}
-                  />
-                  {/* Hover veil: lifts the index and expand icon off busy photos. */}
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 flex items-end justify-between rounded-media bg-gradient-to-t from-black/60 via-black/0 to-black/0 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:p-5"
                   >
-                    <span className="label text-white/80">{pad(i + 1)}</span>
-                    <span className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md">
-                      <Maximize2 className="size-4" />
+                    <Media
+                      src={src}
+                      alt={alts?.[i] || `${title} (${i + 1} of ${images.length})`}
+                      className={cn(
+                        "transition-colors duration-300 group-hover:border-line-3",
+                        single ? "aspect-video" : "aspect-[4/3]",
+                        t.size === "half" && "md:aspect-[3/2]",
+                        big && "md:aspect-auto md:h-full",
+                      )}
+                    />
+                    {/* Hover veil: lifts the index and expand icon off busy photos. */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 flex items-end justify-between rounded-media bg-gradient-to-t from-black/60 via-black/0 to-black/0 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:p-5"
+                    >
+                      <span className="label text-white/80">{pad(i + 1)}</span>
+                      <span className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md">
+                        <Maximize2 className="size-4" />
+                      </span>
                     </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       {open !== null && (
@@ -170,6 +183,56 @@ export function Gallery({
         />
       )}
     </section>
+  );
+}
+
+/** Up to five photos in a screen-height grid: a 2×2 lead plus four (three on phones). */
+function FitMosaic({
+  images,
+  title,
+  alts,
+  onOpen,
+}: {
+  images: string[];
+  title: string;
+  alts?: string[];
+  onOpen: (i: number) => void;
+}) {
+  const shown = images.slice(0, 5);
+  return (
+    <ul className="mt-[clamp(1.25rem,4svh,3rem)] grid h-[clamp(16rem,calc(100svh_-_21rem),46rem)] grid-cols-2 grid-rows-[1.4fr_1fr] gap-3 md:grid-cols-4 md:grid-rows-2 md:gap-4 lg:gap-5">
+      {shown.map((src, i) => {
+        const more = i === shown.length - 1 ? images.length - shown.length : 0;
+        return (
+          <li
+            key={src}
+            className={cn(
+              "relative min-h-0",
+              i === 0 && "col-span-2 md:row-span-2",
+              i >= 3 && "hidden md:block",
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => onOpen(i)}
+              aria-label={`Open photo ${i + 1} of ${images.length}`}
+              className="group absolute inset-0 block rounded-media"
+            >
+              <Media
+                src={src}
+                alt={alts?.[i] || `${title} (${i + 1} of ${images.length})`}
+                className="h-full transition-colors duration-300 group-hover:border-line-3"
+              />
+              {more > 0 && (
+                <span className="absolute inset-0 flex items-center justify-center rounded-media bg-black/55 text-[clamp(1.5rem,3vw,2.25rem)] font-medium text-white backdrop-blur-[2px]">
+                  +{more}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
