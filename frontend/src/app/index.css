@@ -230,6 +230,11 @@
   .screen {
     @apply md:flex md:min-h-[100svh] md:flex-col md:justify-center md:pb-12 md:pt-[104px];
   }
+  /* One section = one viewport on every device, phones included. Content inside
+     is sized against svh so it fits; top padding clears the fixed header. */
+  .blade {
+    @apply relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-[clamp(2rem,6svh,4.5rem)] pt-[clamp(5.5rem,13svh,8rem)];
+  }
   .label {
     @apply font-mono text-label uppercase;
   }
