@@ -978,9 +978,12 @@
   justify-content: flex-end;
   overflow: hidden;
   isolation: isolate;
-  container-type: inline-size;
-  /* Banner height on hover: the cover at 16:9 across the card, minus the 10px insets. */
-  --bc-banner: calc((100cqw - 20px) * 0.5625);
+  /* Size container: cards always take their height from an aspect ratio, so cqh is safe. */
+  container-type: size;
+  /* Banner height on hover: the cover at 16:9 across the card, minus the 10px insets,
+     but never taller than leaves room for the details panel below it. */
+  --bc-panel: 15.75rem;
+  --bc-banner: max(4.5rem, min((100cqw - 20px) * 0.5625, 100cqh - var(--bc-panel) - 10px));
   border-radius: 24px;
   border: 1px solid rgb(var(--ink) / 0.08);
   background: rgb(var(--surface));
