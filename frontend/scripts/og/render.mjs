@@ -33,6 +33,9 @@ const C = {
   line: "rgba(255,255,255,0.11)",
 };
 
+// Cards are drawn at 2× (2400×1260) so text and photos stay crisp after chat apps recompress them.
+export const SCALE = 2;
+
 const PAD = 64; // space/64
 const HEADER = 56;
 const FOOTER = 2 + 24 + 26; // rule + space/24 + one mono line
@@ -55,16 +58,10 @@ const MARK = `
   <path fill="#FF5F00" d="M227.596 185.18C243.492 187.591 258.488 193.232 271.336 201.634C284.184 210.036 294.513 220.956 301.461 233.485C308.41 246.014 311.778 259.789 311.285 273.664C310.793 287.538 306.453 301.111 298.628 313.252L245.451 287.902C248.581 283.046 250.317 277.617 250.514 272.067C250.711 266.517 249.364 261.007 246.585 255.995C243.805 250.984 239.674 246.616 234.534 243.255C229.395 239.894 223.397 237.638 217.038 236.673L227.596 185.18Z"/>
   <path fill="#FF5F00" d="M288.75 325.845C277.651 337.633 263.165 346.726 246.727 352.223C230.288 357.721 212.466 359.433 195.022 357.191C177.578 354.949 161.117 348.83 147.266 339.44C133.414 330.049 122.653 317.712 116.046 303.648L172.418 284.06C175.061 289.686 179.366 294.621 184.906 298.377C190.447 302.133 197.031 304.581 204.009 305.478C210.986 306.375 218.115 305.69 224.691 303.491C231.266 301.292 237.06 297.655 241.5 292.939L288.75 325.845Z"/>`;
 
-// Brand/App icon (27:2923): graphite squircle, ember glow top-right, mark at 72%.
-const APP_ICON = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
-  <defs>
-    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#333337"/><stop offset="1" stop-color="#111113"/></linearGradient>
-    <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(28 0 0 28 39.2 16.8)"><stop offset="0" stop-color="#FF6B3D" stop-opacity="0.28"/><stop offset="1" stop-color="#FF6B3D" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect x="0.33" y="0.33" width="55.34" height="55.34" rx="12.69" fill="url(#f)" stroke="rgba(255,255,255,0.1)" stroke-width="0.66"/>
-  <rect x="0.33" y="0.33" width="55.34" height="55.34" rx="12.69" fill="url(#g)"/>
-  <g transform="translate(7.3 7.3) scale(0.09636)">${MARK}</g>
-</svg>`);
+// The bare segmented S, cropped square around the mark (no app-icon tile behind it).
+const MARK_ICON = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="60 60 300 300">${MARK}</svg>`,
+);
 
 // FB/Cover's watermark: the mark at 4% over the glow.
 const WATERMARK = svgUri(
@@ -89,19 +86,17 @@ const BACKGROUND = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W
 </svg>`);
 
 /**
- * The portrait sits on black; the site blends it with mix-blend-lighten. Here the
- * same effect is baked once: an SVG filter turns brightness into alpha, so the
- * black falls away and the photo melts into whatever is behind it.
+ * The About page's 1400px transparent cutout, so the portrait stays sharp at 2×
+ * (the older 800px black-backed photo blurred once upscaled).
  */
-const PORTRAIT = (() => {
-  const src = readFileSync(join(here, "..", "..", "public", "profile-photo.png")).toString("base64");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="800">
-    <filter id="k" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.1 2.2 0.4 0 -0.04"/>
-    </filter>
-    <image width="800" height="800" filter="url(#k)" xlink:href="data:image/png;base64,${src}"/>
-  </svg>`;
-  return `data:image/png;base64,${new Resvg(svg).render().asPng().toString("base64")}`;
+const PORTRAIT_SIZE = 470;
+const PORTRAIT = await (async () => {
+  const { default: sharp } = await import("sharp");
+  const png = await sharp(join(here, "..", "..", "src", "assets", "about-portrait.webp"))
+    .resize(PORTRAIT_SIZE * SCALE)
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
 })();
 
 /** Minimal element factory: satori takes React-shaped objects. */
@@ -236,16 +231,16 @@ function visualLayer(visual) {
       "div",
       {
         position: "absolute",
-        right: -20,
+        right: 40,
         bottom: 0,
         display: "flex",
-        maskImage: "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 36%)",
+        maskImage: "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 18%)",
       },
       [
         h(
           "div",
           { display: "flex", maskImage: "linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 26%)" },
-          [img(PORTRAIT, 580, 580)],
+          [img(PORTRAIT, PORTRAIT_SIZE, PORTRAIT_SIZE)],
         ),
       ],
     );
@@ -365,7 +360,7 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
       visualLayer(visual),
       // Social/Header
       h("div", { display: "flex", alignItems: "center", height: HEADER, gap: 20, width: "100%" }, [
-        img(APP_ICON, 56, 56),
+        img(MARK_ICON, 56, 56),
         h("div", mono(C.fg), "Saad Mazhar"),
         h("div", { flexGrow: 1 }),
         eyebrow ? h("div", mono(C.accent), clip(eyebrow, 40)) : null,
@@ -396,5 +391,5 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
   );
 
   const svg = await satori(tree, { width: OG_WIDTH, height: OG_HEIGHT, fonts: FONTS });
-  return new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } }).render().asPng();
+  return new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH * SCALE } }).render().asPng();
 }

@@ -55,17 +55,17 @@ interface SEOProps {
   noIndex?: boolean | "follow";
 }
 
-// Every prerendered route gets a 1200×630 card at /og/<path>.png, drawn at
-// build time by scripts/og/render.mjs (home is /og/home.png). Pages only pass
+// Every prerendered route gets a 2400×1260 card at /og/<path>.jpg, drawn at
+// build time by scripts/og/render.mjs (home is /og/home.jpg). Pages only pass
 // `image` to override it, with that image's real dimensions. ?v= is the same
 // design hash prerender.mjs writes, so platforms refetch after a redesign.
 // Cards missing at build time (e.g. a post published since) fall back to
-// home.png in functions/_middleware.ts, so the URL always resolves to a real PNG.
-const OG_WIDTH = 1200;
-const OG_HEIGHT = 630;
+// home.jpg in functions/_middleware.ts, so the URL always resolves to a real image.
+const OG_WIDTH = 2400;
+const OG_HEIGHT = 1260;
 const ogCardFor = (url: string) => {
   const path = url.replace(BASE_URL, "").replace(/^\/|\/$/g, "");
-  return `${BASE_URL}/og/${path || "home"}.png?v=${__OG_VERSION__}`;
+  return `${BASE_URL}/og/${path || "home"}.jpg?v=${__OG_VERSION__}`;
 };
 
 const DEFAULT_DESCRIPTION =

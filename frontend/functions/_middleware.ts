@@ -202,12 +202,15 @@ export const onRequest = async (ctx: PagesContext): Promise<Response> => {
 
   if (path.startsWith("/share-image/")) {
     const res = await next();
-    return res.ok ? res : Response.redirect(`${origin}/og/blog.png`, 302);
+    return res.ok ? res : Response.redirect(`${origin}/og/blog.jpg`, 302);
   }
+  // Cards were PNG before 2× JPEG; links shared earlier still point at .png.
+  if (path.startsWith("/og/") && path.endsWith(".png"))
+    return Response.redirect(`${origin}${path.slice(0, -4)}.jpg${url.search}`, 301);
   if (path.startsWith("/og/")) {
     const res = await next();
     if (res.ok) return res;
-    return (await asset(env, origin, "/og/home.png")) ?? res;
+    return (await asset(env, origin, "/og/home.jpg")) ?? res;
   }
   // Any other file (has an extension): serve as-is, including Pages' 404.
   if (/\.[A-Za-z0-9]+$/.test(path)) return next();
