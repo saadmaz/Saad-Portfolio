@@ -8,7 +8,7 @@
  *
  *   renderOg({ eyebrow, title, soft, meta, visual }) → PNG Buffer
  *
- * visual: { kind: "portrait" } | { kind: "photo", src } | { kind: "figure", text } | undefined (type only)
+ * visual: { kind: "portrait" } | { kind: "photo", src } | { kind: "logo", src, opaque } | { kind: "figure", text } | undefined (type only)
  */
 
 import { readFileSync } from "fs";
@@ -115,7 +115,17 @@ const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, displ
 const clip = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s || "");
 
 /** Fetch a remote cover and inline it; satori can't decode WebP, so only PNG/JPEG are used. */
-export async function loadPhoto(url) {
+/** A logo plus whether it is fully opaque (it brings its own background, so it fills the tile). */
+export async function loadLogo(url) {
+  const src = await loadPhoto(url, { alpha: true });
+  if (!src) return null;
+  const { default: sharp } = await import("sharp");
+  const { isOpaque } = await sharp(Buffer.from(src.split(",")[1], "base64")).stats();
+  return { src, opaque: isOpaque };
+}
+
+/** `alpha`: keep transparency (logos) by converting to PNG instead of JPEG. */
+export async function loadPhoto(url, { alpha = false } = {}) {
   if (!url) return null;
   // Firebase Storage is sometimes slow from build machines; retry once so a
   // cover isn't silently swapped for the type-only card.
@@ -129,6 +139,10 @@ export async function loadPhoto(url) {
         return `data:${type.split(";")[0]};base64,${bytes.toString("base64")}`;
       // satori only decodes PNG/JPEG; CMS uploads are WebP, so convert rather than drop the photo.
       const { default: sharp } = await import("sharp");
+      if (alpha) {
+        const png = await sharp(bytes).resize({ width: 600, withoutEnlargement: true }).png().toBuffer();
+        return `data:image/png;base64,${png.toString("base64")}`;
+      }
       const jpeg = await sharp(bytes)
         .rotate()
         .resize({ width: 1200, withoutEnlargement: true })
@@ -240,6 +254,33 @@ function visualLayer(visual) {
       [img(visual.src, w, ht, { objectFit: "cover" })],
     );
   }
+  if (visual.kind === "logo") {
+    // Brand marks sit whole on a light tile, centred where a photo would be.
+    const tile = 320;
+    return h(
+      "div",
+      {
+        position: "absolute",
+        right: PAD + 68,
+        top: PAD + HEADER + (OG_HEIGHT - PAD * 2 - HEADER - FOOTER - tile) / 2,
+        display: "flex",
+        width: tile,
+        height: tile,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: 40,
+        overflow: "hidden",
+        backgroundColor: C.fg,
+        border: `1px solid ${C.line}`,
+        boxShadow: "0 32px 64px rgba(0,0,0,0.45)",
+      },
+      [
+        visual.opaque
+          ? img(visual.src, tile, tile, { objectFit: "cover" })
+          : img(visual.src, 220, 220, { objectFit: "contain" }),
+      ],
+    );
+  }
   if (visual.kind === "figure")
     // FB/Cover's name row: big type closed by an ember dot, here as a faint year.
     return h(
@@ -279,7 +320,7 @@ function visualLayer(visual) {
 }
 
 export async function renderOg({ eyebrow, title, soft, meta, visual }) {
-  const narrow = visual?.kind === "portrait" || visual?.kind === "photo";
+  const narrow = visual && visual.kind !== "figure";
   const width = narrow ? 600 : OG_WIDTH - PAD * 2;
   const softText = clip(soft, 48);
   const { size, gap, title: heading } = fitTitle(clipWords(title || "", 120), softText, width);
