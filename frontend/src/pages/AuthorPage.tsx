@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Mail } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Globe, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SocialIcon } from "@/components/brand/SocialLinks";
+import type { BrandId } from "@/lib/brand-icons";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import {
@@ -31,6 +33,21 @@ import { BASE_URL, PERSON_ID, fitDescription } from "@/lib/seo-content";
 import type { Certificate, Event } from "@/types";
 import NotFound from "./NotFound";
 import { resizedUrl } from "@/lib/images";
+
+/** Brand mark for a profile link, matched on its label or host; null falls back to a globe. */
+const BRANDS: BrandId[] = ["linkedin", "github", "instagram", "facebook", "whatsapp"];
+function brandOf(label: string, url: string): BrandId | null {
+  const l = label.toLowerCase();
+  const host = (() => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  })();
+  if (l === "x" || l === "twitter" || host === "x.com" || host === "twitter.com") return "x";
+  return BRANDS.find((b) => l === b || host.startsWith(`${b}.`)) ?? null;
+}
 
 /** Newest first; dates are stored as text such as "Aug 24, 2023" or "2026-02-01". */
 const time = (s?: string | null) => Date.parse(String(s ?? "")) || 0;
@@ -314,7 +331,7 @@ const AuthorPage = () => {
             )}
             {author.bio && (
               <div className="mt-[clamp(0.5rem,1.6svh,1rem)] max-w-[38rem] animate-rise [animation-delay:350ms]">
-                <p className="line-clamp-3 text-[clamp(0.9375rem,2.1svh,1.0625rem)] leading-relaxed text-fg-2 md:line-clamp-4">
+                <p className="line-clamp-2 text-[clamp(0.9375rem,2.1svh,1.0625rem)] leading-relaxed text-fg-2 sm:line-clamp-3 md:line-clamp-4">
                   {author.bio}
                 </p>
                 {faq.length > 0 && (
@@ -335,24 +352,33 @@ const AuthorPage = () => {
                 Contact
               </Button>
               {links.length > 0 && (
-                <ul className="hidden flex-wrap gap-x-4 gap-y-2 pl-1 text-sm sm:flex">
-                  {links.map((l) => (
-                    <li key={l.url}>
-                      <a
-                        href={l.url}
-                        target="_blank"
-                        rel="noopener noreferrer me"
-                        className="tap text-fg-2 underline-offset-4 hover:text-fg hover:underline"
-                      >
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
+                <ul className="flex flex-wrap items-center gap-2.5" aria-label="Profiles">
+                  {links.map((l) => {
+                    const brand = brandOf(l.label, l.url);
+                    return (
+                      <li key={l.url}>
+                        <a
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer me"
+                          aria-label={`${l.label} (opens in a new tab)`}
+                          title={l.label}
+                          className="flex size-10 items-center justify-center rounded-full border border-line-2 text-fg-2 sm:size-11 transition-[color,background-color,border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-3 hover:bg-surface-2 hover:text-fg active:translate-y-0"
+                        >
+                          {brand ? (
+                            <SocialIcon id={brand} />
+                          ) : (
+                            <Globe aria-hidden className="size-[1.125rem]" />
+                          )}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
             {stats.length > 0 && (
-              <dl className="mt-[clamp(1.5rem,5svh,3rem)] grid animate-rise grid-cols-3 gap-x-4 gap-y-[clamp(0.75rem,2.4svh,1.25rem)] [animation-delay:450ms] lg:grid-cols-6">
+              <dl className="mt-[clamp(1.25rem,4svh,3rem)] grid animate-rise grid-cols-3 gap-x-4 gap-y-[clamp(0.75rem,2.4svh,1.25rem)] [animation-delay:450ms] lg:grid-cols-6">
                 {stats.map((s) => (
                   <div key={s.label} className="min-w-0 border-l border-line-2 pl-3 md:pl-4">
                     <Link
