@@ -41,6 +41,8 @@ const FONTS = [
   { name: "Geist", data: font("Geist-Light.ttf"), weight: 300, style: "normal" },
   { name: "Geist", data: font("Geist-Medium.ttf"), weight: 500, style: "normal" },
   { name: "Geist Mono", data: font("GeistMono-Medium.ttf"), weight: 500, style: "normal" },
+  // Fallback for Sinhala titles, which Geist has no glyphs for (OFL, see fonts/NotoSansSinhala-OFL.txt).
+  { name: "Noto Sans Sinhala", data: font("NotoSansSinhala-Medium.ttf"), weight: 500, style: "normal" },
 ];
 
 const svgUri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -121,8 +123,18 @@ export async function loadPhoto(url) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
       const type = res.headers.get("content-type") || "";
-      if (!res.ok || !/image\/(png|jpe?g)/.test(type)) return null;
-      return `data:${type.split(";")[0]};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+      if (!res.ok || !type.startsWith("image/")) return null;
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (/image\/(png|jpe?g)/.test(type))
+        return `data:${type.split(";")[0]};base64,${bytes.toString("base64")}`;
+      // satori only decodes PNG/JPEG; CMS uploads are WebP, so convert rather than drop the photo.
+      const { default: sharp } = await import("sharp");
+      const jpeg = await sharp(bytes)
+        .rotate()
+        .resize({ width: 1200, withoutEnlargement: true })
+        .jpeg({ quality: 88 })
+        .toBuffer();
+      return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
     } catch (err) {
       if (attempt === 2) console.warn(`⚠️  Cover skipped (${err.name}): ${url.slice(0, 80)}…`);
     }

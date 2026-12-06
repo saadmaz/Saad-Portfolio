@@ -1638,7 +1638,16 @@ function prerenderBlogIndexes(shell, data) {
             categoryDescriptionOf(label, setting?.description),
           ),
         ],
-        og: { eyebrow: "Writing", title: `${label} articles` },
+        og: {
+          eyebrow: "Writing",
+          title: `${label} articles`,
+          // The newest article's cover stands in for the category.
+          photo: coverOf(
+            [...inCat].sort((x, y) =>
+              String(y.publishedAt || y.date).localeCompare(String(x.publishedAt || x.date)),
+            )[0] || {},
+          )?.url,
+        },
       }),
     );
   }
@@ -1709,7 +1718,7 @@ function prerenderBlogIndexes(shell, data) {
         ]
           .filter(Boolean)
           .join("\n"),
-        og: { eyebrow: "Author", title: a.name, meta: a.title },
+        og: { eyebrow: "Author", title: a.name, meta: a.title, photo: a.avatar },
       }),
     );
   }
@@ -1725,7 +1734,12 @@ function prerenderBlogIndexes(shell, data) {
         title: `${s.title} - series`,
         description: s.description || `A ${parts.length}-part series by ${SITE_NAME}.`,
         bodyHtml: list(parts, (p) => `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a>`),
-        og: { eyebrow: "Series", title: s.title, meta: `${parts.length} parts` },
+        og: {
+          eyebrow: "Series",
+          title: s.title,
+          meta: `${parts.length} parts`,
+          photo: parts[0] && coverOf(parts[0])?.url,
+        },
       }),
     );
   }
