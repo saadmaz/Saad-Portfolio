@@ -101,7 +101,7 @@ import {
   socialImageOf,
 } from "../src/lib/article-core.js";
 import { applyHeadMeta, POST_PAGES_DIR } from "../src/lib/share-meta.js";
-import { renderOg, loadPhoto, loadLogo, OG_WIDTH, OG_HEIGHT } from "./og/render.mjs";
+import { renderOg, loadPhoto, loadLogo, OG_WIDTH, OG_HEIGHT, SCALE as OG_SCALE } from "./og/render.mjs";
 import { ogVersion } from "./og/version.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -205,8 +205,8 @@ function pageSchemas(routePath, title) {
  */
 /** Social cards queued while pages are written, drawn at the end (see renderCards). */
 const OG_JOBS = [];
-/** "/" → /og/home.png, "/events/48th-big-debate" → /og/events/48th-big-debate.png (matches SEO.tsx). */
-const ogFile = (routePath) => `og/${routePath === "/" ? "home" : routePath.replace(/^\//, "")}.png`;
+/** "/" → /og/home.jpg, "/events/48th-big-debate" → /og/events/48th-big-debate.jpg (matches SEO.tsx). */
+const ogFile = (routePath) => `og/${routePath === "/" ? "home" : routePath.replace(/^\//, "")}.jpg`;
 const OG_VERSION = ogVersion();
 
 function injectContent(
@@ -242,7 +242,7 @@ function injectContent(
     // Unlisted pages: reachable by link, but search engines must not index them.
     noIndex,
     image: image?.url ? image : { url: card },
-    imageFallbackSize: { width: OG_WIDTH, height: OG_HEIGHT },
+    imageFallbackSize: { width: OG_WIDTH * OG_SCALE, height: OG_HEIGHT * OG_SCALE },
   });
 
   const schemaScripts = (schemas || [])
@@ -2172,7 +2172,12 @@ async function renderCards() {
     try {
       const png = await renderOg({ ...rest, visual: chosen });
       mkdirSync(dirname(join(DIST_DIR, file)), { recursive: true });
-      writeFileSync(join(DIST_DIR, file), png);
+      // JPEG: a 2× card is ~140 KB this way against ~650 KB as PNG, well under chat apps' limits.
+      const { default: sharp } = await import("sharp");
+      writeFileSync(
+        join(DIST_DIR, file),
+        await sharp(png).jpeg({ quality: 88, mozjpeg: true, chromaSubsampling: "4:4:4" }).toBuffer(),
+      );
     } catch (err) {
       failed++;
       console.warn(`⚠️  Card failed for ${file}: ${err.message}`);

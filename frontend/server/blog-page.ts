@@ -26,7 +26,7 @@ import type { HeadMeta, ShareImage } from "../src/lib/share-meta.js";
 const CACHE_OK = "public, max-age=0, s-maxage=60, stale-while-revalidate=86400";
 const CACHE_MISS = "public, max-age=0, s-maxage=60";
 /** Generic blog card, drawn by every build. */
-const BLOG_CARD = `${BASE_URL}/og/blog.png`;
+const BLOG_CARD = `${BASE_URL}/og/blog.jpg`;
 
 /**
  * A post image converted at build time (scripts/prerender.mjs) to a 1200×630
@@ -50,7 +50,7 @@ export function shareImageOf(post: Post, hasBuiltCard: boolean): ShareImage | nu
     };
   }
   if (hasBuiltCard) return null; // keep the prerendered page's generated card
-  return { url: BLOG_CARD, width: 1200, height: 630, alt: post.title };
+  return { url: BLOG_CARD, width: 2400, height: 1260, alt: post.title };
 }
 
 export function postHeadMeta(post: Post, hasBuiltCard: boolean): HeadMeta {

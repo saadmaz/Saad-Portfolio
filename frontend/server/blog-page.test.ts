@@ -15,7 +15,7 @@ const SHELL = `<html><head>
   content="Home" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://www.saadmaz.com" />
-<meta property="og:image" content="https://www.saadmaz.com/og/home.png" />
+<meta property="og:image" content="https://www.saadmaz.com/og/home.jpg" />
 <meta property="og:image:alt" content="Home" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -23,7 +23,7 @@ const SHELL = `<html><head>
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="Home" />
 <meta name="twitter:description" content="Home" />
-<meta name="twitter:image" content="https://www.saadmaz.com/og/home.png" />
+<meta name="twitter:image" content="https://www.saadmaz.com/og/home.jpg" />
 </head><body><div id="root"></div></body></html>`;
 
 const og = (html: string, key: string) =>
@@ -65,7 +65,7 @@ describe("share image", () => {
     expect(shareImageOf({ ...post, socialImage: undefined }, false)?.url).toBe(
       shareImageUrl(post.slug, "https://cdn/cover.webp"),
     );
-    expect(shareImageOf({ id: "x", title: "T" }, false)?.url).toBe("https://www.saadmaz.com/og/blog.png");
+    expect(shareImageOf({ id: "x", title: "T" }, false)?.url).toBe("https://www.saadmaz.com/og/blog.jpg");
   });
 });
 
@@ -99,7 +99,7 @@ describe("live head meta", () => {
 
   it("leaves the existing card alone when there's no image to set", () => {
     const html = applyHeadMeta(SHELL, postHeadMeta({ ...post, socialImage: undefined }, true));
-    expect(og(html, "og:image")).toBe("https://www.saadmaz.com/og/home.png");
+    expect(og(html, "og:image")).toBe("https://www.saadmaz.com/og/home.jpg");
   });
 
   it("marks unlisted posts noindex without duplicating the robots tag", () => {
