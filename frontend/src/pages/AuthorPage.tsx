@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Globe, Mail } from "lucide-react";
+import { ArrowUpRight, Globe, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SocialIcon } from "@/components/brand/SocialLinks";
 import type { BrandId } from "@/lib/brand-icons";
@@ -18,7 +18,8 @@ import {
   Skeleton,
   Tag,
 } from "@/components/ui";
-import { BlogCard } from "@/components/article/BlogCard";
+import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel";
+import { useCarousel } from "@/hooks/useCarousel";
 import { authorLinks } from "@/lib/authors";
 import { authorFaq, authorTopics } from "@/lib/authorFaq";
 import { useAuthors, useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
@@ -111,78 +112,13 @@ function Credentials({
   );
 }
 
-/** Sideways rail of article cards; cards are sized from the viewport height so the
-    whole section fits one screen. `header` receives the prev/next controls. */
-function ArticleRail({
-  header,
-  children,
-}: {
-  header: (controls: ReactNode) => ReactNode;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () =>
-      setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      el.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  const step = (dir: 1 | -1) => {
-    const el = ref.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    el?.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 24), behavior: "smooth" });
-  };
-  const btn =
-    "flex size-11 items-center justify-center rounded-full border border-line-2 text-fg transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30";
-  const controls = (
-    <div className="hidden items-center gap-2 md:flex">
-      <button
-        type="button"
-        className={btn}
-        onClick={() => step(-1)}
-        disabled={edge.start}
-        aria-label="Previous articles"
-      >
-        <ChevronLeft aria-hidden className="size-5" />
-      </button>
-      <button
-        type="button"
-        className={btn}
-        onClick={() => step(1)}
-        disabled={edge.end}
-        aria-label="Next articles"
-      >
-        <ChevronRight aria-hidden className="size-5" />
-      </button>
-    </div>
-  );
-  return (
-    <>
-      {header(controls)}
-      <div
-        ref={ref}
-        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 md:gap-6 lg:-mx-12 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
-      >
-        {children}
-      </div>
-    </>
-  );
-}
-
 /** /authors/:slug - profile, proof, topics, every listed article and credentials. */
 const AuthorPage = () => {
   const { slug = "" } = useParams();
   const { data: authors = [], isLoading } = useAuthors();
   const { data: posts = [] } = useBlogPosts();
   const { settings } = useBlogSettings();
+  const carousel = useCarousel();
   const { data: projects = [] } = useProjects();
   const { data: events = [] } = useEvents();
   const { data: certificates = [] } = useCertificates();
@@ -490,48 +426,38 @@ const AuthorPage = () => {
 
       <section id="articles" className="blade" aria-labelledby="articles-title">
         <div className="wrap">
-          {articles.length === 0 ? (
-            <>
-              <SectionHeader id="articles-title" label="0 articles" title="Latest" soft="writing" />
-              <Empty>No published articles yet.</Empty>
-            </>
-          ) : (
-            <ArticleRail
-              header={(controls) => (
-                <Reveal>
-                  <SectionHeader
-                    id="articles-title"
-                    label={`${articles.length} ${articles.length === 1 ? "article" : "articles"}`}
-                    title="Latest"
-                    soft="writing"
-                    action={
-                      <div className="flex items-center gap-3">
-                        {controls}
-                        <Button to="/blog" variant="secondary">
-                          All articles
-                        </Button>
-                      </div>
-                    }
-                  />
-                </Reveal>
-              )}
-            >
-              {articles.map((p) => (
-                <div
-                  key={p.id}
-                  className="w-[min(80vw,max(15rem,calc((100svh_-_23rem)*0.75)),23rem)] shrink-0 snap-start"
-                >
-                  <BlogCard
-                    post={p}
-                    wpm={settings.readingWpm}
-                    typeLabel={articleTypeLabel(p.articleType, settings.articleTypes)}
-                    className="w-full"
-                  />
-                </div>
-              ))}
-            </ArticleRail>
-          )}
+          <Reveal>
+            <SectionHeader
+              id="articles-title"
+              label={`${articles.length} ${articles.length === 1 ? "article" : "articles"}`}
+              title="Latest"
+              soft="writing"
+              action={
+                articles.length > 0 && (
+                  <div className="flex items-center gap-5">
+                    <Button to="/blog" variant="ghost">
+                      All articles
+                    </Button>
+                    <span className="hidden md:block">
+                      <CarouselArrows carousel={carousel} label="articles" />
+                    </span>
+                  </div>
+                )
+              }
+            />
+          </Reveal>
+          {articles.length === 0 && <Empty>No published articles yet.</Empty>}
         </div>
+        {articles.length > 0 && (
+          <BlogCarousel
+            carousel={carousel}
+            posts={articles}
+            wpm={settings.readingWpm}
+            typeOf={(p) => articleTypeLabel(p.articleType, settings.articleTypes)}
+            // Height-led width keeps the whole section on one screen.
+            cardClassName="aspect-[3/4] w-[min(80vw,max(16rem,calc((100svh_-_25rem)*0.75)),21.25rem)]"
+          />
+        )}
       </section>
 
       {isDefault && (current.length > 0 || education.length > 0 || certs.length > 0 || talks.length > 0) && (

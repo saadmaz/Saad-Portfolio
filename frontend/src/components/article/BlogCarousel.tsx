@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Carousel } from "@/hooks/useCarousel";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { BlogPost } from "@/types";
+import { cn } from "@/lib/utils";
 import { BlogCard } from "./BlogCard";
 
 const ARROW =
@@ -44,11 +45,14 @@ export function BlogCarousel({
   wpm,
   typeOf,
   carousel,
+  cardClassName = "aspect-[5/7] w-[17.5rem] sm:aspect-[3/4] sm:w-[20rem] lg:w-[21.25rem]",
 }: {
   posts: BlogPost[];
   wpm: number;
   typeOf?: (p: BlogPost) => string | undefined;
   carousel: Carousel;
+  /** Card size; the default suits a full-height section. */
+  cardClassName?: string;
 }) {
   const { ref, update } = carousel;
 
@@ -118,7 +122,7 @@ export function BlogCarousel({
           post={p}
           wpm={wpm}
           typeLabel={typeOf?.(p)}
-          className="aspect-[5/7] w-[17.5rem] shrink-0 snap-start sm:aspect-[3/4] sm:w-[20rem] lg:w-[21.25rem]"
+          className={cn("shrink-0 snap-start", cardClassName)}
         />
       ))}
     </div>

@@ -30,9 +30,15 @@ function Stats({ minutes, kind, date }: { minutes: number; kind: string; date: s
     { icon: CalendarDays, value: date, label: "Published" },
   ].filter((s) => s.value);
   return (
-    <dl className="grid grid-cols-3 gap-2 border-y border-line py-2.5">
+    <dl className="grid auto-cols-fr grid-flow-col gap-2 border-y border-line py-2.5">
       {items.map(({ icon: Icon, value, label }) => (
-        <div key={label} className="flex min-w-0 flex-col items-center gap-1 text-center">
+        <div
+          key={label}
+          className={cn(
+            "flex min-w-0 flex-col items-center gap-1 text-center",
+            label === "Type" && "bc-stat-type",
+          )}
+        >
           <dd className="flex max-w-full items-center gap-1.5 text-sm font-medium">
             <Icon aria-hidden className="size-3.5 shrink-0 text-accent" />
             <span className="truncate">{value}</span>
@@ -100,11 +106,11 @@ export function BlogCard({ post, wpm, typeLabel, priority, className }: CardProp
 
       {/* Resting face: decorative, the details panel below carries the accessible text. */}
       <div aria-hidden className="blog-card__front">
-        <div className="flex items-center gap-2.5">
-          <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[0.6562rem] uppercase tracking-wider text-white">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className="whitespace-nowrap rounded-full bg-accent px-2.5 py-1 font-mono text-[0.6562rem] uppercase tracking-wider text-white">
             {kind}
           </span>
-          <span className="font-mono text-meta text-white/75">
+          <span className="whitespace-nowrap font-mono text-meta text-white/75">
             {date} · {minutes} min
           </span>
         </div>

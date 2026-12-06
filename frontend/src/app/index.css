@@ -1116,6 +1116,12 @@
     -webkit-line-clamp: 1;
   }
 }
+@container (max-width: 340px) {
+  /* The category label above already names the type. */
+  .blog-card .bc-stat-type {
+    display: none;
+  }
+}
 @container (max-width: 300px) {
   .blog-card__blurb {
     display: none;
