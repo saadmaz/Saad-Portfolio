@@ -156,21 +156,34 @@ export async function loadPhoto(url, { alpha = false } = {}) {
   return null;
 }
 
+/** Rough advance of one character in Geist at -0.045em tracking, in em. Capitals and
+ * non-Latin scripts (Sinhala has no Geist glyphs) run far wider than lowercase. */
+function advance(ch) {
+  if (/[a-z]/.test(ch)) return /[mw]/.test(ch) ? 0.74 : /[ijlft]/.test(ch) ? 0.3 : 0.52;
+  if (/[A-Z]/.test(ch)) return /[MW]/.test(ch) ? 0.86 : /[IJ]/.test(ch) ? 0.32 : 0.66;
+  if (/[0-9]/.test(ch)) return 0.56;
+  if (/[\s.,:;'’|·()-]/.test(ch)) return 0.28;
+  return /[඀-෿]/.test(ch) ? 0.62 : 0.6;
+}
+const wordWidth = (word, size) => [...word].reduce((w, ch) => w + advance(ch), 0) * size;
+
 /**
- * Greedy word wrap with Geist's average advance (~0.52em at -0.045em tracking).
- * Only picks the type size; satori does the real wrapping and lineClamp catches
- * anything the estimate gets wrong.
+ * Greedy word wrap with per-character advances. Only picks the type size; satori does
+ * the real wrapping and lineClamp catches anything the estimate gets wrong. A word
+ * wider than the line can't wrap, so it counts as too many lines and forces a smaller size.
  */
 function lineCount(text, size, width) {
-  const perLine = Math.floor(width / (size * 0.52));
+  const space = 0.28 * size;
   let lines = 1;
   let used = 0;
   for (const word of text.split(/\s+/).filter(Boolean)) {
-    const n = used ? used + 1 + word.length : word.length;
-    if (n <= perLine) used = n;
+    const w = wordWidth(word, size);
+    if (w > width) return MAX_LINES + 1;
+    const n = used ? used + space + w : w;
+    if (n <= width) used = n;
     else {
       lines++;
-      used = word.length;
+      used = w;
     }
   }
   return lines;
