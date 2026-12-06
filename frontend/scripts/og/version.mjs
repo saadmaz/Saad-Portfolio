@@ -21,7 +21,7 @@ export function ogVersion() {
     ...readdirSync(join(here, "fonts"))
       .sort()
       .map((f) => join(here, "fonts", f)),
-    join(here, "..", "..", "src", "assets", "about-portrait.webp"),
+    join(here, "portrait.webp"),
   ];
   for (const file of files) hash.update(readFileSync(file));
   return hash.digest("hex").slice(0, 8);

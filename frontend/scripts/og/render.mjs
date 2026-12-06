@@ -86,13 +86,13 @@ const BACKGROUND = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W
 </svg>`);
 
 /**
- * The About page's 1400px transparent cutout, so the portrait stays sharp at 2×
- * (the older 800px black-backed photo blurred once upscaled).
+ * The homepage hero photo, cut out (scripts/og/portrait.webp, 1080px) so it can
+ * sit straight on the card's glow like it does on the site.
  */
-const PORTRAIT_SIZE = 470;
+const PORTRAIT_SIZE = 540;
 const PORTRAIT = await (async () => {
   const { default: sharp } = await import("sharp");
-  const png = await sharp(join(here, "..", "..", "src", "assets", "about-portrait.webp"))
+  const png = await sharp(join(here, "portrait.webp"))
     .resize(PORTRAIT_SIZE * SCALE)
     .png()
     .toBuffer();
@@ -220,73 +220,33 @@ const mono = (color, extra = {}) => ({
   ...extra,
 });
 
-// The About hero's arch: a doorway framed in accent, lit from above, with a dashed
-// ring around it. It bleeds off the bottom edge so the portrait stands in it.
-const ARCH = { w: 392, left: OG_WIDTH - PAD - 392, top: 150, bleed: 40 };
-ARCH.h = OG_HEIGHT - ARCH.top + ARCH.bleed;
-const ARCH_FILL = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${ARCH.w}" height="${ARCH.h}">
-  <defs>
-    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222226"/><stop offset="1" stop-color="#111113"/></linearGradient>
-    <radialGradient id="r" cx="0.5" cy="0.22" r="0.62" gradientTransform="translate(0.5 0.22) scale(1 0.75) translate(-0.5 -0.22)">
-      <stop offset="0" stop-color="#FF5F00" stop-opacity="0.55"/><stop offset="1" stop-color="#FF5F00" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="s" x1="0" y1="0" x2="1" y2="0.55"><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.07"/><stop offset="0.65" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  </defs>
-  <rect width="100%" height="100%" fill="url(#v)"/><rect width="100%" height="100%" fill="url(#r)"/><rect width="100%" height="100%" fill="url(#s)"/>
-</svg>`);
-const RING_GAP = 14;
-const RING = (() => {
-  const w = ARCH.w + RING_GAP * 2;
-  const r = w / 2;
-  const ht = ARCH.h + RING_GAP;
-  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${ht}">
-    <path d="M1 ${ht} V${r} A${r - 1} ${r - 1} 0 0 1 ${w - 1} ${r} V${ht}" fill="none" stroke="#FF5F00" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 8"/>
-  </svg>`);
-})();
-const ARCH_GLOW = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760">
-  <defs><radialGradient id="g"><stop offset="0" stop-color="#FF5F00" stop-opacity="0.42"/><stop offset="0.55" stop-color="#FF5F00" stop-opacity="0.1"/><stop offset="1" stop-color="#FF5F00" stop-opacity="0"/></radialGradient></defs>
+// Text column width when the portrait takes the right side.
+const TEXT_COL = 560;
+const PORTRAIT_GLOW = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760">
+  <defs><radialGradient id="g"><stop offset="0" stop-color="#FF5F00" stop-opacity="0.4"/><stop offset="0.55" stop-color="#FF5F00" stop-opacity="0.1"/><stop offset="1" stop-color="#FF5F00" stop-opacity="0"/></radialGradient></defs>
   <circle cx="380" cy="380" r="380" fill="url(#g)"/>
 </svg>`);
 
-function archPortrait() {
-  const size = 470;
-  const at = (left, top, extra = {}) => ({ position: "absolute", left, top, display: "flex", ...extra });
+/** As on the homepage hero: the cut-out stands on the glow and fades out toward the bottom. */
+function heroPortrait() {
+  const left = OG_WIDTH - PORTRAIT_SIZE;
+  const top = OG_HEIGHT - PORTRAIT_SIZE + 40;
   return h("div", { ...fill }, [
-    h("div", at(ARCH.left + ARCH.w / 2 - 380, ARCH.top - 150), [img(ARCH_GLOW, 760, 760)]),
-    h("div", at(ARCH.left - RING_GAP, ARCH.top - RING_GAP), [
-      img(RING, ARCH.w + RING_GAP * 2, ARCH.h + RING_GAP),
-    ]),
     h(
       "div",
-      at(ARCH.left, ARCH.top, {
-        width: ARCH.w,
-        height: ARCH.h,
-        overflow: "hidden",
-        borderRadius: `${ARCH.w / 2}px ${ARCH.w / 2}px 0 0`,
-        border: "1.5px solid rgba(255,95,0,0.45)",
-        boxShadow: "0 30px 80px rgba(255,95,0,0.28)",
-      }),
-      [
-        h("div", at(0, 0), [img(ARCH_FILL, ARCH.w, ARCH.h)]),
-        h("div", at((ARCH.w - size) / 2, ARCH.h - ARCH.bleed - size), [img(PORTRAIT, size, size)]),
-      ],
+      { position: "absolute", left: left + PORTRAIT_SIZE * 0.48 - 380, top: top - 120, display: "flex" },
+      [img(PORTRAIT_GLOW, 760, 760)],
     ),
-    // Floating chip, as on the About hero.
     h(
       "div",
-      at(ARCH.left - 64, OG_HEIGHT - 118, {
-        alignItems: "center",
-        gap: 12,
-        padding: "12px 20px",
-        borderRadius: 999,
-        border: "1px solid rgba(255,255,255,0.16)",
-        backgroundColor: "rgba(24,24,27,0.88)",
-        boxShadow: "0 16px 40px rgba(0,0,0,0.5)",
-      }),
-      [
-        h("div", { width: 12, height: 12, borderRadius: 12, backgroundColor: "#4ADE80" }),
-        h("div", mono(C.fg, { fontSize: 18, letterSpacing: "0.04em" }), "Developer & entrepreneur"),
-      ],
+      {
+        position: "absolute",
+        left,
+        top,
+        display: "flex",
+        maskImage: "linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 96%)",
+      },
+      [img(PORTRAIT, PORTRAIT_SIZE, PORTRAIT_SIZE)],
     ),
   ]);
 }
@@ -296,7 +256,7 @@ function visualLayer(visual) {
     return h("div", { position: "absolute", right: -40, top: 84, display: "flex" }, [
       img(WATERMARK, 520, 520),
     ]);
-  if (visual.kind === "portrait") return archPortrait();
+  if (visual.kind === "portrait") return heroPortrait();
   if (visual.kind === "photo") {
     const w = 456;
     const ht = 342;
@@ -382,7 +342,7 @@ function visualLayer(visual) {
 
 export async function renderOg({ eyebrow, title, soft, meta, visual }) {
   const narrow = visual && visual.kind !== "figure";
-  const arch = visual?.kind === "portrait";
+  const portrait = visual?.kind === "portrait";
   const width = narrow ? 600 : OG_WIDTH - PAD * 2;
   const softText = clip(soft, 48);
   const { size, gap, title: heading } = fitTitle(clipWords(title || "", 120), softText, width);
@@ -429,22 +389,18 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
         softText ? h("div", { ...type, fontWeight: 300, color: C.fg3, lineClamp: 2 }, softText) : null,
       ]),
       // Social/Footer
-      h(
-        "div",
-        { display: "flex", flexDirection: "column", gap: 24, width: arch ? ARCH.left - PAD - 120 : "100%" },
-        [
-          h("div", { height: 2, width: "100%", backgroundColor: C.line }),
-          h("div", { display: "flex", alignItems: "center", width: "100%" }, [
-            h(
-              "div",
-              mono(C.fg2, { maxWidth: 780, whiteSpace: "nowrap", overflow: "hidden" }),
-              clip(meta || "Founder · Engineer · Host", 50),
-            ),
-            h("div", { flexGrow: 1 }),
-            h("div", mono(C.fg2), "saadmaz.com ↗"),
-          ]),
-        ],
-      ),
+      h("div", { display: "flex", flexDirection: "column", gap: 24, width: portrait ? TEXT_COL : "100%" }, [
+        h("div", { height: 2, width: "100%", backgroundColor: C.line }),
+        h("div", { display: "flex", alignItems: "center", width: "100%" }, [
+          h(
+            "div",
+            mono(C.fg2, { maxWidth: 780, whiteSpace: "nowrap", overflow: "hidden" }),
+            clip(meta || "Founder · Engineer · Host", 50),
+          ),
+          h("div", { flexGrow: 1 }),
+          h("div", mono(C.fg2), "saadmaz.com ↗"),
+        ]),
+      ]),
     ].filter(Boolean),
   );
 
