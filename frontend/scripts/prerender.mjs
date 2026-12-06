@@ -101,7 +101,7 @@ import {
   socialImageOf,
 } from "../src/lib/article-core.js";
 import { applyHeadMeta, POST_PAGES_DIR } from "../src/lib/share-meta.js";
-import { renderOg, loadPhoto, OG_WIDTH, OG_HEIGHT } from "./og/render.mjs";
+import { renderOg, loadPhoto, loadLogo, OG_WIDTH, OG_HEIGHT } from "./og/render.mjs";
 import { ogVersion } from "./og/version.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -1953,7 +1953,7 @@ function prerenderExperience(shell, experience, projects = []) {
         ],
         bodyHtml,
         noIndex: isCompanyIndexable(c, projects) ? false : "follow",
-        og: { eyebrow: "Experience", title: c.name, meta: joinMeta(role, expPeriod(first)) },
+        og: { eyebrow: "Experience", title: c.name, meta: joinMeta(role, expPeriod(first)), logo },
       }),
     );
   }
@@ -2063,7 +2063,7 @@ function prerenderSchools(shell, data) {
         ],
         bodyHtml,
         noIndex: indexable ? false : "follow",
-        og: { eyebrow: "Education", title: name, meta: joinMeta(program, years) },
+        og: { eyebrow: "Education", title: name, meta: joinMeta(program, years), logo },
       }),
     );
   }
@@ -2157,10 +2157,18 @@ async function renderCards() {
   const started = Date.now();
   let failed = 0;
   for (const { file, spec } of OG_JOBS) {
-    const { photo, figure, visual, ...rest } = spec;
+    const { photo, logo, figure, visual, ...rest } = spec;
     const src = photo ? await loadPhoto(photo) : null;
+    const mark = !src && logo ? await loadLogo(logo) : null;
     const chosen =
-      visual ?? (src ? { kind: "photo", src } : figure ? { kind: "figure", text: figure } : undefined);
+      visual ??
+      (src
+        ? { kind: "photo", src }
+        : mark
+          ? { kind: "logo", ...mark }
+          : figure
+            ? { kind: "figure", text: figure }
+            : undefined);
     try {
       const png = await renderOg({ ...rest, visual: chosen });
       mkdirSync(dirname(join(DIST_DIR, file)), { recursive: true });
