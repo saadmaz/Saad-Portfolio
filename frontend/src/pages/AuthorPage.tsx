@@ -321,7 +321,7 @@ const AuthorPage = () => {
               )}
               <Eyebrow>Author</Eyebrow>
             </div>
-            <h1 className="mt-[clamp(1rem,3svh,2.5rem)] text-[clamp(3rem,min(8.6vw,12svh),8.5rem)] font-medium leading-[0.92] tracking-[-0.05em]">
+            <h1 className="mt-[clamp(0.75rem,2.6svh,2.5rem)] text-[clamp(3rem,min(8.6vw,12svh),8.5rem)] short:text-[2.5rem] font-medium leading-[0.92] tracking-[-0.05em]">
               <RisingWords text={author.name} />
             </h1>
             {author.title && (
@@ -331,20 +331,20 @@ const AuthorPage = () => {
             )}
             {author.bio && (
               <div className="mt-[clamp(0.5rem,1.6svh,1rem)] max-w-[38rem] animate-rise [animation-delay:350ms]">
-                <p className="line-clamp-2 text-[clamp(0.9375rem,2.1svh,1.0625rem)] leading-relaxed text-fg-2 sm:line-clamp-3 md:line-clamp-4">
+                <p className="line-clamp-2 text-[clamp(0.9375rem,2.1svh,1.0625rem)] leading-relaxed text-fg-2 sm:line-clamp-3 md:line-clamp-4 short:line-clamp-1">
                   {author.bio}
                 </p>
                 {faq.length > 0 && (
                   <a
                     href="#author-faq"
-                    className="tap mt-1.5 inline-flex text-sm text-fg underline-offset-4 hover:text-accent hover:underline"
+                    className="tap mt-1.5 inline-flex text-sm text-fg short:hidden underline-offset-4 hover:text-accent hover:underline"
                   >
                     Full bio
                   </a>
                 )}
               </div>
             )}
-            <div className="mt-[clamp(1rem,3.4svh,2rem)] flex animate-rise flex-wrap items-center gap-3 [animation-delay:400ms]">
+            <div className="mt-[clamp(0.75rem,3svh,2rem)] flex animate-rise flex-wrap items-center gap-3 [animation-delay:400ms]">
               <Button to="/newsletters" icon={false}>
                 <Mail aria-hidden className="size-4" /> Follow the writing
               </Button>
@@ -378,7 +378,7 @@ const AuthorPage = () => {
               )}
             </div>
             {stats.length > 0 && (
-              <dl className="mt-[clamp(1.25rem,4svh,3rem)] grid animate-rise grid-cols-3 gap-x-4 gap-y-[clamp(0.75rem,2.4svh,1.25rem)] [animation-delay:450ms] lg:grid-cols-6">
+              <dl className="mt-[clamp(1rem,3svh,3rem)] grid animate-rise grid-cols-3 gap-x-4 gap-y-[clamp(0.5rem,2svh,1.25rem)] [animation-delay:450ms] lg:grid-cols-6">
                 {stats.map((s) => (
                   <div key={s.label} className="min-w-0 border-l border-line-2 pl-3 md:pl-4">
                     <Link
@@ -388,7 +388,7 @@ const AuthorPage = () => {
                       <dt className="label text-[0.6875rem] leading-tight text-fg-3 transition-colors group-hover:text-fg">
                         {s.label}
                       </dt>
-                      <dd className="text-[clamp(1.75rem,min(4.4vw,6svh),3.5rem)] font-medium leading-none tracking-[-0.035em]">
+                      <dd className="text-[clamp(1.5rem,min(4.4vw,6svh),3.5rem)] font-medium leading-none tracking-[-0.035em]">
                         <CountUp value={s.value} />
                       </dd>
                     </Link>
@@ -620,7 +620,7 @@ const AuthorPage = () => {
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 max-w-[42.5rem] text-[clamp(0.9375rem,2.1svh,1rem)] text-fg-2">
+                  <p className="mt-3 max-w-[42.5rem] overflow-y-auto overscroll-contain pr-2 text-[clamp(0.9375rem,2.1svh,1rem)] text-fg-2 max-lg:max-h-[max(6rem,calc(100svh_-_33rem))]">
                     {answer}
                   </p>
                 </details>

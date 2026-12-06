@@ -89,5 +89,9 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Short phones (SE, mini, small Androids): one-screen blades drop secondary content here.
+    // A variant, not a raw screen, so the max-* breakpoint variants keep working.
+    ({ addVariant }) => addVariant("short", "@media (max-width: 639px) and (max-height: 760px)"),
+  ],
 } satisfies Config;

@@ -220,7 +220,7 @@ const AboutPage = () => {
       {/* 1 · Hello */}
       <PageHero ambient band={<span className="truncate">Saad Mazhar · About</span>}>
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_min(25rem,52svh)] lg:gap-16">
-          <div className="flex flex-col gap-[clamp(10px,2svh,28px)]">
+          <div className="flex flex-col gap-[clamp(8px,1.8svh,28px)]">
             <div className="flex animate-rise items-center gap-4">
               <div className="relative aspect-[4/5] w-10 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-lg border border-accent/40 bg-[radial-gradient(ellipse_at_50%_22%,rgb(255_95_0/0.5),transparent_62%),rgb(var(--surface-2))] sm:w-14 lg:hidden">
                 <img
@@ -338,7 +338,7 @@ const AboutPage = () => {
             </p>
           </Reveal>
           <Reveal className="mt-[clamp(1rem,3svh,2.5rem)] grid max-w-[62.5rem] grid-cols-1 gap-[clamp(0.5rem,2svh,1.5rem)] text-body-l text-fg-2 md:grid-cols-2">
-            <p>
+            <p className="short:hidden">
               Outside the code I host and speak at tech events across Sri Lanka, from small meetups to packed
               summits.
             </p>
@@ -433,7 +433,7 @@ const AboutPage = () => {
             </div>
 
             {languages.length > 0 && (
-              <Reveal className="card-frame flex flex-col gap-3 self-start p-4 sm:gap-4 sm:p-5 md:p-7 lg:sticky lg:top-32 lg:gap-5">
+              <Reveal className="card-frame flex flex-col gap-3 self-start p-4 short:hidden sm:gap-4 sm:p-5 md:p-7 lg:sticky lg:top-32 lg:gap-5">
                 <span className="label text-fg-3" id="languages">
                   Languages
                 </span>
