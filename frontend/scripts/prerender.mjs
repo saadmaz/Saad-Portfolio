@@ -1737,7 +1737,7 @@ function prerenderBlogIndexes(shell, data) {
         og: {
           eyebrow: "Series",
           title: s.title,
-          meta: `${parts.length} parts`,
+          meta: `${parts.length} ${parts.length === 1 ? "part" : "parts"}`,
           photo: parts[0] && coverOf(parts[0])?.url,
         },
       }),
