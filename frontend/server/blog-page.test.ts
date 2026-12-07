@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { injectArticle, postHeadMeta, shareImageOf, shareImageUrl } from "./blog-page";
+import { injectArticle, liveShareImageOf, postHeadMeta, shareImageOf, shareImageUrl } from "./blog-page";
 import { applyHeadMeta, imageMimeOf } from "../src/lib/share-meta.js";
 
 const SHELL = `<html><head>
@@ -66,6 +66,22 @@ describe("share image", () => {
       shareImageUrl(post.slug, "https://cdn/cover.webp"),
     );
     expect(shareImageOf({ id: "x", title: "T" }, false)?.url).toBe("https://www.saadmaz.com/og/blog.jpg");
+  });
+});
+
+describe("live share image fallback", () => {
+  const withSocial = (url: string) => ({ ...post, socialImage: { url, width: 1200, height: 630 } });
+  it("uses an uploaded JPEG or PNG social image", () => {
+    expect(liveShareImageOf(withSocial("https://cdn/s.jpg?alt=media&token=x"))).toBe(
+      "https://cdn/s.jpg?alt=media&token=x",
+    );
+    expect(liveShareImageOf(withSocial("https://cdn/s.png"))).toBe("https://cdn/s.png");
+  });
+  it("skips WebP, missing uploads and unknown posts", () => {
+    expect(liveShareImageOf(withSocial("https://cdn/s.webp"))).toBeNull();
+    expect(liveShareImageOf(post)).toBeNull();
+    expect(liveShareImageOf(null)).toBeNull();
+    expect(liveShareImageOf(undefined)).toBeNull();
   });
 });
 

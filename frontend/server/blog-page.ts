@@ -20,7 +20,7 @@ import { allowMethods } from "./_lib/http.js";
 import { findPublishedPost, type Post } from "./_lib/posts.js";
 import { canonicalOf, coverOf, SLUG_RE, seoDescriptionOf, seoTitleOf } from "../src/lib/article-core.js";
 import { BASE_URL, SITE_NAME, pageTitle } from "../src/lib/seo-content.js";
-import { applyHeadMeta, escapeHtml, POST_PAGES_DIR } from "../src/lib/share-meta.js";
+import { applyHeadMeta, escapeHtml, imageMimeOf, POST_PAGES_DIR } from "../src/lib/share-meta.js";
 import type { HeadMeta, ShareImage } from "../src/lib/share-meta.js";
 
 const CACHE_OK = "public, max-age=0, s-maxage=60, stale-while-revalidate=86400";
@@ -51,6 +51,20 @@ export function shareImageOf(post: Post, hasBuiltCard: boolean): ShareImage | nu
   }
   if (hasBuiltCard) return null; // keep the prerendered page's generated card
   return { url: BLOG_CARD, width: 2400, height: 1260, alt: post.title };
+}
+
+/**
+ * Where /share-image/<slug>.jpg points while the build hasn't drawn it yet
+ * (a post published or given a new social image since the last deploy):
+ * the uploaded social image itself, when it's a JPEG or PNG that every link
+ * preview can read. WebP (LinkedIn and some chat apps skip it) or no upload
+ * → null, and the caller falls back to the generic blog card.
+ */
+export function liveShareImageOf(post: Post | null | undefined): string | null {
+  const url = post?.socialImage?.url;
+  if (!url) return null;
+  const mime = imageMimeOf(url);
+  return mime === "image/jpeg" || mime === "image/png" ? url : null;
 }
 
 export function postHeadMeta(post: Post, hasBuiltCard: boolean): HeadMeta {
