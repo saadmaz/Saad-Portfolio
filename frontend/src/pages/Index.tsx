@@ -206,7 +206,7 @@ function ExperienceList() {
   const companies = useMemo(() => normalizeExperience(data).slice(0, 4), [data]);
   if (!isLoading && companies.length === 0) return null;
   return (
-    <section className="section screen" aria-labelledby="experience-heading">
+    <section className="blade border-t-0 !justify-start !px-0" aria-labelledby="experience-heading">
       <div className="wrap">
         <Reveal>
           <SectionHeader
@@ -222,71 +222,79 @@ function ExperienceList() {
             }
           />
         </Reveal>
-        <Reveal>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {companies.map((c) => {
-              const current = c.roles.some((r) => r.isCurrent);
-              const tags = [c.employmentType, c.locationType, c.location].filter(Boolean) as string[];
-              return (
-                <li key={c.key} className="contents">
-                  <Link
-                    to={`/experience/${c.slug}`}
-                    className="card-frame card-hover group/exp flex flex-col gap-6 p-6 md:p-7"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-line-2 bg-white p-2.5">
-                        {c.logo ? (
-                          <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
-                        ) : (
-                          <span className="label text-lg text-[rgb(17_17_19)]">
-                            {c.name
-                              .split(/\s+/)
-                              .filter((w) => /^[A-Z0-9]/.test(w))
-                              .map((w) => w[0])
-                              .join("")
-                              .slice(0, 2)}
-                          </span>
-                        )}
-                      </span>
-                      <div className="flex items-center gap-3">
-                        {current && (
-                          <span className="label inline-flex h-7 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 text-accent">
-                            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-                            Current
-                          </span>
-                        )}
-                        <span
-                          aria-hidden
-                          className="flex size-9 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors duration-300 group-hover/exp:border-accent group-hover/exp:bg-accent group-hover/exp:text-[rgb(17_17_19)]"
-                        >
-                          <ArrowUpRight className="size-4" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <h3 className="text-h3 font-medium leading-snug">{c.name}</h3>
-                      <p className="text-fg-2">{c.roles[0]?.title}</p>
-                      <p className="font-mono text-meta text-fg-3">{companyPeriod(c)}</p>
-                    </div>
-                    {tags.length > 0 && (
-                      <div className="mt-auto flex flex-wrap gap-2 border-t border-line-2 pt-4">
-                        {tags.map((t) => (
-                          <span
-                            key={t}
-                            className="label rounded-full border border-line-2 px-3 py-1.5 text-fg-2"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
       </div>
+      <ul className="mt-[clamp(1.5rem,5svh,3.5rem)] flex w-full flex-1 flex-col border-b border-line-2">
+        {companies.map((c, i) => {
+          const current = c.roles.some((r) => r.isCurrent);
+          const tags = [c.employmentType, c.locationType].filter(Boolean) as string[];
+          const initials = c.name
+            .split(/\s+/)
+            .filter((w) => /^[A-Z0-9]/.test(w))
+            .map((w) => w[0])
+            .join("")
+            .slice(0, 2);
+          return (
+            <li key={c.key} className="flex flex-1">
+              <Link
+                to={`/experience/${c.slug}`}
+                className="group/exp relative flex w-full items-center overflow-hidden border-t border-line-2 py-6 md:py-0"
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-0 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/exp:scale-x-100 group-focus-visible/exp:scale-x-100"
+                />
+                <div className="gutter relative mx-auto flex w-full max-w-[calc(theme(maxWidth.wrap)+theme(spacing.24))] items-center gap-4 transition-colors duration-300 group-hover/exp:text-[rgb(17_17_19)] sm:gap-6 md:gap-10">
+                  <span className="hidden w-8 shrink-0 font-mono text-meta text-fg-3 transition-colors group-hover/exp:text-[rgb(17_17_19/0.6)] md:block">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-white p-2 shadow-[0_0_0_1px_rgb(255_255_255/0.08)] transition-transform duration-500 group-hover/exp:scale-105 sm:size-16 md:size-[4.5rem]">
+                    {c.logo ? (
+                      <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
+                    ) : (
+                      <span className="label text-base text-[rgb(17_17_19)]">{initials}</span>
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-[clamp(1.5rem,3.6vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                      {c.name}
+                    </h3>
+                    <p className="mt-1.5 truncate text-sm text-fg-2 transition-colors group-hover/exp:text-[rgb(17_17_19/0.75)] md:text-base">
+                      {c.roles[0]?.title}
+                    </p>
+                  </div>
+                  <div className="hidden shrink-0 flex-col items-end gap-2 text-right lg:flex">
+                    <span className="font-mono text-meta text-fg-2 transition-colors group-hover/exp:text-[rgb(17_17_19)]">
+                      {companyPeriod(c)}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {current && (
+                        <span className="label inline-flex h-6 items-center gap-1.5 rounded-full bg-accent/15 px-2.5 text-accent transition-colors group-hover/exp:bg-[rgb(17_17_19/0.12)] group-hover/exp:text-[rgb(17_17_19)]">
+                          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                          Current
+                        </span>
+                      )}
+                      {tags.map((t) => (
+                        <span
+                          key={t}
+                          className="label inline-flex h-6 items-center rounded-full border border-line-2 px-2.5 text-fg-2 transition-colors group-hover/exp:border-[rgb(17_17_19/0.3)] group-hover/exp:text-[rgb(17_17_19)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-2 transition-all duration-500 group-hover/exp:rotate-45 group-hover/exp:border-[rgb(17_17_19)] group-hover/exp:bg-[rgb(17_17_19)] group-hover/exp:text-white md:size-14"
+                  >
+                    <ArrowUpRight className="size-5" />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
