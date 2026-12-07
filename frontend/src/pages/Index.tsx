@@ -204,7 +204,7 @@ function SelectedWork() {
 const WAVE_MIN_COL = 340;
 const WAVE_HI = 40; // node height as % of the stage
 const WAVE_LO = 60;
-const WAVE_TEXT_H = 132;
+const WAVE_TEXT_H = 156;
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
@@ -275,7 +275,7 @@ function ExperienceList() {
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
         <div
-          className="relative h-[clamp(520px,66svh,640px)]"
+          className="relative h-[clamp(580px,70svh,680px)]"
           style={{ width: `max(100%, ${n * WAVE_MIN_COL}px)` }}
         >
           <svg
@@ -339,7 +339,7 @@ function ExperienceList() {
                 </Link>
                 {/* Text sits on the side away from the curve so the line never crosses it. */}
                 <div
-                  className="absolute inset-x-5 flex flex-col items-center gap-1.5 text-center"
+                  className="absolute inset-x-5 flex flex-col items-center gap-1.5 text-center [&>*]:shrink-0"
                   style={{
                     height: WAVE_TEXT_H,
                     top: low ? `calc(${y}% + 70px)` : `calc(${y}% - 70px - ${WAVE_TEXT_H}px)`,
@@ -355,12 +355,12 @@ function ExperienceList() {
                       </span>
                     )}
                   </div>
-                  <h3 className="text-[1.4rem] font-medium leading-tight tracking-[-0.025em]">
+                  <h3 className="line-clamp-2 text-[1.3rem] font-medium leading-tight tracking-[-0.025em]">
                     <Link to={`/experience/${c.slug}`} className="transition-colors hover:text-accent">
                       {c.name}
                     </Link>
                   </h3>
-                  <p className="line-clamp-2 text-sm text-fg-2">{c.roles[0]?.title}</p>
+                  <p className="line-clamp-1 text-sm text-fg-2">{c.roles[0]?.title}</p>
                   <p className="font-mono text-meta text-fg-3">
                     {[c.employmentType, c.locationType].filter(Boolean).join(" · ")}
                   </p>
