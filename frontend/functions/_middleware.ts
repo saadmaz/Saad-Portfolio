@@ -8,7 +8,8 @@
  *  3. Live routes: /rss.xml, /feed.xml, /sitemaps/blog.xml (server/feed.ts)
  *     and /blog/:slug (server/blog-page.ts, live share metadata).
  *  4. Static files, with fallbacks: a missing /og card → the home card, a
- *     missing /share-image → the blog card.
+ *     missing /share-image → the post's uploaded social image (JPEG/PNG),
+ *     else the blog card.
  *  5. Real 404s: a page path that isn't in /routes.json (everything
  *     prerendered) and doesn't exist in Firestore gets HTTP 404 with the
  *     site's not-found page, not a 200 "soft 404". Anything else is the app.
@@ -18,7 +19,8 @@
 
 import { bindEnv, runHandler, type PagesContext, type PagesEnv } from "../server/_lib/adapter";
 import feed from "../server/feed";
-import blogPage from "../server/blog-page";
+import blogPage, { liveShareImageOf } from "../server/blog-page";
+import { findPublishedPost } from "../server/_lib/posts";
 import { resolveRedirect } from "../src/lib/article-core.js";
 import { classifyPath, type ContentKind } from "../src/lib/edge-routing.js";
 import { PREVIEW_HEADERS, SECURITY_HEADERS } from "../src/lib/security-headers.js";
@@ -202,7 +204,14 @@ export const onRequest = async (ctx: PagesContext): Promise<Response> => {
 
   if (path.startsWith("/share-image/")) {
     const res = await next();
-    return res.ok ? res : Response.redirect(`${origin}/og/blog.jpg`, 302);
+    if (res.ok) return res;
+    // Not drawn by the last build yet: the uploaded social image, else the blog card.
+    const slug = path.match(/^\/share-image\/([a-z0-9-]+)\.jpg$/)?.[1];
+    const live = slug ? liveShareImageOf(await findPublishedPost(slug)) : null;
+    return new Response(null, {
+      status: 302,
+      headers: { location: live ?? `${origin}/og/blog.jpg`, "cache-control": "public, max-age=60" },
+    });
   }
   // Cards were PNG before 2× JPEG; links shared earlier still point at .png.
   if (path.startsWith("/og/") && path.endsWith(".png"))
