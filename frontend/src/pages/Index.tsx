@@ -201,18 +201,30 @@ function SelectedWork() {
   );
 }
 
-const WAVE_COL = 440;
+const WAVE_MIN_COL = 340;
 const WAVE_H = 560;
-const WAVE_HI = 190;
-const WAVE_LO = 380;
+const WAVE_HI = 210;
+const WAVE_LO = 360;
+const WAVE_TEXT_H = 132;
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
   const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
   const scroller = useRef<HTMLDivElement>(null);
+  const [viewW, setViewW] = useState(1280);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setViewW(el.clientWidth));
+    ro.observe(el);
+    setViewW(el.clientWidth);
+    return () => ro.disconnect();
+  }, [companies.length]);
   if (!isLoading && companies.length === 0) return null;
-  const pad = 120;
-  const width = pad * 2 + companies.length * WAVE_COL;
+  // The whole timeline is exactly one screen wide; it only scrolls when columns would get too narrow.
+  const WAVE_COL = Math.max(WAVE_MIN_COL, viewW / Math.max(companies.length, 1));
+  const pad = 0;
+  const width = Math.max(viewW, companies.length * WAVE_COL);
   const pts = companies.map((_, i) => ({
     x: pad + i * WAVE_COL + WAVE_COL / 2,
     y: i % 2 === 0 ? WAVE_LO : WAVE_HI,
@@ -298,30 +310,21 @@ function ExperienceList() {
             const pt = pts[i];
             const low = i % 2 === 0;
             const current = c.roles.some((r) => r.isCurrent);
-            const textTop = low ? pt.y - 64 - 190 : pt.y + 64;
+            // Text sits on the side away from the curve so the line never crosses it.
+            const textTop = low ? pt.y + 70 : pt.y - 70 - WAVE_TEXT_H;
             return (
               <div key={c.key} className="snap-center">
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute select-none font-medium leading-none tracking-[-0.05em] text-fg/[0.06]"
-                  style={{ left: pt.x - 28, top: textTop - 36, fontSize: 168 }}
-                >
-                  {i + 1}
-                </span>
                 <Link
                   to={`/experience/${c.slug}`}
                   className="group/node absolute block"
-                  style={{ left: pt.x - 46, top: pt.y - 52, width: 92, height: 104 }}
+                  style={{ left: pt.x - 52, top: pt.y - 52, width: 104, height: 104 }}
                   aria-label={c.name}
                 >
                   <span
                     aria-hidden
-                    className="absolute inset-0 bg-accent/40 blur-2xl transition-opacity duration-300 group-hover/node:bg-accent/70"
+                    className="absolute inset-0 rounded-full bg-accent/40 blur-2xl transition-opacity duration-300 group-hover/node:bg-accent/70"
                   />
-                  <span
-                    className="relative flex size-full items-center justify-center bg-white p-5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/node:scale-110"
-                    style={{ clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)" }}
-                  >
+                  <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-5 shadow-[0_0_0_6px_rgb(255_255_255/0.08)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/node:scale-110">
                     {c.logo ? (
                       <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
                     ) : (
@@ -330,16 +333,16 @@ function ExperienceList() {
                   </span>
                 </Link>
                 <div
-                  className="absolute flex flex-col justify-end gap-2"
+                  className="absolute flex flex-col items-center gap-1.5 text-center"
                   style={{
-                    left: pt.x - 56,
+                    left: pt.x - (WAVE_COL - 40) / 2,
                     top: textTop,
-                    width: WAVE_COL - 56,
-                    height: low ? 190 : undefined,
-                    justifyContent: low ? "flex-end" : "flex-start",
+                    width: WAVE_COL - 40,
+                    height: WAVE_TEXT_H,
+                    justifyContent: low ? "flex-start" : "flex-end",
                   }}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     <span className="font-mono text-meta text-fg-3">{companyPeriod(c)}</span>
                     {current && (
                       <span className="label inline-flex h-6 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 text-accent">
@@ -348,12 +351,12 @@ function ExperienceList() {
                       </span>
                     )}
                   </div>
-                  <h3 className="text-[1.65rem] font-medium leading-tight tracking-[-0.025em]">
+                  <h3 className="text-[1.5rem] font-medium leading-tight tracking-[-0.025em]">
                     <Link to={`/experience/${c.slug}`} className="transition-colors hover:text-accent">
                       {c.name}
                     </Link>
                   </h3>
-                  <p className="text-fg-2">{c.roles[0]?.title}</p>
+                  <p className="line-clamp-2 text-fg-2">{c.roles[0]?.title}</p>
                   <p className="font-mono text-meta text-fg-3">
                     {[c.employmentType, c.locationType].filter(Boolean).join(" · ")}
                   </p>
