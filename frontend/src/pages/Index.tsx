@@ -10,6 +10,7 @@ import { eventPath } from "@/lib/paths";
 import { eventPhotoAlt } from "@/lib/imageAlt";
 import type { Event } from "@/types";
 import { ToolsMarquee } from "@/components/ToolsMarquee";
+import { DriftRow } from "@/components/DriftRow";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
 import { useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
@@ -163,8 +164,6 @@ function SelectedWork() {
     return [...lead, ...rest].filter((p) => p.cardImage || p.heroImage || p.image).slice(0, 10);
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
-  // Two copies so the -50% loop is seamless; speed stays constant however many there are.
-  const loop = [...projects, ...projects];
   const tile = "w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
   return (
     // White section; tiles stay square and are capped to what fits one screen.
@@ -189,26 +188,13 @@ function SelectedWork() {
         </div>
       ) : (
         <Reveal>
-          {/* Pauses on hover or keyboard focus; with reduced motion it becomes a plain swipeable row. */}
-          <div className="group/work overflow-hidden motion-reduce:overflow-x-auto">
-            <ul
-              className="flex w-max animate-marquee group-hover/work:[animation-play-state:paused] group-focus-within/work:[animation-play-state:paused]"
-              style={{ animationDuration: `${projects.length * 7}s` }}
-            >
-              {loop.map((p, i) => {
-                const copy = i >= projects.length;
-                return (
-                  <li
-                    key={`${p.id}-${i}`}
-                    aria-hidden={copy || undefined}
-                    className={cn("shrink-0 pr-6", tile, copy && "motion-reduce:hidden")}
-                  >
-                    <ProjectTile project={p} tabIndex={copy ? -1 : undefined} />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <DriftRow
+            label="Selected projects"
+            items={projects}
+            keyOf={(p) => p.id}
+            itemClassName={cn("pr-6", tile)}
+            render={(p, copy) => <ProjectTile project={p} tabIndex={copy ? -1 : undefined} />}
+          />
         </Reveal>
       )}
     </section>
@@ -311,8 +297,6 @@ function Speaking() {
   // Every event, newest first (sorted by the service), looping in one strip.
   const { data: events = [] } = useEvents();
   if (events.length === 0) return null;
-  // Two copies so the -50% loop is seamless; speed stays constant however many there are.
-  const loop = [...events, ...events];
   return (
     <section className="section screen theme-light border-t-0" aria-labelledby="speaking-heading">
       <div className="wrap">
@@ -328,29 +312,13 @@ function Speaking() {
         </Reveal>
       </div>
       <Reveal>
-        {/* Pauses on hover, keyboard focus or a press (touch); reduced motion gets a swipeable row. */}
-        <div className="group/stages overflow-hidden motion-reduce:overflow-x-auto">
-          <ul
-            className="flex w-max animate-marquee group-focus-within/stages:[animation-play-state:paused] group-hover/stages:[animation-play-state:paused] group-active/stages:[animation-play-state:paused]"
-            style={{ animationDuration: `${events.length * 8}s` }}
-          >
-            {loop.map((e, i) => {
-              const copy = i >= events.length;
-              return (
-                <li
-                  key={`${e.id}-${i}`}
-                  aria-hidden={copy || undefined}
-                  className={cn(
-                    "w-[clamp(260px,30vw,400px)] shrink-0 pr-4 md:pr-6",
-                    copy && "motion-reduce:hidden",
-                  )}
-                >
-                  <StageCard event={e} tabIndex={copy ? -1 : undefined} />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <DriftRow
+          label="Events"
+          items={events}
+          keyOf={(e) => e.id}
+          itemClassName="w-[clamp(260px,30vw,400px)] pr-4 md:pr-6"
+          render={(e, copy) => <StageCard event={e} tabIndex={copy ? -1 : undefined} />}
+        />
       </Reveal>
     </section>
   );
