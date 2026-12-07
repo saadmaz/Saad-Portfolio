@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";
@@ -201,12 +201,31 @@ function SelectedWork() {
   );
 }
 
+const WAVE_COL = 440;
+const WAVE_H = 560;
+const WAVE_HI = 190;
+const WAVE_LO = 380;
+
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
-  const companies = useMemo(() => normalizeExperience(data).slice(0, 4), [data]);
-  const [active, setActive] = useState(0);
+  const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
+  const scroller = useRef<HTMLDivElement>(null);
   if (!isLoading && companies.length === 0) return null;
-  const sel = companies[Math.min(active, companies.length - 1)];
+  const pad = 120;
+  const width = pad * 2 + companies.length * WAVE_COL;
+  const pts = companies.map((_, i) => ({
+    x: pad + i * WAVE_COL + WAVE_COL / 2,
+    y: i % 2 === 0 ? WAVE_LO : WAVE_HI,
+  }));
+  const mid = (WAVE_HI + WAVE_LO) / 2;
+  let d = `M 0 ${mid + 40} `;
+  let prev = { x: 0, y: mid + 40 };
+  for (const pt of pts) {
+    const cx = (prev.x + pt.x) / 2;
+    d += `C ${cx} ${prev.y} ${cx} ${pt.y} ${pt.x} ${pt.y} `;
+    prev = pt;
+  }
+  d += `C ${(prev.x + width) / 2} ${prev.y} ${(prev.x + width) / 2} ${mid} ${width} ${mid}`;
   const initials = (name: string) =>
     name
       .split(/\s+/)
@@ -214,10 +233,11 @@ function ExperienceList() {
       .map((w) => w[0])
       .join("")
       .slice(0, 2);
+  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * WAVE_COL, behavior: "smooth" });
   return (
-    <section className="blade border-t-0 !pb-0" aria-labelledby="experience-heading">
-      <div className="flex w-full flex-1 flex-col">
-        <Reveal className="gutter">
+    <section className="blade border-t-0 !px-0" aria-labelledby="experience-heading">
+      <div className="gutter">
+        <Reveal>
           <SectionHeader
             counted
             id="experience-heading"
@@ -225,129 +245,122 @@ function ExperienceList() {
             title="Where I’ve"
             soft="worked"
             action={
-              <Button to="/experience" variant="ghost">
-                Full timeline
-              </Button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => nudge(-1)}
+                  aria-label="Scroll back"
+                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => nudge(1)}
+                  aria-label="Scroll forward"
+                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+                <Button to="/experience" variant="ghost">
+                  Full timeline
+                </Button>
+              </div>
             }
           />
         </Reveal>
-        <div className="mt-[clamp(1.5rem,4svh,3rem)] grid flex-1 border-t border-line-2 lg:grid-cols-2">
-          <ul className="flex flex-col">
-            {companies.map((c, i) => {
-              const on = i === active;
-              return (
-                <li key={c.key} className="flex flex-1 border-b border-line-2 last:border-b-0">
-                  <Link
-                    to={`/experience/${c.slug}`}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    className="group/row gutter relative flex w-full items-center gap-4 py-5 transition-opacity duration-300 md:gap-6"
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute left-0 top-1/2 hidden h-10 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-300 lg:block",
-                        on ? "opacity-100" : "opacity-0",
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "w-7 shrink-0 font-mono text-meta transition-colors duration-300",
-                        on ? "text-accent" : "text-fg-3",
-                      )}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3
-                        className={cn(
-                          "truncate text-[clamp(1.5rem,2.9vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.03em] transition-colors duration-300",
-                          on ? "text-fg" : "text-fg-3",
-                        )}
-                      >
-                        {c.name}
-                      </h3>
-                      <p className="mt-1 truncate text-sm text-fg-2">{c.roles[0]?.title}</p>
-                    </div>
-                    <span className="hidden shrink-0 font-mono text-meta text-fg-3 sm:block">
-                      {companyPeriod(c)}
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden
-                      className={cn(
-                        "size-5 shrink-0 transition-all duration-300",
-                        on ? "translate-x-0 text-accent opacity-100" : "-translate-x-2 opacity-0",
-                      )}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {sel && (
-            <Link
-              key={sel.key}
-              to={`/experience/${sel.slug}`}
-              aria-hidden
-              tabIndex={-1}
-              className="relative hidden min-h-[26rem] overflow-hidden border-l border-line-2 bg-surface p-10 motion-safe:[animation:contact-rise_550ms_cubic-bezier(0.16,1,0.3,1)_both] lg:flex lg:flex-col xl:p-14"
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -right-24 -top-24 size-[26rem] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.38),transparent_65%)]"
-              />
-              <div className="relative flex items-start justify-between gap-4">
-                <span className="flex size-24 items-center justify-center overflow-hidden rounded-[26px] bg-white p-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)]">
-                  {sel.logo ? (
-                    <img src={sel.logo} alt="" className="size-full object-contain" />
-                  ) : (
-                    <span className="label text-2xl text-[rgb(17_17_19)]">{initials(sel.name)}</span>
-                  )}
+      </div>
+      <div
+        ref={scroller}
+        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full snap-x snap-proximity overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="relative" style={{ width, height: WAVE_H }}>
+          <svg aria-hidden width={width} height={WAVE_H} className="absolute inset-0">
+            <defs>
+              <linearGradient id="exp-wave" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="rgb(255 95 0)" stopOpacity="0.15" />
+                <stop offset="0.25" stopColor="rgb(255 95 0)" />
+                <stop offset="1" stopColor="rgb(255 122 38)" />
+              </linearGradient>
+            </defs>
+            <path
+              d={d}
+              transform="translate(0 22)"
+              fill="none"
+              stroke="rgb(255 95 0 / 0.14)"
+              strokeWidth="14"
+              strokeLinecap="round"
+              style={{ filter: "blur(10px)" }}
+            />
+            <path d={d} fill="none" stroke="url(#exp-wave)" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          {companies.map((c, i) => {
+            const pt = pts[i];
+            const low = i % 2 === 0;
+            const current = c.roles.some((r) => r.isCurrent);
+            const textTop = low ? pt.y - 64 - 190 : pt.y + 64;
+            return (
+              <div key={c.key} className="snap-center">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute select-none font-medium leading-none tracking-[-0.05em] text-fg/[0.06]"
+                  style={{ left: pt.x - 28, top: textTop - 36, fontSize: 168 }}
+                >
+                  {i + 1}
                 </span>
-                {sel.roles.some((r) => r.isCurrent) && (
-                  <span className="label inline-flex h-8 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 text-accent">
-                    <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />
-                    Current
+                <Link
+                  to={`/experience/${c.slug}`}
+                  className="group/node absolute block"
+                  style={{ left: pt.x - 46, top: pt.y - 52, width: 92, height: 104 }}
+                  aria-label={c.name}
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 bg-accent/40 blur-2xl transition-opacity duration-300 group-hover/node:bg-accent/70"
+                  />
+                  <span
+                    className="relative flex size-full items-center justify-center bg-white p-5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/node:scale-110"
+                    style={{ clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)" }}
+                  >
+                    {c.logo ? (
+                      <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
+                    ) : (
+                      <span className="label text-lg text-[rgb(17_17_19)]">{initials(c.name)}</span>
+                    )}
                   </span>
-                )}
-              </div>
-              <div className="relative mt-auto flex flex-col gap-5 pt-10">
-                <div>
-                  <p className="font-mono text-meta text-fg-3">{companyPeriod(sel)}</p>
-                  <h4 className="mt-2 text-[clamp(1.5rem,2.2vw,2.25rem)] font-medium leading-tight tracking-[-0.025em]">
-                    {sel.roles[0]?.title}
-                  </h4>
-                  <p className="mt-1 text-fg-2">
-                    {[sel.name, sel.employmentType, sel.locationType].filter(Boolean).join(" · ")}
+                </Link>
+                <div
+                  className="absolute flex flex-col justify-end gap-2"
+                  style={{
+                    left: pt.x - 56,
+                    top: textTop,
+                    width: WAVE_COL - 56,
+                    height: low ? 190 : undefined,
+                    justifyContent: low ? "flex-end" : "flex-start",
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-meta text-fg-3">{companyPeriod(c)}</span>
+                    {current && (
+                      <span className="label inline-flex h-6 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 text-accent">
+                        <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-[1.65rem] font-medium leading-tight tracking-[-0.025em]">
+                    <Link to={`/experience/${c.slug}`} className="transition-colors hover:text-accent">
+                      {c.name}
+                    </Link>
+                  </h3>
+                  <p className="text-fg-2">{c.roles[0]?.title}</p>
+                  <p className="font-mono text-meta text-fg-3">
+                    {[c.employmentType, c.locationType].filter(Boolean).join(" · ")}
                   </p>
                 </div>
-                {(sel.description || sel.roles[0]?.description) && (
-                  <p className="line-clamp-3 max-w-[34rem] text-fg-2">
-                    {sel.description || sel.roles[0]?.description}
-                  </p>
-                )}
-                {sel.metrics.length > 0 && (
-                  <div className="flex gap-8 border-t border-line-2 pt-5">
-                    {sel.metrics.slice(0, 3).map((m) => (
-                      <div key={m.label}>
-                        <div className="text-2xl font-medium tracking-[-0.02em] text-accent">{m.value}</div>
-                        <div className="label mt-1 text-fg-3">{m.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {sel.skills.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {sel.skills.slice(0, 5).map((t) => (
-                      <span key={t} className="label rounded-full border border-line-2 px-3 py-1.5 text-fg-2">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
-            </Link>
-          )}
+            );
+          })}
         </div>
       </div>
     </section>
