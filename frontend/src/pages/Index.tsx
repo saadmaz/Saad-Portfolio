@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";
 import { Button, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/ui";
-import { ProjectTile, Row } from "@/components/cards";
+import { ProjectTile } from "@/components/cards";
 import { eventPath } from "@/lib/paths";
 import { eventPhotoAlt } from "@/lib/imageAlt";
 import type { Event } from "@/types";
@@ -222,18 +222,70 @@ function ExperienceList() {
             }
           />
         </Reveal>
-        <div className="border-b border-line-2">
-          {companies.map((c) => (
-            <Row
-              key={c.key}
-              to="/experience"
-              lead={companyPeriod(c)}
-              title={c.roles[0]?.title}
-              sub={c.name}
-              trail={c.meta.split(" · ").pop()}
-            />
-          ))}
-        </div>
+        <Reveal>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {companies.map((c) => {
+              const current = c.roles.some((r) => r.isCurrent);
+              const tags = [c.employmentType, c.locationType, c.location].filter(Boolean) as string[];
+              return (
+                <li key={c.key} className="contents">
+                  <Link
+                    to={`/experience/${c.slug}`}
+                    className="card-frame card-hover group/exp flex flex-col gap-6 p-6 md:p-7"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-line-2 bg-white p-2.5">
+                        {c.logo ? (
+                          <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
+                        ) : (
+                          <span className="label text-lg text-[rgb(17_17_19)]">
+                            {c.name
+                              .split(/\s+/)
+                              .filter((w) => /^[A-Z0-9]/.test(w))
+                              .map((w) => w[0])
+                              .join("")
+                              .slice(0, 2)}
+                          </span>
+                        )}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        {current && (
+                          <span className="label inline-flex h-7 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 text-accent">
+                            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+                            Current
+                          </span>
+                        )}
+                        <span
+                          aria-hidden
+                          className="flex size-9 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors duration-300 group-hover/exp:border-accent group-hover/exp:bg-accent group-hover/exp:text-[rgb(17_17_19)]"
+                        >
+                          <ArrowUpRight className="size-4" />
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <h3 className="text-h3 font-medium leading-snug">{c.name}</h3>
+                      <p className="text-fg-2">{c.roles[0]?.title}</p>
+                      <p className="font-mono text-meta text-fg-3">{companyPeriod(c)}</p>
+                    </div>
+                    {tags.length > 0 && (
+                      <div className="mt-auto flex flex-wrap gap-2 border-t border-line-2 pt-4">
+                        {tags.map((t) => (
+                          <span
+                            key={t}
+                            className="label rounded-full border border-line-2 px-3 py-1.5 text-fg-2"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
