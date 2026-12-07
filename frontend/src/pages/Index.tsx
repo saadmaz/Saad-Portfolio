@@ -215,9 +215,9 @@ function ExperienceList() {
       .join("")
       .slice(0, 2);
   return (
-    <section className="blade border-t-0" aria-labelledby="experience-heading">
-      <div className="wrap flex w-full flex-1 flex-col">
-        <Reveal>
+    <section className="blade border-t-0 !pb-0" aria-labelledby="experience-heading">
+      <div className="flex w-full flex-1 flex-col">
+        <Reveal className="gutter">
           <SectionHeader
             counted
             id="experience-heading"
@@ -231,22 +231,22 @@ function ExperienceList() {
             }
           />
         </Reveal>
-        <div className="mt-[clamp(1.5rem,4svh,3rem)] grid flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 xl:gap-16">
-          <ul className="flex flex-col justify-center">
+        <div className="mt-[clamp(1.5rem,4svh,3rem)] grid flex-1 border-t border-line-2 lg:grid-cols-2">
+          <ul className="flex flex-col">
             {companies.map((c, i) => {
               const on = i === active;
               return (
-                <li key={c.key} className="border-t border-line-2 last:border-b">
+                <li key={c.key} className="flex flex-1 border-b border-line-2 last:border-b-0">
                   <Link
                     to={`/experience/${c.slug}`}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
-                    className="group/row relative flex items-center gap-4 py-5 transition-opacity duration-300 md:gap-6 md:py-[clamp(1rem,3svh,1.75rem)]"
+                    className="group/row gutter relative flex w-full items-center gap-4 py-5 transition-opacity duration-300 md:gap-6"
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute -left-5 top-1/2 hidden h-8 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-300 lg:block",
+                        "absolute left-0 top-1/2 hidden h-10 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-300 lg:block",
                         on ? "opacity-100" : "opacity-0",
                       )}
                     />
@@ -290,7 +290,7 @@ function ExperienceList() {
               to={`/experience/${sel.slug}`}
               aria-hidden
               tabIndex={-1}
-              className="relative hidden min-h-[26rem] overflow-hidden rounded-[28px] border border-line-2 bg-surface p-8 motion-safe:[animation:contact-rise_550ms_cubic-bezier(0.16,1,0.3,1)_both] lg:flex lg:flex-col xl:p-10"
+              className="relative hidden min-h-[26rem] overflow-hidden border-l border-line-2 bg-surface p-10 motion-safe:[animation:contact-rise_550ms_cubic-bezier(0.16,1,0.3,1)_both] lg:flex lg:flex-col xl:p-14"
             >
               <div
                 aria-hidden
