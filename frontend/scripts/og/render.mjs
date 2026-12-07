@@ -89,7 +89,7 @@ const BACKGROUND = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W
  * The homepage hero photo, cut out (scripts/og/portrait.webp, 1080px) so it can
  * sit straight on the card's glow like it does on the site.
  */
-const PORTRAIT_SIZE = 540;
+const PORTRAIT_SIZE = 440;
 const PORTRAIT = await (async () => {
   const { default: sharp } = await import("sharp");
   const png = await sharp(join(here, "portrait.webp"))
@@ -227,14 +227,15 @@ const PORTRAIT_GLOW = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="760
   <circle cx="380" cy="380" r="380" fill="url(#g)"/>
 </svg>`);
 
-/** As on the homepage hero: the cut-out stands on the glow and fades out toward the bottom. */
+/** As on the homepage hero: the cut-out sits on the glow and fades out toward the bottom. */
 function heroPortrait() {
-  const left = OG_WIDTH - PORTRAIT_SIZE;
-  const top = OG_HEIGHT - PORTRAIT_SIZE + 40;
+  // Floats clear of the bottom edge: the shoulders fade out above the footer line.
+  const left = OG_WIDTH - PORTRAIT_SIZE - 36;
+  const top = 118;
   return h("div", { ...fill }, [
     h(
       "div",
-      { position: "absolute", left: left + PORTRAIT_SIZE * 0.48 - 380, top: top - 120, display: "flex" },
+      { position: "absolute", left: left + PORTRAIT_SIZE * 0.55 - 380, top: top - 160, display: "flex" },
       [img(PORTRAIT_GLOW, 760, 760)],
     ),
     h(
@@ -244,7 +245,7 @@ function heroPortrait() {
         left,
         top,
         display: "flex",
-        maskImage: "linear-gradient(180deg, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 96%)",
+        maskImage: "linear-gradient(180deg, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 92%)",
       },
       [img(PORTRAIT, PORTRAIT_SIZE, PORTRAIT_SIZE)],
     ),
