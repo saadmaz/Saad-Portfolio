@@ -202,42 +202,28 @@ function SelectedWork() {
 }
 
 const WAVE_MIN_COL = 340;
-const WAVE_H = 560;
-const WAVE_HI = 210;
-const WAVE_LO = 360;
+const WAVE_HI = 40; // node height as % of the stage
+const WAVE_LO = 60;
 const WAVE_TEXT_H = 132;
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
   const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
   const scroller = useRef<HTMLDivElement>(null);
-  const [viewW, setViewW] = useState(1280);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setViewW(el.clientWidth));
-    ro.observe(el);
-    setViewW(el.clientWidth);
-    return () => ro.disconnect();
-  }, [companies.length]);
   if (!isLoading && companies.length === 0) return null;
-  // The whole timeline is exactly one screen wide; it only scrolls when columns would get too narrow.
-  const WAVE_COL = Math.max(WAVE_MIN_COL, viewW / Math.max(companies.length, 1));
-  const pad = 0;
-  const width = Math.max(viewW, companies.length * WAVE_COL);
-  const pts = companies.map((_, i) => ({
-    x: pad + i * WAVE_COL + WAVE_COL / 2,
-    y: i % 2 === 0 ? WAVE_LO : WAVE_HI,
-  }));
-  const mid = (WAVE_HI + WAVE_LO) / 2;
-  let d = `M 0 ${mid + 40} `;
-  let prev = { x: 0, y: mid + 40 };
+  const n = Math.max(companies.length, 1);
+  // Curve drawn in a unit box (100 wide per company, 100 tall); the SVG stretches to the stage.
+  const pts = companies.map((_, i) => ({ x: i * 100 + 50, y: i % 2 === 0 ? WAVE_LO : WAVE_HI }));
+  const midY = (WAVE_HI + WAVE_LO) / 2;
+  const total = n * 100;
+  let d = `M 0 ${midY + 8} `;
+  let prev = { x: 0, y: midY + 8 };
   for (const pt of pts) {
     const cx = (prev.x + pt.x) / 2;
     d += `C ${cx} ${prev.y} ${cx} ${pt.y} ${pt.x} ${pt.y} `;
     prev = pt;
   }
-  d += `C ${(prev.x + width) / 2} ${prev.y} ${(prev.x + width) / 2} ${mid} ${width} ${mid}`;
+  d += `C ${(prev.x + total) / 2} ${prev.y} ${(prev.x + total) / 2} ${midY} ${total} ${midY}`;
   const initials = (name: string) =>
     name
       .split(/\s+/)
@@ -245,7 +231,8 @@ function ExperienceList() {
       .map((w) => w[0])
       .join("")
       .slice(0, 2);
-  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * WAVE_COL, behavior: "smooth" });
+  const nudge = (dir: 1 | -1) =>
+    scroller.current?.scrollBy({ left: dir * (scroller.current.clientWidth / 2), behavior: "smooth" });
   return (
     <section className="blade border-t-0 !px-0" aria-labelledby="experience-heading">
       <div className="gutter">
@@ -284,41 +271,59 @@ function ExperienceList() {
       </div>
       <div
         ref={scroller}
-        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full snap-x snap-proximity overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="relative" style={{ width, height: WAVE_H }}>
-          <svg aria-hidden width={width} height={WAVE_H} className="absolute inset-0">
+        {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
+        <div
+          className="relative h-[clamp(520px,66svh,640px)]"
+          style={{ width: `max(100%, ${n * WAVE_MIN_COL}px)` }}
+        >
+          <svg
+            aria-hidden
+            viewBox={`0 0 ${total} 100`}
+            preserveAspectRatio="none"
+            className="absolute inset-0 size-full overflow-visible"
+          >
             <defs>
               <linearGradient id="exp-wave" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stopColor="rgb(255 95 0)" stopOpacity="0.15" />
-                <stop offset="0.25" stopColor="rgb(255 95 0)" />
+                <stop offset="0.2" stopColor="rgb(255 95 0)" />
                 <stop offset="1" stopColor="rgb(255 122 38)" />
               </linearGradient>
             </defs>
             <path
               d={d}
-              transform="translate(0 22)"
               fill="none"
-              stroke="rgb(255 95 0 / 0.14)"
-              strokeWidth="14"
+              stroke="rgb(255 95 0 / 0.16)"
+              strokeWidth="16"
               strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
               style={{ filter: "blur(10px)" }}
             />
-            <path d={d} fill="none" stroke="url(#exp-wave)" strokeWidth="3" strokeLinecap="round" />
+            <path
+              d={d}
+              fill="none"
+              stroke="url(#exp-wave)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
           {companies.map((c, i) => {
-            const pt = pts[i];
             const low = i % 2 === 0;
+            const y = low ? WAVE_LO : WAVE_HI;
             const current = c.roles.some((r) => r.isCurrent);
-            // Text sits on the side away from the curve so the line never crosses it.
-            const textTop = low ? pt.y + 70 : pt.y - 70 - WAVE_TEXT_H;
             return (
-              <div key={c.key} className="snap-center">
+              <div
+                key={c.key}
+                className="absolute inset-y-0"
+                style={{ left: `${(i / n) * 100}%`, width: `${100 / n}%` }}
+              >
                 <Link
                   to={`/experience/${c.slug}`}
-                  className="group/node absolute block"
-                  style={{ left: pt.x - 52, top: pt.y - 52, width: 104, height: 104 }}
                   aria-label={c.name}
+                  className="group/node absolute left-1/2 block size-[104px] -translate-x-1/2 -translate-y-1/2"
+                  style={{ top: `${y}%` }}
                 >
                   <span
                     aria-hidden
@@ -332,13 +337,12 @@ function ExperienceList() {
                     )}
                   </span>
                 </Link>
+                {/* Text sits on the side away from the curve so the line never crosses it. */}
                 <div
-                  className="absolute flex flex-col items-center gap-1.5 text-center"
+                  className="absolute inset-x-5 flex flex-col items-center gap-1.5 text-center"
                   style={{
-                    left: pt.x - (WAVE_COL - 40) / 2,
-                    top: textTop,
-                    width: WAVE_COL - 40,
                     height: WAVE_TEXT_H,
+                    top: low ? `calc(${y}% + 70px)` : `calc(${y}% - 70px - ${WAVE_TEXT_H}px)`,
                     justifyContent: low ? "flex-start" : "flex-end",
                   }}
                 >
@@ -351,12 +355,12 @@ function ExperienceList() {
                       </span>
                     )}
                   </div>
-                  <h3 className="text-[1.5rem] font-medium leading-tight tracking-[-0.025em]">
+                  <h3 className="text-[1.4rem] font-medium leading-tight tracking-[-0.025em]">
                     <Link to={`/experience/${c.slug}`} className="transition-colors hover:text-accent">
                       {c.name}
                     </Link>
                   </h3>
-                  <p className="line-clamp-2 text-fg-2">{c.roles[0]?.title}</p>
+                  <p className="line-clamp-2 text-sm text-fg-2">{c.roles[0]?.title}</p>
                   <p className="font-mono text-meta text-fg-3">
                     {[c.employmentType, c.locationType].filter(Boolean).join(" · ")}
                   </p>
