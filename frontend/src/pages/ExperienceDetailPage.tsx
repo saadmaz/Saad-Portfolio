@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, Link2, Presentation, Quo
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import NotFound from "./NotFound";
-import { PageHero, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
+import { Button, PageHero, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
 import { Mark, ProjectCard } from "@/components/cards";
 import { Gallery } from "@/components/Gallery";
 import { Linkified } from "@/components/Linkified";
@@ -18,6 +18,15 @@ import { cn } from "@/lib/utils";
 
 const MEDIA_ICON = { Document: FileText, Presentation, Link: Link2, Image: Link2 } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
+/** The story must fit one screen (the CMS enforces the same cap). Longer legacy text is cut at a sentence. */
+const STORY_MAX_WORDS = 90;
+function capStory(text: string, max = STORY_MAX_WORDS) {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= max) return text.trim();
+  const cut = words.slice(0, max).join(" ");
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > cut.length * 0.55 ? cut.slice(0, end + 1) : `${cut.replace(/[,;:\s]+$/, "")}…`;
+}
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** True once the element has scrolled into view. */
@@ -329,12 +338,21 @@ const ExperienceDetailPage = () => {
               {period && <Tag>{period}</Tag>}
             </div>
             <div className="flex animate-rise items-center gap-5 [animation-delay:180ms] md:gap-7">
-              <Mark
-                src={company.logo}
-                label={company.name}
-                className="size-16 rounded-[18px] text-[1.25rem] text-fg md:size-24 md:rounded-[24px] md:text-[2rem]"
-              />
-              <h1 className="text-display-l font-medium">{company.name}</h1>
+              <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-3 shadow-[0_0_0_5px_rgb(255_255_255/0.08),0_20px_50px_-18px_rgb(255_95_0/0.5)] md:size-28 md:p-5">
+                {company.logo ? (
+                  <img src={company.logo} alt="" className="size-full object-contain" />
+                ) : (
+                  <span className="label text-lg text-[rgb(17_17_19)] md:text-3xl">
+                    {company.name
+                      .split(/\s+/)
+                      .filter((w) => /^[A-Z0-9]/.test(w))
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </span>
+                )}
+              </span>
+              <h1 className="min-w-0 text-display-l font-medium [overflow-wrap:anywhere]">{company.name}</h1>
             </div>
             {lead && (
               <p className="animate-rise text-h3 font-light text-fg-2 [animation-delay:260ms] md:text-h2">
@@ -416,8 +434,8 @@ const ExperienceDetailPage = () => {
                 <SectionHeader counted id="overview" label="Overview" title="The" soft="story" />
               </Reveal>
               <Reveal delay={120}>
-                <p className="whitespace-pre-line text-h3 font-light leading-relaxed text-fg md:text-[1.75rem] md:leading-[1.5]">
-                  <Linkified text={company.description} />
+                <p className="whitespace-pre-line text-h3 font-light leading-relaxed text-fg md:text-[1.5rem] md:leading-[1.55]">
+                  <Linkified text={capStory(company.description)} />
                 </p>
               </Reveal>
             </div>
@@ -438,29 +456,28 @@ const ExperienceDetailPage = () => {
                 />
               </Reveal>
               {cards.length > 0 ? (
-                <ul
-                  className={cn(
-                    "grid gap-4 md:gap-6",
-                    cards.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2",
-                  )}
-                >
+                <ul className="border-t border-line-2">
                   {cards.map((c, i) => (
-                    <li key={c.title + c.description}>
-                      <Reveal delay={i * 110} className="h-full">
-                        <Spotlight className="flex flex-col gap-5 p-6 md:p-8">
-                          <span className="flex size-11 items-center justify-center rounded-[14px] bg-accent/15 font-mono text-meta text-accent transition-colors duration-300 group-hover/spot:bg-accent group-hover/spot:text-fg-inverse">
+                    <li key={c.title + c.description} className="border-b border-line-2">
+                      <Reveal delay={i * 90}>
+                        <div className="group grid gap-x-10 gap-y-3 py-7 md:grid-cols-[4.5rem_minmax(0,0.85fr)_minmax(0,1.35fr)] md:py-10">
+                          <span className="font-mono text-meta text-fg-3 transition-colors duration-300 group-hover:text-accent md:pt-1.5">
                             {pad(i + 1)}
                           </span>
-                          {c.title && <h3 className="text-h3 font-medium text-fg">{c.title}</h3>}
+                          {c.title && (
+                            <h3 className="text-h3 font-medium text-fg transition-transform duration-300 group-hover:translate-x-1 md:text-h2">
+                              {c.title}
+                            </h3>
+                          )}
                           <p
                             className={cn(
-                              "text-fg-2",
-                              !c.title && "text-h4 font-normal leading-relaxed text-fg",
+                              "text-body-l text-fg-2 [overflow-wrap:anywhere]",
+                              !c.title && "text-h4 font-normal leading-relaxed text-fg md:col-span-2",
                             )}
                           >
                             <Linkified text={c.description} />
                           </p>
-                        </Spotlight>
+                        </div>
                       </Reveal>
                     </li>
                   ))}
@@ -501,21 +518,23 @@ const ExperienceDetailPage = () => {
               <Reveal>
                 <SectionHeader counted id="tools" label="Tech & tools" title="What I" soft="worked with" />
               </Reveal>
-              <ul className="flex flex-wrap gap-3">
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {skills.map((s, i) => {
                   const icon = icons.get(s.toLowerCase());
                   return (
                     <li key={s}>
-                      <Reveal delay={Math.min(i, 16) * 35}>
-                        <span className="group inline-flex h-12 items-center gap-3 rounded-full border border-line-2 bg-surface/50 pl-2 pr-5 text-fg-2 transition-[border-color,color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/10 hover:text-fg">
-                          <span className="flex size-8 items-center justify-center rounded-full bg-surface-2 transition-colors group-hover:bg-base">
+                      <Reveal delay={Math.min(i, 12) * 40} className="h-full">
+                        <span className="group flex h-full items-center gap-3 rounded-[18px] border border-line-2 bg-surface/50 p-3 pr-4 text-fg transition-[border-color,transform,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/10 md:gap-4 md:p-4">
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2 transition-colors group-hover:bg-base md:size-12">
                             {icon ? (
-                              <img src={icon} alt="" className="size-4 object-contain" loading="lazy" />
+                              <img src={icon} alt="" className="size-6 object-contain" loading="lazy" />
                             ) : (
-                              <span className="size-1.5 rounded-full bg-accent" />
+                              <span className="size-2 rounded-full bg-accent" />
                             )}
                           </span>
-                          {s}
+                          <span className="min-w-0 text-sm font-medium leading-snug [overflow-wrap:anywhere] md:text-base">
+                            {s}
+                          </span>
                         </span>
                       </Reveal>
                     </li>
@@ -537,6 +556,11 @@ const ExperienceDetailPage = () => {
                   label="Projects"
                   title="What I"
                   soft={`shipped at ${company.name}`}
+                  action={
+                    <Button to="/projects" variant="ghost">
+                      All projects
+                    </Button>
+                  }
                 />
               </Reveal>
               <ul className="swipe-row grid-cols-1 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
