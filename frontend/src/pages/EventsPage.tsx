@@ -202,7 +202,7 @@ const EventsPage = () => {
             events I helped bring to life.
           </p>
           {heroStats.length > 0 && (
-            <dl className="mt-12 grid max-w-[42.5rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
+            <dl className="mt-12 grid animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-[repeat(4,auto)] sm:justify-start sm:gap-x-12">
               {heroStats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
                   <dt className="label text-fg-3">{s.label}</dt>
