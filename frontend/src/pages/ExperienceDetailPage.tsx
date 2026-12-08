@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import NotFound from "./NotFound";
 import { Button, PageHero, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
-import { Mark, ProjectCard } from "@/components/cards";
+import { ProjectCard } from "@/components/cards";
 import { Gallery } from "@/components/Gallery";
 import { Linkified } from "@/components/Linkified";
 import { useExperience, useSkills } from "@/hooks/useContent";
@@ -444,9 +444,9 @@ const ExperienceDetailPage = () => {
 
         {/* 4 · What I did */}
         {(cards.length > 0 || achievementsAsText) && (
-          <section className="section screen theme-light border-t-0" aria-labelledby="what-i-did">
-            <div className="wrap">
-              <Reveal>
+          <section className="section screen theme-light border-t-0 !px-0" aria-labelledby="what-i-did">
+            <div>
+              <Reveal className="gutter">
                 <SectionHeader
                   counted
                   id="what-i-did"
@@ -456,11 +456,11 @@ const ExperienceDetailPage = () => {
                 />
               </Reveal>
               {cards.length > 0 ? (
-                <ul className="border-t border-line-2">
+                <ul className="mt-2 border-t border-line-2">
                   {cards.map((c, i) => (
                     <li key={c.title + c.description} className="border-b border-line-2">
                       <Reveal delay={i * 90}>
-                        <div className="group grid gap-x-10 gap-y-3 py-7 md:grid-cols-[4.5rem_minmax(0,0.85fr)_minmax(0,1.35fr)] md:py-10">
+                        <div className="group gutter relative grid gap-x-10 gap-y-3 py-7 transition-colors duration-300 hover:bg-surface/60 md:grid-cols-[4.5rem_minmax(0,0.85fr)_minmax(0,1.35fr)] md:py-10">
                           <span className="font-mono text-meta text-fg-3 transition-colors duration-300 group-hover:text-accent md:pt-1.5">
                             {pad(i + 1)}
                           </span>
@@ -483,7 +483,7 @@ const ExperienceDetailPage = () => {
                   ))}
                 </ul>
               ) : (
-                <Reveal>
+                <Reveal className="gutter">
                   <Spotlight className="p-6 md:p-10">
                     <p className="whitespace-pre-line text-h4 font-normal leading-relaxed text-fg">
                       <Linkified text={company.achievements ?? ""} />
@@ -513,26 +513,26 @@ const ExperienceDetailPage = () => {
 
         {/* 6 · Tech & tools */}
         {skills.length > 0 && (
-          <section className="section screen theme-light border-t-0" aria-labelledby="tools">
-            <div className="wrap">
-              <Reveal>
+          <section className="section screen theme-light border-t-0 !px-0" aria-labelledby="tools">
+            <div>
+              <Reveal className="gutter">
                 <SectionHeader counted id="tools" label="Tech & tools" title="What I" soft="worked with" />
               </Reveal>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
+              <ul className="mt-2 grid grid-cols-1 border-l border-t border-line-2 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {skills.map((s, i) => {
                   const icon = icons.get(s.toLowerCase());
                   return (
-                    <li key={s}>
+                    <li key={s} className="border-b border-r border-line-2">
                       <Reveal delay={Math.min(i, 12) * 40} className="h-full">
-                        <span className="group flex h-full items-center gap-3 rounded-[18px] border border-line-2 bg-surface/50 p-3 pr-4 text-fg transition-[border-color,transform,background-color] duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-accent/10 md:gap-4 md:p-4">
-                          <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2 transition-colors group-hover:bg-base md:size-12">
+                        <span className="group flex h-full min-h-[5.5rem] items-center gap-4 px-5 py-5 text-[rgb(17_17_19)] transition-colors duration-300 hover:bg-[rgb(255_95_0)] md:px-7">
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)] md:size-12">
                             {icon ? (
                               <img src={icon} alt="" className="size-6 object-contain" loading="lazy" />
                             ) : (
-                              <span className="size-2 rounded-full bg-accent" />
+                              <span className="size-2 rounded-full bg-[rgb(255_95_0)]" />
                             )}
                           </span>
-                          <span className="min-w-0 text-sm font-medium leading-snug [overflow-wrap:anywhere] md:text-base">
+                          <span className="min-w-0 text-sm font-medium leading-snug [overflow-wrap:break-word] md:text-[1rem]">
                             {s}
                           </span>
                         </span>
@@ -548,7 +548,7 @@ const ExperienceDetailPage = () => {
         {/* 7 · Projects */}
         {linked.length > 0 && (
           <section className="section screen border-t-0" aria-labelledby="company-projects">
-            <div className="wrap">
+            <div className="gutter">
               <Reveal>
                 <SectionHeader
                   counted
@@ -658,44 +658,52 @@ const ExperienceDetailPage = () => {
 
       {/* 10 · Next company */}
       {next && next.slug !== company.slug && (
-        <section className="section screen theme-orange border-t-0">
-          <div className="wrap">
-            <Link
-              to={`/experience/${next.slug}`}
-              className="group relative flex flex-col gap-8 overflow-hidden rounded-[28px] border border-line bg-surface/40 p-8 transition-colors hover:border-accent/40 md:flex-row md:items-center md:justify-between md:p-12"
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -right-24 -top-24 size-[26.25rem] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.18),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
-              />
-              <div className="relative flex flex-col gap-5">
-                <span className="label text-fg-3">Next stop</span>
-                <span className="flex items-center gap-5">
-                  <Mark src={next.logo} label={next.name} className="size-14 rounded-[16px] md:size-16" />
-                  <span className="text-display-m font-medium transition-colors group-hover:text-accent">
+        <section className="theme-orange relative overflow-hidden border-t-0" aria-label="Next company">
+          <Link
+            to={`/experience/${next.slug}`}
+            className="group/next relative flex min-h-[70svh] w-full flex-col justify-center overflow-hidden"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-0 origin-left scale-x-0 bg-[rgb(17_17_19)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/next:scale-x-100 group-focus-visible/next:scale-x-100"
+            />
+            <div className="gutter relative flex w-full flex-col gap-10 py-20 transition-colors duration-500 group-hover/next:text-white md:flex-row md:items-end md:justify-between md:py-28">
+              <div className="flex min-w-0 flex-col gap-6 md:gap-8">
+                <span className="label opacity-70">Next stop</span>
+                <span className="flex items-center gap-5 md:gap-8">
+                  <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-3 shadow-[0_0_0_6px_rgb(255_255_255/0.2)] md:size-24 md:p-4">
+                    {next.logo ? (
+                      <img src={next.logo} alt="" className="size-full object-contain" />
+                    ) : (
+                      <span className="label text-xl text-[rgb(17_17_19)]">{next.name.slice(0, 2)}</span>
+                    )}
+                  </span>
+                  <span className="min-w-0 text-[clamp(2rem,6.5vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">
                     {next.name}
                   </span>
                 </span>
-                {next.roles[0] && <span className="text-body-l text-fg-2">{next.roles[0].title}</span>}
+                {next.roles[0] && (
+                  <span className="text-body-l opacity-80 md:text-h3">{next.roles[0].title}</span>
+                )}
               </div>
-              <span className="relative flex items-center gap-6">
+              <span className="flex items-center gap-8">
                 {next.illustration && (
                   <img
-                    src={resizedUrl(next.illustration, 480)}
+                    src={resizedUrl(next.illustration, 600)}
                     alt=""
                     loading="lazy"
-                    className="hidden size-36 object-contain drop-shadow-[0_20px_30px_rgb(0_0_0/0.5)] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105 md:block"
+                    className="hidden size-44 object-contain drop-shadow-[0_24px_36px_rgb(0_0_0/0.45)] transition-transform duration-700 group-hover/next:-rotate-3 group-hover/next:scale-110 lg:block"
                   />
                 )}
-                <span className="flex size-14 items-center justify-center rounded-full bg-fg transition-colors duration-300 group-hover:bg-accent">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[rgb(17_17_19)] text-white transition-colors duration-500 group-hover/next:bg-white group-hover/next:text-[rgb(17_17_19)] md:size-20">
                   <ArrowRight
                     aria-hidden
-                    className="size-6 text-fg-inverse transition-transform duration-300 group-hover:translate-x-1"
+                    className="size-7 transition-transform duration-300 group-hover/next:translate-x-1"
                   />
                 </span>
               </span>
-            </Link>
-          </div>
+            </div>
+          </Link>
         </section>
       )}
     </Layout>
