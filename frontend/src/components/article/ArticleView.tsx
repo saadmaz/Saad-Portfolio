@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, EyeOff, Mail } from "lucide-react";
-import { Button, Media, Reveal, SectionHeader, Tag } from "@/components/ui";
+import { Button, Media, Reveal, SectionHeader } from "@/components/ui";
 import { CmsContent, type ContentHeading } from "@/components/CmsContent";
 import { useAuthorOf, useBlogSettings, useSeries } from "@/hooks/useBlog";
 import { useArticleTracking } from "@/hooks/useArticleTracking";
@@ -188,12 +188,23 @@ export function ArticleView({ post, livePosts, preview = false }: ArticleViewPro
 
             {(post.tags?.length || post.ctaUrl) && (
               <div className="mt-16 flex flex-col gap-6 border-t border-line-2 pt-8 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap gap-2">
+                <ul className="flex min-w-0 flex-1 flex-wrap gap-2" aria-label="Tags">
                   {post.tags?.map((t) => (
-                    <Tag key={t}>{t}</Tag>
+                    <li key={t}>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-line-2 bg-surface/60 px-3.5 py-1.5 text-[0.8125rem] capitalize leading-none text-fg-2 transition-colors duration-200 hover:border-accent/50 hover:text-fg">
+                        <span aria-hidden className="text-accent">
+                          #
+                        </span>
+                        {t.replace(/[-_]+/g, " ")}
+                      </span>
+                    </li>
                   ))}
-                </div>
-                {post.ctaUrl && <Button href={post.ctaUrl}>{post.ctaText || "Learn more"}</Button>}
+                </ul>
+                {post.ctaUrl && (
+                  <Button href={post.ctaUrl} className="shrink-0 self-start sm:self-center">
+                    {post.ctaText || "Learn more"}
+                  </Button>
+                )}
               </div>
             )}
 
