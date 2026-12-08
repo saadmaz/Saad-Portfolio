@@ -13,7 +13,6 @@ import {
   SectionHeader,
   Skeleton,
 } from "@/components/ui";
-import { Mark } from "@/components/cards";
 import { ExperienceJourney } from "@/components/ExperienceJourney";
 import { useExperience } from "@/hooks/useContent";
 import { useProjects } from "@/hooks/useProjects";
@@ -157,19 +156,39 @@ const ExperiencePage = () => {
                 </Reveal>
                 <ul className="swipe-row grid-cols-1 sm:gap-6 md:grid-cols-2">
                   {ventures.map((v) => (
-                    <li key={v.name} className="swipe-item">
+                    <li key={v.name} className="swipe-item md:[&:last-child:nth-child(odd)]:col-span-2">
                       <Reveal className="h-full">
-                        <article className="flex h-full flex-col gap-5 rounded-[22px] border border-line bg-surface/50 p-6 md:p-8">
-                          <div className="flex items-center gap-3.5">
-                            <Mark src={v.logo} label={v.name} className="size-11 rounded-[12px]" />
-                            <div className="flex min-w-0 flex-col">
-                              <h3 className="line-clamp-2 text-h3 font-medium">{v.name}</h3>
+                        <article className="card-frame card-hover group/v flex h-full flex-col gap-6 p-6 md:p-8">
+                          <div className="flex items-center gap-4">
+                            <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-3 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_14px_30px_-14px_rgb(255_95_0/0.45)] transition-transform duration-500 group-hover/v:scale-105">
+                              {v.logo ? (
+                                <img
+                                  src={v.logo}
+                                  alt=""
+                                  loading="lazy"
+                                  className="size-full object-contain"
+                                />
+                              ) : (
+                                <span className="label text-lg text-[rgb(17_17_19)]">
+                                  {v.name
+                                    .split(/\s+/)
+                                    .filter((w) => /^[A-Z0-9]/.test(w))
+                                    .map((w) => w[0])
+                                    .join("")
+                                    .slice(0, 2)}
+                                </span>
+                              )}
+                            </span>
+                            <div className="flex min-w-0 flex-col gap-1">
+                              <h3 className="line-clamp-2 text-h3 font-medium leading-tight md:text-h2">
+                                {v.name}
+                              </h3>
                               <span className="font-mono text-meta text-fg-3">
                                 {[v.role, v.period].filter(Boolean).join(" · ")}
                               </span>
                             </div>
                           </div>
-                          {v.summary && <p className="text-fg-2">{v.summary}</p>}
+                          {v.summary && <p className="line-clamp-3 text-fg-2">{v.summary}</p>}
                           {v.projects.length > 0 && (
                             <div className="flex flex-col gap-2">
                               <span className="label text-fg-3">Built</span>
