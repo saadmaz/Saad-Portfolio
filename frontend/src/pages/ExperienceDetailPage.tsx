@@ -230,7 +230,7 @@ const ExperienceDetailPage = () => {
   ]
     .filter(Boolean)
     .join(" ")
-    .split(/s+/)
+    .split(/\s+/)
     .filter(Boolean).length;
   const skills = [...new Set([...company.skills, ...company.roles.flatMap((r) => r.skills)])];
   const images = company.media.filter((m) => m.media_type === "Image");
