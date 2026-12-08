@@ -108,32 +108,24 @@ export function Reactions({ postId, disabled }: { postId: string; disabled?: boo
               disabled={disabled || pending === r.id}
               onClick={() => toggle(r.id)}
               className={cn(
-                "group relative flex h-[5.5rem] flex-col justify-between overflow-hidden rounded-[14px] border p-3.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out",
+                "group relative flex min-h-[5.75rem] flex-col justify-between overflow-hidden rounded-[14px] border p-3.5 text-left transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out",
                 "active:scale-[0.97] disabled:cursor-default disabled:opacity-60",
                 on
                   ? "border-accent/45 bg-accent/[0.09] shadow-[0_6px_20px_-12px_rgb(var(--accent)/0.7)]"
                   : "border-line-2 bg-base/40 hover:-translate-y-0.5 hover:border-line-3 hover:bg-surface-2",
               )}
             >
-              <Icon
-                aria-hidden
-                strokeWidth={1.75}
-                className={cn(
-                  "size-5 transition-colors duration-200",
-                  on ? "fill-accent/25 text-accent" : "text-fg-3 group-hover:text-fg",
-                  on && r.id === "loved" && "fill-accent",
-                  popped === r.id && "animate-react-pop",
-                )}
-              />
-              <span className="flex w-full items-end justify-between gap-2">
-                <span
+              <span className="flex w-full items-start justify-between gap-2">
+                <Icon
+                  aria-hidden
+                  strokeWidth={1.75}
                   className={cn(
-                    "text-[0.9375rem] leading-none",
-                    on ? "text-fg" : "text-fg-2 group-hover:text-fg",
+                    "size-5 transition-colors duration-200",
+                    on ? "fill-accent/25 text-accent" : "text-fg-3 group-hover:text-fg",
+                    on && r.id === "loved" && "fill-accent",
+                    popped === r.id && "animate-react-pop",
                   )}
-                >
-                  {r.label}
-                </span>
+                />
                 {n > 0 && (
                   <span
                     key={n}
@@ -145,6 +137,14 @@ export function Reactions({ postId, disabled }: { postId: string; disabled?: boo
                     {n.toLocaleString()}
                   </span>
                 )}
+              </span>
+              <span
+                className={cn(
+                  "whitespace-nowrap text-[0.9375rem] leading-none",
+                  on ? "text-fg" : "text-fg-2 group-hover:text-fg",
+                )}
+              >
+                {r.label}
               </span>
             </button>
           );

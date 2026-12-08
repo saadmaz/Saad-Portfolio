@@ -35,8 +35,8 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
 
   return (
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", className)}>
-      <p className="text-[0.9375rem] text-fg-2">Share this article</p>
-      <ul className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <p className="shrink-0 whitespace-nowrap text-[0.9375rem] text-fg-2">Share this article</p>
+      <ul className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
         {shareLinks(url, title).map((s) => {
           const color = BRAND_COLORS[s.id as BrandId];
           const style = color

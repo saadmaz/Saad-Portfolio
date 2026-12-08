@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Globe } from "lucide-react";
+import { SocialIcon } from "@/components/brand/SocialLinks";
+import { BRAND_PATHS, type BrandId } from "@/lib/brand-icons";
 import { cn } from "@/lib/utils";
 import { fullDate } from "@/lib/format";
 import { articlePath, readingMinutesOf, type SeriesPosition } from "@/lib/article-core";
@@ -213,30 +215,47 @@ export function AuthorCard({ author, className }: { author: Author; className?: 
   return (
     <aside
       aria-label="About the author"
-      className={cn("flex flex-col gap-4 rounded-card border border-line-2 p-6 sm:flex-row", className)}
+      className={cn(
+        "flex flex-col gap-5 rounded-card border border-line-2 p-6 sm:flex-row sm:gap-6 sm:p-8",
+        className,
+      )}
     >
-      <Avatar author={author} size="size-14" />
-      <div className="flex flex-col gap-2">
+      <Avatar author={author} size="size-16 sm:size-20" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="label text-fg-3">Written by</p>
         <Link to={`/authors/${author.slug}`} className="text-h4 font-medium hover:text-accent">
           {author.name}
         </Link>
         {author.title && <p className="text-sm text-fg-2">{author.title}</p>}
-        {author.bio && <p className="text-[0.9375rem] text-fg-2">{author.bio}</p>}
+        {author.bio && (
+          <p className="mt-1 hyphens-auto text-justify text-[0.9375rem] leading-relaxed text-fg-2" lang="en">
+            {author.bio}
+          </p>
+        )}
         {links.length > 0 && (
-          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {links.map((l) => (
-              <li key={l.url}>
-                <a
-                  href={l.url}
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="text-fg-2 underline-offset-4 hover:text-fg hover:underline"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${author.name} online`}>
+            {links.map((l) => {
+              const id = l.label.toLowerCase().replace(/^twitter.*/, "x") as BrandId;
+              const brand = id in BRAND_PATHS;
+              return (
+                <li key={l.url}>
+                  <a
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    title={l.label}
+                    aria-label={`${l.label} (opens in a new tab)`}
+                    className="flex size-10 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent/10 hover:text-accent"
+                  >
+                    {brand ? (
+                      <SocialIcon id={id} className="size-4" />
+                    ) : (
+                      <Globe aria-hidden className="size-4" />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
