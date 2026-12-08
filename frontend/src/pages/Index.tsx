@@ -550,6 +550,7 @@ function Writing() {
       </div>
       <BlogCarousel
         carousel={carousel}
+        flushLeft
         posts={posts}
         wpm={settings.readingWpm}
         typeOf={(p) => articleTypeLabel(p.articleType, settings.articleTypes)}

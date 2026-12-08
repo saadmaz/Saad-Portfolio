@@ -46,6 +46,7 @@ export function BlogCarousel({
   typeOf,
   carousel,
   cardClassName = "aspect-[5/7] w-[17.5rem] sm:aspect-[3/4] sm:w-[20rem] lg:w-[21.25rem]",
+  flushLeft = false,
 }: {
   posts: BlogPost[];
   wpm: number;
@@ -53,6 +54,8 @@ export function BlogCarousel({
   carousel: Carousel;
   /** Card size; the default suits a full-height section. */
   cardClassName?: string;
+  /** Start the first card at the screen's left edge instead of the page gutter. */
+  flushLeft?: boolean;
 }) {
   const { ref, update } = carousel;
 
@@ -114,7 +117,10 @@ export function BlogCarousel({
       role="region"
       aria-label="Latest writing"
       // Side padding = the .wrap gutter, growing with the centred 1200px column on wide screens.
-      className="flex cursor-grab select-none snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain px-5 pb-6 pt-2 [scrollbar-width:none] active:cursor-grabbing sm:scroll-px-8 sm:px-8 lg:scroll-px-[max(3rem,calc((100%-81rem)/2+3rem))] lg:px-[max(3rem,calc((100%-81rem)/2+3rem))] [&::-webkit-scrollbar]:hidden"
+      className={cn(
+        "flex cursor-grab select-none snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain px-5 pb-6 pt-2 [scrollbar-width:none] active:cursor-grabbing sm:scroll-px-8 sm:px-8 lg:scroll-px-[max(3rem,calc((100%-81rem)/2+3rem))] lg:px-[max(3rem,calc((100%-81rem)/2+3rem))] [&::-webkit-scrollbar]:hidden",
+        flushLeft && "!scroll-pl-0 !pl-0",
+      )}
     >
       {posts.map((p) => (
         <BlogCard
