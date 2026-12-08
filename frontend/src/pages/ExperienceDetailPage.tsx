@@ -428,7 +428,7 @@ const ExperienceDetailPage = () => {
       <div className="counted">
         {/* 3 · Overview */}
         {company.description && (
-          <section className="section screen theme-orange border-t-0" aria-labelledby="overview">
+          <section className="blade theme-orange border-t-0" aria-labelledby="overview">
             <div className="wrap grid grid-cols-1 gap-10 md:grid-cols-[280px_minmax(0,1fr)] md:gap-20">
               <Reveal>
                 <SectionHeader counted id="overview" label="Overview" title="The" soft="story" />
@@ -444,8 +444,8 @@ const ExperienceDetailPage = () => {
 
         {/* 4 · What I did */}
         {(cards.length > 0 || achievementsAsText) && (
-          <section className="section screen theme-light border-t-0 !px-0" aria-labelledby="what-i-did">
-            <div>
+          <section className="blade theme-light border-t-0 !px-0" aria-labelledby="what-i-did">
+            <div className="flex w-full flex-1 flex-col">
               <Reveal className="gutter">
                 <SectionHeader
                   counted
@@ -456,11 +456,11 @@ const ExperienceDetailPage = () => {
                 />
               </Reveal>
               {cards.length > 0 ? (
-                <ul className="mt-2 border-t border-line-2">
+                <ul className="mt-[clamp(0.75rem,3svh,2rem)] flex flex-1 flex-col border-t border-line-2">
                   {cards.map((c, i) => (
-                    <li key={c.title + c.description} className="border-b border-line-2">
-                      <Reveal delay={i * 90}>
-                        <div className="group gutter relative grid gap-x-10 gap-y-3 py-7 transition-colors duration-300 hover:bg-surface/60 md:grid-cols-[4.5rem_minmax(0,0.85fr)_minmax(0,1.35fr)] md:py-10">
+                    <li key={c.title + c.description} className="flex flex-1 border-b border-line-2">
+                      <Reveal delay={i * 90} className="flex w-full">
+                        <div className="group gutter relative grid w-full content-center gap-x-10 gap-y-3 py-5 transition-colors duration-300 hover:bg-surface/60 md:grid-cols-[4.5rem_minmax(0,0.85fr)_minmax(0,1.35fr)] md:items-center md:py-[clamp(0.75rem,2.6svh,2rem)]">
                           <span className="font-mono text-meta text-fg-3 transition-colors duration-300 group-hover:text-accent md:pt-1.5">
                             {pad(i + 1)}
                           </span>
@@ -513,18 +513,18 @@ const ExperienceDetailPage = () => {
 
         {/* 6 · Tech & tools */}
         {skills.length > 0 && (
-          <section className="section screen theme-light border-t-0 !px-0" aria-labelledby="tools">
-            <div>
+          <section className="blade theme-light border-t-0 !px-0" aria-labelledby="tools">
+            <div className="flex w-full flex-1 flex-col">
               <Reveal className="gutter">
                 <SectionHeader counted id="tools" label="Tech & tools" title="What I" soft="worked with" />
               </Reveal>
-              <ul className="mt-2 grid grid-cols-1 border-l border-t border-line-2 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <ul className="mt-[clamp(0.75rem,3svh,2rem)] grid flex-1 auto-rows-fr grid-cols-1 border-t border-line-2 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                 {skills.map((s, i) => {
                   const icon = icons.get(s.toLowerCase());
                   return (
-                    <li key={s} className="border-b border-r border-line-2">
+                    <li key={s} className="border-b border-r border-line-2 [&:nth-child(1)]:border-l-0">
                       <Reveal delay={Math.min(i, 12) * 40} className="h-full">
-                        <span className="group flex h-full min-h-[5.5rem] items-center gap-4 px-5 py-5 text-[rgb(17_17_19)] transition-colors duration-300 hover:bg-[rgb(255_95_0)] md:px-7">
+                        <span className="group flex h-full min-h-[clamp(3.5rem,8svh,5.5rem)] items-center gap-4 px-5 py-3 text-[rgb(17_17_19)] transition-colors duration-300 hover:bg-[rgb(255_95_0)] md:px-7">
                           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)] md:size-12">
                             {icon ? (
                               <img src={icon} alt="" className="size-6 object-contain" loading="lazy" />
@@ -547,7 +547,7 @@ const ExperienceDetailPage = () => {
 
         {/* 7 · Projects */}
         {linked.length > 0 && (
-          <section className="section screen border-t-0" aria-labelledby="company-projects">
+          <section className="blade border-t-0" aria-labelledby="company-projects">
             <div className="gutter">
               <Reveal>
                 <SectionHeader
@@ -661,7 +661,7 @@ const ExperienceDetailPage = () => {
         <section className="theme-orange relative overflow-hidden border-t-0" aria-label="Next company">
           <Link
             to={`/experience/${next.slug}`}
-            className="group/next relative flex min-h-[70svh] w-full flex-col justify-center overflow-hidden"
+            className="group/next relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden"
           >
             <span
               aria-hidden
