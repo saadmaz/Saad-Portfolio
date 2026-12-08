@@ -658,52 +658,60 @@ const ExperienceDetailPage = () => {
 
       {/* 10 · Next company */}
       {next && next.slug !== company.slug && (
-        <section className="theme-orange relative overflow-hidden border-t-0" aria-label="Next company">
-          <Link
-            to={`/experience/${next.slug}`}
-            className="group/next relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden"
-          >
-            <span
-              aria-hidden
-              className="absolute inset-0 origin-left scale-x-0 bg-[rgb(17_17_19)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/next:scale-x-100 group-focus-visible/next:scale-x-100"
-            />
-            <div className="gutter relative flex w-full flex-col gap-10 py-20 transition-colors duration-500 group-hover/next:text-white md:flex-row md:items-end md:justify-between md:py-28">
-              <div className="flex min-w-0 flex-col gap-6 md:gap-8">
-                <span className="label opacity-70">Next stop</span>
-                <span className="flex items-center gap-5 md:gap-8">
-                  <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-3 shadow-[0_0_0_6px_rgb(255_255_255/0.2)] md:size-24 md:p-4">
-                    {next.logo ? (
-                      <img src={next.logo} alt="" className="size-full object-contain" />
-                    ) : (
-                      <span className="label text-xl text-[rgb(17_17_19)]">{next.name.slice(0, 2)}</span>
-                    )}
-                  </span>
-                  <span className="min-w-0 text-[clamp(2rem,6.5vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">
-                    {next.name}
-                  </span>
+        <section className="blade theme-light border-t-0" aria-labelledby="next-heading">
+          <div className="wrap">
+            <Reveal className="theme-orange relative mx-auto max-w-[61.25rem] overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#ff8a3d_0%,#ff5f00_42%,#d94a00_100%)] px-5 py-10 text-center shadow-[0_40px_80px_-30px_rgb(255_95_0/0.55),inset_0_1px_0_rgb(255_255_255/0.4)] ring-1 ring-[rgb(255_255_255/0.2)] md:px-14 md:py-16">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(17_17_19/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(17_17_19/0.07)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_75%_80%_at_50%_45%,black,transparent)]"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgb(255_255_255/0.28),transparent_70%),radial-gradient(ellipse_40%_60%_at_100%_100%,rgb(17_17_19/0.18),transparent_70%)]"
+              />
+              <div className="relative mx-auto flex max-w-[40rem] flex-col items-center gap-5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[rgb(17_17_19/0.15)] bg-[rgb(255_255_255/0.22)] px-3.5 py-1.5 text-sm font-medium shadow-[inset_0_1px_0_rgb(255_255_255/0.4)] backdrop-blur">
+                  <ArrowRight aria-hidden className="size-4" /> Next stop
                 </span>
+                <span className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-white p-4 shadow-[0_0_0_6px_rgb(255_255_255/0.22),0_18px_40px_-14px_rgb(17_17_19/0.5)] md:size-24">
+                  {next.logo ? (
+                    <img src={next.logo} alt="" className="size-full object-contain" />
+                  ) : (
+                    <span className="label text-xl text-[rgb(17_17_19)]">{next.name.slice(0, 2)}</span>
+                  )}
+                </span>
+                <h2
+                  id="next-heading"
+                  className="text-[clamp(1.875rem,4.6vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] [overflow-wrap:anywhere]"
+                >
+                  {next.name}
+                </h2>
                 {next.roles[0] && (
-                  <span className="text-body-l opacity-80 md:text-h3">{next.roles[0].title}</span>
+                  <p className="max-w-[32.5rem] text-[0.9375rem] leading-relaxed text-fg-2 md:text-body-l">
+                    {next.roles[0].title}
+                  </p>
                 )}
+                <div className="mt-1 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+                  <Link
+                    to={`/experience/${next.slug}`}
+                    className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 font-medium text-[#fff] shadow-[0_12px_24px_-10px_rgb(17_17_19/0.6)] transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    View {next.name.split(" (")[0]}
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                  <Link
+                    to="/experience"
+                    className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-[rgb(17_17_19/0.18)] bg-[rgb(255_255_255/0.2)] px-6 font-medium shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] backdrop-blur transition-colors hover:bg-[rgb(255_255_255/0.32)]"
+                  >
+                    All experience
+                  </Link>
+                </div>
               </div>
-              <span className="flex items-center gap-8">
-                {next.illustration && (
-                  <img
-                    src={resizedUrl(next.illustration, 600)}
-                    alt=""
-                    loading="lazy"
-                    className="hidden size-44 object-contain drop-shadow-[0_24px_36px_rgb(0_0_0/0.45)] transition-transform duration-700 group-hover/next:-rotate-3 group-hover/next:scale-110 lg:block"
-                  />
-                )}
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[rgb(17_17_19)] text-white transition-colors duration-500 group-hover/next:bg-white group-hover/next:text-[rgb(17_17_19)] md:size-20">
-                  <ArrowRight
-                    aria-hidden
-                    className="size-7 transition-transform duration-300 group-hover/next:translate-x-1"
-                  />
-                </span>
-              </span>
-            </div>
-          </Link>
+            </Reveal>
+          </div>
         </section>
       )}
     </Layout>
