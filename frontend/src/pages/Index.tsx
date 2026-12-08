@@ -201,10 +201,9 @@ function SelectedWork() {
   );
 }
 
-const WAVE_MIN_COL = 340;
-const WAVE_HI = 40; // node height as % of the stage
-const WAVE_LO = 60;
-const WAVE_TEXT_H = 156;
+const WAVE_HI = 20; // node height as % of the stage
+const WAVE_LO = 42;
+const WAVE_TEXT_H = 150;
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
@@ -271,12 +270,12 @@ function ExperienceList() {
       </div>
       <div
         ref={scroller}
-        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full snap-x snap-mandatory overflow-x-auto md:snap-none overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
         <div
-          className="relative h-[clamp(580px,70svh,680px)]"
-          style={{ width: `max(100%, ${n * WAVE_MIN_COL}px)` }}
+          className="relative h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:250px]"
+          style={{ width: `max(100%, ${n} * var(--col))` }}
         >
           <svg
             aria-hidden
@@ -316,7 +315,7 @@ function ExperienceList() {
             return (
               <div
                 key={c.key}
-                className="absolute inset-y-0"
+                className="absolute inset-y-0 snap-center"
                 style={{ left: `${(i / n) * 100}%`, width: `${100 / n}%` }}
               >
                 <Link
@@ -337,14 +336,15 @@ function ExperienceList() {
                     )}
                   </span>
                 </Link>
-                {/* Text sits on the side away from the curve so the line never crosses it. */}
+                <span
+                  aria-hidden
+                  className="absolute left-1/2 w-px bg-gradient-to-b from-accent/50 to-transparent"
+                  style={{ top: `calc(${y}% + 56px)`, bottom: WAVE_TEXT_H + 6 }}
+                />
+                {/* Every label hangs from the same baseline under its node. */}
                 <div
-                  className="absolute inset-x-5 flex flex-col items-center gap-1.5 text-center [&>*]:shrink-0"
-                  style={{
-                    height: WAVE_TEXT_H,
-                    top: low ? `calc(${y}% + 70px)` : `calc(${y}% - 70px - ${WAVE_TEXT_H}px)`,
-                    justifyContent: low ? "flex-start" : "flex-end",
-                  }}
+                  className="absolute inset-x-4 bottom-0 flex flex-col items-center justify-start gap-1.5 text-center [&>*]:shrink-0"
+                  style={{ height: WAVE_TEXT_H }}
                 >
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <span className="font-mono text-meta text-fg-3">{companyPeriod(c)}</span>
