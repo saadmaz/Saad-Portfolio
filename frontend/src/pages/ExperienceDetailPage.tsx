@@ -567,7 +567,7 @@ const ExperienceDetailPage = () => {
                 {linked.map((p, i) => (
                   <li key={p.id} className="swipe-item">
                     <Reveal delay={i * 100} className="h-full">
-                      <ProjectCard project={p} />
+                      <ProjectCard project={p} compact />
                     </Reveal>
                   </li>
                 ))}

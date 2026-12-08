@@ -114,11 +114,15 @@ export function ProjectPoster({
 export function ProjectCard({
   project,
   className,
+  compact,
 }: {
   project: Project;
   index?: number;
   className?: string;
+  /** Shorter screenshot so a row of cards fits inside one screen. */
+  compact?: boolean;
 }) {
+  const ratio = compact ? "aspect-[2/1]" : "aspect-[16/10]";
   const img = project.heroImage || project.image;
   const category = project.category || project.type;
   const tags = projectTags(project, 3);
@@ -135,11 +139,11 @@ export function ProjectCard({
           <Media
             src={resizedUrl(img, 960)}
             alt={project.altText || project.title}
-            className="aspect-[16/10] rounded-[16px]"
+            className={cn(ratio, "rounded-[16px]")}
             imgClassName="object-top"
           />
         ) : (
-          <ProjectPoster project={project} className="aspect-[16/10] rounded-[16px]" />
+          <ProjectPoster project={project} className={cn(ratio, "rounded-[16px]")} />
         )}
         <div className="pointer-events-none absolute inset-x-5 top-5 flex items-start justify-between gap-2">
           {category ? (
