@@ -148,9 +148,11 @@ const stripHtml = (html) =>
 const keyOf = (item) => item.slug || item.id;
 const list = (items, render) =>
   items.length ? `<ul>\n${items.map((i) => `  <li>${render(i)}</li>`).join("\n")}\n</ul>` : "";
+/** Uploaded photos can be several MB: link the resized copy the page itself shows. */
+const webImage = (src) => (isOwnStorageImage(src) ? cloudflareResized(src, 1600) : src);
 /** A real <img> in the crawler copy, so image search finds the photo without running JS. */
 const img = (src, alt) =>
-  `<figure><img src="${escape(src)}" alt="${escape(alt)}" loading="lazy" decoding="async" /></figure>`;
+  `<figure><img src="${escape(webImage(src))}" alt="${escape(alt)}" loading="lazy" decoding="async" /></figure>`;
 /** schema.org ImageObject with the page owner credited. */
 const imageObject = (src, caption) => ({
   "@type": "ImageObject",
@@ -1080,12 +1082,23 @@ function staticBody(routePath, data) {
         .filter(Boolean)
         .join("\n");
     }
-    case "/blog":
-      return list(
-        data.posts,
-        (p) =>
-          `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> - ${escape(joinMeta(dateLabel(p.date), p.excerpt))}`,
-      );
+    case "/blog": {
+      const series = data.series.filter((s) => s.slug);
+      return [
+        list(
+          data.posts,
+          (p) =>
+            `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> - ${escape(joinMeta(dateLabel(p.date), p.excerpt))}`,
+        ),
+        series.length &&
+          section(
+            "Series",
+            list(series, (s) => `<a href="/blog/series/${escape(s.slug)}">${escape(s.title)}</a>`),
+          ),
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
     case "/publications":
       return [
         list(
@@ -1364,7 +1377,7 @@ function prerenderProjects(shell, projects) {
         projectGallery(p)
           .map(
             (g) =>
-              `<figure><img src="${escape(g.url)}" alt="${escape(g.alt)}" loading="lazy" decoding="async" />${g.caption ? `<figcaption>${escape(g.caption)}</figcaption>` : ""}</figure>`,
+              `<figure><img src="${escape(webImage(g.url))}" alt="${escape(g.alt)}" loading="lazy" decoding="async" />${g.caption ? `<figcaption>${escape(g.caption)}</figcaption>` : ""}</figure>`,
           )
           .join("\n"),
       ),
@@ -1733,6 +1746,20 @@ function prerenderBlogIndexes(shell, data) {
         path: routePath,
         title: `${s.title} - series`,
         description: s.description || `A ${parts.length}-part series by ${SITE_NAME}.`,
+        schemas: [
+          {
+            "@context": "https://schema.org",
+            "@type": "CreativeWorkSeries",
+            name: s.title,
+            description: s.description || undefined,
+            url: `${BASE_URL}${routePath}`,
+            hasPart: parts.map((p) => ({
+              "@type": "BlogPosting",
+              headline: p.title,
+              url: `${BASE_URL}/blog/${p.slug}`,
+            })),
+          },
+        ],
         bodyHtml: list(parts, (p) => `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a>`),
         og: {
           eyebrow: "Series",
@@ -1747,7 +1774,11 @@ function prerenderBlogIndexes(shell, data) {
 
 /** Redirect map for functions/_middleware.ts: { "/blog/old": { to, statusCode } }. */
 function writeRedirects(data) {
-  const map = {};
+  // Project addresses that published articles still link to. A CMS redirect for the same path wins.
+  const map = {
+    "/projects/nexora-waypoint-datathon": { to: "/projects/nexora-waypoint", statusCode: 301 },
+    "/projects/saadmaz-portfolio": { to: "/projects", statusCode: 301 },
+  };
   for (const r of data.redirects) {
     const from = normalizePath(r.from);
     if (from && r.to) map[from] = { to: r.to, statusCode: r.statusCode === 302 ? 302 : 301 };
