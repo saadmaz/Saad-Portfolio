@@ -15,5 +15,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["server", "functions", "src/**/*.test.ts"]
+  "include": ["server", "functions", "src/**/*.test.ts"],
+  "exclude": ["src/lib/analytics.test.ts"]
 }

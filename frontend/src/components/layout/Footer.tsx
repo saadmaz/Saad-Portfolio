@@ -1,6 +1,7 @@
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { Link } from "react-router-dom";
 import { CONTACT } from "@/lib/site";
+import { CookieSettings } from "@/components/layout/AnalyticsConsent";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { usePatents, usePublications } from "@/hooks/useContent";
 
@@ -114,6 +115,8 @@ export function Footer({ hideSubscribe = false }: { hideSubscribe?: boolean }) {
           <span>© {new Date().getFullYear()} Saad Mazhar</span>
           <span aria-hidden>·</span>
           <span>{CONTACT.location}</span>
+          <span aria-hidden>·</span>
+          <CookieSettings />
         </div>
       </div>
     </footer>

@@ -4,9 +4,9 @@ import { useLocation } from "react-router-dom";
 type Gtag = (command: "event", name: string, params: Record<string, unknown>) => void;
 
 /**
- * GA4 page_view for client-side navigations. The gtag snippet in index.html only
- * records the landing page; SPA route changes never reload it. The first render is
- * skipped so the landing page isn't counted twice. If "Page changes based on browser
+ * GA4 page_view for client-side navigations. src/lib/analytics.ts only
+ * counts the page open when it loads; SPA route changes never reload it. The first render is
+ * skipped so that page isn't counted twice. Before consent there is no gtag, so nothing is sent. If "Page changes based on browser
  * history events" is turned on in GA's enhanced measurement, remove this to avoid doubles.
  */
 export function GaPageViews() {
