@@ -4,6 +4,7 @@ import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui";
 import { SubscribeService, type NewsletterSeries } from "@/services/subscribe-service";
 import { SERIES } from "@/lib/newsletter";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,6 +32,7 @@ export function SubscribeForm({
   const [error, setError] = useState("");
   const m = useMutation({
     mutationFn: () => SubscribeService.subscribe(email, topics, { website, source }),
+    onSuccess: () => track("newsletter_signup", {}),
   });
 
   const submit = (e: FormEvent) => {

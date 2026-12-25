@@ -1,15 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isLiveHost, readConsent, saveConsent, startAnalytics, stopAnalytics } from "./analytics";
+import {
+  contactMethod,
+  isLiveHost,
+  readConsent,
+  saveConsent,
+  startAnalytics,
+  stopAnalytics,
+} from "./analytics";
 
 function stubBrowser(hostname: string) {
   const saved = new Map<string, string>();
   const scripts: string[] = [];
   const cookies: string[] = [];
   const reload = vi.fn();
+  let onClick: (e: unknown) => void = () => {};
   const doc = {
     readyState: "complete",
     head: { appendChild: (el: { src: string }) => scripts.push(el.src) },
     createElement: () => ({}),
+    addEventListener: (_: string, listener: typeof onClick) => (onClick = listener),
     get cookie() {
       return "_ga=1; other=2; _clck=3";
     },
@@ -26,7 +35,10 @@ function stubBrowser(hostname: string) {
       setItem: (key: string, value: string) => saved.set(key, value),
     },
   });
-  return { scripts, cookies, reload };
+  const clickLink = (href: string) => onClick({ target: { closest: () => ({ getAttribute: () => href }) } });
+  const lastCall = () =>
+    Array.from((window as Window & { dataLayer?: IArguments[] }).dataLayer?.at(-1) ?? []);
+  return { scripts, cookies, reload, clickLink, lastCall };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -76,5 +88,27 @@ describe("analytics", () => {
     startAnalytics();
     stopAnalytics();
     expect(reload).toHaveBeenCalledOnce();
+  });
+});
+
+describe("contactMethod", () => {
+  it("counts links that reach us, not share links or pages", () => {
+    expect(contactMethod("tel:+94112223344")).toBe("phone");
+    expect(contactMethod("https://wa.me/94112223344?text=Hi")).toBe("whatsapp");
+    expect(contactMethod("mailto:hello@example.com")).toBe("email");
+    expect(contactMethod("https://calendly.com/saadmaz/30min")).toBe("booking");
+    for (const href of ["https://wa.me/?text=Hi", "mailto:?subject=Hi", "/contact", ""]) {
+      expect(contactMethod(href)).toBeNull();
+    }
+  });
+});
+
+describe("contact clicks", () => {
+  it("sends only the method, never the address", () => {
+    const { clickLink, lastCall } = stubBrowser("www.saadmaz.com");
+    startAnalytics();
+    clickLink("https://wa.me/94112223344?text=My%20name");
+    clickLink("/about");
+    expect(lastCall()).toEqual(["event", "contact", { method: "whatsapp" }]);
   });
 });
