@@ -3,6 +3,7 @@
  * public. Both run only on the live domain, not on localhost or *.pages.dev previews.
  */
 import { loadClarity } from "@/lib/clarity";
+import { CONTACT } from "@/lib/site";
 
 const GA_ID = "G-B9DKBTHYF6";
 const STORAGE_KEY = "saadmaz-analytics-consent";
@@ -68,6 +69,7 @@ export function startAnalytics(): void {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(script);
+  document.addEventListener("click", trackContactClick, { capture: true });
   loadClarity();
 }
 
@@ -85,4 +87,24 @@ export function stopAnalytics(): void {
   }
   // Loaded scripts cannot be unloaded, so start again without them.
   if (w.gtag) w.location.reload();
+}
+
+/** How a link reaches us, or null. Share links carry no number or address, so they don't count. */
+export function contactMethod(href: string): "phone" | "whatsapp" | "email" | "booking" | null {
+  if (href.startsWith("tel:")) return "phone";
+  if (/^https:\/\/wa\.me\/\d/.test(href)) return "whatsapp";
+  if (/^mailto:[^?]/.test(href)) return "email";
+  if (href === CONTACT.bookingUrl) return "booking";
+  return null;
+}
+
+/** Sends an event when analytics is running. Never pass anything a visitor typed. */
+export function track(name: string, params: Record<string, string>): void {
+  analyticsWindow().gtag?.("event", name, params);
+}
+
+function trackContactClick(e: MouseEvent): void {
+  const link = (e.target as Element | null)?.closest?.("a[href]");
+  const method = contactMethod(link?.getAttribute("href") ?? "");
+  if (method) track("contact", { method });
 }

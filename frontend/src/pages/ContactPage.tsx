@@ -32,6 +32,7 @@ import {
   CONTACT_SERVICES,
 } from "@/lib/seo-content";
 import { copyText } from "@/lib/clipboard";
+import { track } from "@/lib/analytics";
 import { eventStats } from "@/lib/eventStats";
 import { MESSAGE_MAX, TOPICS, composeMessage, topicFromQuery, type Topic } from "@/lib/contactForm";
 import { cn } from "@/lib/utils";
@@ -329,6 +330,7 @@ const ContactPage = () => {
       {
         onSuccess: () => {
           setForm(EMPTY);
+          track("generate_lead", { form_name: "Contact" });
         },
       },
     );
