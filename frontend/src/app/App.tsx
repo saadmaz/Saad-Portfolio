@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "@/hooks/useScrollToTop";
 import { GaPageViews } from "@/hooks/useGaPageViews";
+import { AnalyticsConsent } from "@/components/layout/AnalyticsConsent";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { seedQueryCache } from "@/lib/querySnapshot";
 
@@ -71,6 +72,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <AnalyticsConsent />
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>

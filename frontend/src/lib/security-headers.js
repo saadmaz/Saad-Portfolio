@@ -14,8 +14,8 @@
 const directives = (frameAncestors) =>
   [
     "default-src 'self'",
-    // The hash pins the inline gtag snippet in index.html (see scripts/check-csp.mjs).
-    "script-src 'self' 'sha256-38+K9MPSU4N7Ohk+jz/7ovdBkYDynRGXXHkCS9Ym8x8=' https://www.googletagmanager.com https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms https://analytics.ahrefs.com",
+    // No inline scripts: scripts/check-csp.mjs fails the build if one appears without its hash here.
+    "script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com https://www.clarity.ms https://scripts.clarity.ms https://analytics.ahrefs.com",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: blob: https:",

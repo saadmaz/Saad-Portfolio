@@ -1,7 +1,7 @@
 /**
  * Microsoft Clarity (heatmaps and session replays). Clarity's own snippet is
  * an inline script; loading it from here keeps the CSP free of another inline
- * hash. It starts after the page has loaded so it never competes with first
+ * hash. src/lib/analytics.ts calls it after the visitor accepts. It starts after the page has loaded so it never competes with first
  * paint, and only on the live domain (not localhost or *.pages.dev previews).
  * The project ID is public, like the GA4 measurement ID.
  */

@@ -5,7 +5,7 @@
  * must have its SHA-256 hash in script-src (src/lib/security-headers.js).
  *
  * The CSP doesn't allow 'unsafe-inline' scripts, so editing an inline
- * script (e.g. the gtag snippet in index.html) without updating the
+ * script in index.html without updating the
  * hash would silently break it in production. This fails the build
  * instead and prints the hash to add.
  */
