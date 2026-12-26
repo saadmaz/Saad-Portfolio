@@ -24,6 +24,7 @@ import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { PAGE_SEO, BASE_URL, homeSchemas } from "@/lib/seo-content";
 import portrait from "@/assets/hero-side.webp";
+import portraitSmall from "@/assets/hero-side-720.webp";
 import { resizedUrl } from "@/lib/images";
 
 function Hero({
@@ -57,6 +58,9 @@ function Hero({
         <div className="wrap relative flex min-h-0 flex-1 flex-col justify-end pb-[clamp(16px,4svh,56px)] pt-[4.5rem] lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-12 lg:pb-0 lg:pt-[5.5rem]">
           <img
             src={portrait}
+            // Keep in step with homePortraitPreload() in scripts/prerender.mjs.
+            srcSet={`${portraitSmall} 720w, ${portrait} 1200w`}
+            sizes="(min-width: 1024px) 50vw, 60vw"
             alt=""
             aria-hidden
             fetchPriority="high"
