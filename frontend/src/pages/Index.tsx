@@ -15,6 +15,7 @@ import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
 import { useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
 import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel";
+import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useCertificates, useEvents, useExperience, useSkills } from "@/hooks/useContent";
 import { normalizeExperience, companyPeriod } from "@/lib/experience";
@@ -768,6 +769,7 @@ const Index = () => {
   const { data: projects } = useProjects();
   const { data: events } = useEvents();
   const { data: certs } = useCertificates();
+  const showRest = useAfterFirstPaint();
   return (
     <Layout>
       <SEO
@@ -778,16 +780,18 @@ const Index = () => {
       />
       <Hero projects={projects?.length} events={events?.length} certificates={certs?.length} />
       {/* Sections hide when their data is empty; the counter keeps the numbering gapless. */}
-      <div className="counted">
-        <Statement />
-        <SelectedWork />
-        <ExperienceList />
-        <Speaking />
-        <Writing />
-        <Capabilities />
-        <Certifications />
-        <ContactCTA />
-      </div>
+      {showRest && (
+        <div className="counted">
+          <Statement />
+          <SelectedWork />
+          <ExperienceList />
+          <Speaking />
+          <Writing />
+          <Capabilities />
+          <Certifications />
+          <ContactCTA />
+        </div>
+      )}
     </Layout>
   );
 };
