@@ -9,7 +9,7 @@ const manifest = {
   "src/pages/Index.tsx": { file: "assets/Index.js", imports: ["index.html", "_cards.js"] },
   "src/pages/ProjectDetailPage.tsx": { file: "assets/Project.js", imports: ["_react.js"] },
 };
-const find = pageCodeFinder({ app: readFileSync("src/app/App.tsx", "utf-8"), manifest });
+const find = pageCodeFinder({ app: readFileSync("src/app/routes.tsx", "utf-8"), manifest });
 
 describe("pageCodeFinder", () => {
   it("names the page's scripts and what they share, without the ones index.html has", () => {

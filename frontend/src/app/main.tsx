@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { preloadRoute } from "./routes.tsx";
 // Geist + Geist Mono, self-hosted (bundled woff2, same origin): no render-blocking
 // request to Google Fonts. One variable file covers every weight; the browser only
 // downloads the unicode subsets a page actually uses.
@@ -35,4 +36,8 @@ stripPrerenderedSeoTags();
 // (scripts/prerender.mjs) writes crawler-visible static HTML into this
 // element for search engines and other non-JS clients; it isn't meant to
 // be hydrated - React replaces it here as soon as the bundle loads.
-createRoot(rootElement).render(<App />);
+// The page's code comes first, so one render draws everything. If it fails to load, the app renders
+// anyway and its error boundary deals with it.
+preloadRoute(window.location.pathname)
+  .catch(() => {})
+  .then(() => createRoot(rootElement).render(<App />));

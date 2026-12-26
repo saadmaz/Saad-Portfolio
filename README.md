@@ -147,7 +147,7 @@ frontend/
 │   └── check-csp.mjs         # Fails the build if an inline script isn't CSP-hashed
 ├── public/                   # Static assets, robots.txt, llms.txt
 └── src/
-    ├── app/                  # main.tsx, App.tsx (providers + routes), global CSS
+    ├── app/                  # main.tsx, App.tsx (providers), routes.tsx, global CSS
     ├── components/
     │   ├── layout/           # Header, Footer, Layout
     │   ├── sections/         # Home-page sections (one folder each)

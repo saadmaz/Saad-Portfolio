@@ -1,10 +1,10 @@
 /**
  * Which script files a page needs besides the ones index.html already names. Read from the routes
- * in src/app/App.tsx and Vite's build manifest, so a new page needs no change here.
+ * in src/app/routes.tsx and Vite's build manifest, so a new page needs no change here.
  */
 export function pageCodeFinder({ app, manifest }) {
   const sources = Object.fromEntries(
-    [...app.matchAll(/const (\w+) = lazy\(\(\) => import\("\.\.\/pages\/(\w+)"\)\)/g)].map((m) => [
+    [...app.matchAll(/const (\w+) = lazyPage\(\(\) => import\("\.\.\/pages\/(\w+)"\)\)/g)].map((m) => [
       m[1],
       `src/pages/${m[2]}.tsx`,
     ]),
