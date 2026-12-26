@@ -20,7 +20,8 @@
  * each page's <SEO> component imports.
  */
 
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "fs";
+import { readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { pageCodeFinder } from "./page-code.mjs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { createHash } from "crypto";
@@ -271,7 +272,7 @@ function injectContent(
       /<div id="root">[\s\S]*?<\/div>/,
       () => `<div id="root"><div data-prerendered>${content}</div></div>`,
     )
-    .replace("</head>", () => `${preloadLink(preload)}</head>`)
+    .replace("</head>", () => `${preloadLink(preload)}${pageCodePreloads(routePath)}</head>`)
     .replace("</body>", () => `${snapshotScript(snapshot)}</body>`);
 }
 
@@ -293,6 +294,18 @@ function preloadLink(img) {
     : "";
   return `<link rel="preload" as="image" href="${escape(img.href)}"${set} fetchpriority="high" />\n`;
 }
+
+const pageCode = pageCodeFinder({
+  app: readFileSync(join(__dirname, "../src/app/App.tsx"), "utf-8"),
+  manifest: JSON.parse(readFileSync(join(DIST_DIR, ".vite/manifest.json"), "utf-8")),
+});
+rmSync(join(DIST_DIR, ".vite"), { recursive: true });
+
+/** The page's own scripts: without these the browser only finds them once the app has started. */
+const pageCodePreloads = (routePath) =>
+  pageCode(routePath)
+    .map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />\n`)
+    .join("");
 
 /** Preload for an article cover: the upload's own variants (Media with `asset`, ArticleHero's sizes). */
 function coverPreload(post) {
@@ -391,8 +404,16 @@ const orderedBy = (list, field) =>
 
 /** The bundled home portrait (hashed by Vite), preloaded so it paints with the first screen. */
 function homePortraitPreload() {
-  const file = readdirSync(join(DIST_DIR, "assets")).find((f) => /^hero-side-[\w-]+\.webp$/.test(f));
-  return file ? { href: `/assets/${file}` } : undefined;
+  const files = readdirSync(join(DIST_DIR, "assets"));
+  const small = files.find((f) => /^hero-side-720-[\w-]+\.webp$/.test(f));
+  const large = files.find((f) => /^hero-side-(?!720-)[\w-]+\.webp$/.test(f));
+  if (!small || !large) throw new Error("The home portrait is missing from dist/assets");
+  // The same srcset and sizes as the <img> in src/pages/Index.tsx.
+  return {
+    href: `/assets/${large}`,
+    srcset: `/assets/${small} 720w, /assets/${large} 1200w`,
+    sizes: "(min-width: 1024px) 50vw, 60vw",
+  };
 }
 
 /** Query snapshot entries by name, built once per build from the loaded data. */
