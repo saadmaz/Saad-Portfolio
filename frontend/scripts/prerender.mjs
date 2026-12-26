@@ -296,7 +296,7 @@ function preloadLink(img) {
 }
 
 const pageCode = pageCodeFinder({
-  app: readFileSync(join(__dirname, "../src/app/App.tsx"), "utf-8"),
+  app: readFileSync(join(__dirname, "../src/app/routes.tsx"), "utf-8"),
   manifest: JSON.parse(readFileSync(join(DIST_DIR, ".vite/manifest.json"), "utf-8")),
 });
 rmSync(join(DIST_DIR, ".vite"), { recursive: true });
