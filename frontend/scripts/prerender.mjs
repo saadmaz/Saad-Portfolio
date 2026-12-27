@@ -41,6 +41,7 @@ import {
   CONTACT_INTRO,
   CONTACT_SERVICES,
   categoryDescriptionOf,
+  seriesDescriptionOf,
   eventDescriptionOf,
   pageTitle,
   CONTACT_PAGE_SCHEMA,
@@ -171,8 +172,17 @@ const paras = (text) =>
     .map((p) => `<p>${escape(p).replace(/\n/g, "<br />")}</p>`)
     .join("\n");
 
+/** Footer links the header leaves out: without them nothing crawlable points at these pages. */
+const CRAWLER_NAV = [
+  ...NAV_LINKS,
+  { path: "/education", label: "Education" },
+  { path: "/certifications", label: "Certifications" },
+  { path: "/events", label: "Events" },
+  { path: "/newsletters", label: "Newsletter" },
+];
+
 function navHtml(currentPath) {
-  const links = NAV_LINKS.map(
+  const links = CRAWLER_NAV.map(
     (l) =>
       `    <a href="${l.path}"${l.path === currentPath ? ' aria-current="page"' : ""}>${escape(l.label)}</a>`,
   ).join("\n");
@@ -384,8 +394,9 @@ const clientPosts = (posts) => {
   return [...posts].sort((a, b) => time(b) - time(a)).map(sitePost);
 };
 
-const blogSnapshot = (data) => [
-  [["blog", "published"], clientPosts(data.posts)],
+/** `cards`: posts without their bodies, for pages that only list them. /blog keeps bodies for its search. */
+const blogSnapshot = (data, { cards = false } = {}) => [
+  cards ? Q.postCards() : [["blog", "published"], clientPosts(data.posts)],
   [["blog", "settings"], Object.keys(data.settings ?? {}).length ? { id: "config", ...data.settings } : {}],
   [["blog", "series"], data.series],
 ];
@@ -1116,6 +1127,13 @@ function staticBody(routePath, data) {
             "Series",
             list(series, (s) => `<a href="/blog/series/${escape(s.slug)}">${escape(s.title)}</a>`),
           ),
+        section(
+          "Topics",
+          list(
+            categoriesOf(data.posts),
+            (c) => `<a href="/blog/category/${escape(c.slug)}">${escape(c.label)}</a>`,
+          ),
+        ),
       ]
         .filter(Boolean)
         .join("\n");
@@ -1148,7 +1166,8 @@ function staticBody(routePath, data) {
     case "/contact":
       return [
         ...CONTACT_INTRO.map((p) => `<p>${escape(p)}</p>`),
-        `<p>Email: <a href="mailto:hello@saadmaz.com">hello@saadmaz.com</a> · <a href="https://calendly.com/saadmaz/30min">Book a free 30-minute call</a></p>`,
+        // email_off: Cloudflare otherwise swaps the address for a /cdn-cgi/ link that 404s for crawlers.
+        `<p>Email: <!--email_off--><a href="mailto:hello@saadmaz.com">hello@saadmaz.com</a><!--/email_off--> · <a href="https://calendly.com/saadmaz/30min">Book a free 30-minute call</a></p>`,
         `<p>Based in Colombo, Sri Lanka. Happy to work with people everywhere. I aim to reply within one working day.</p>`,
         section(
           "What can we work on?",
@@ -1469,7 +1488,7 @@ function prerenderPosts(shell, posts, data, { noIndex = false } = {}) {
     const routePath = `/blog/${p.slug}`;
     const postAuthor = authorOf(p, data);
     const authorName = postAuthor?.name || p.author || SITE_NAME;
-    const description = seoDescriptionOf(p) || `"${p.title}" by ${authorName}.`;
+    const description = fitDescription(seoDescriptionOf(p) || `"${p.title}" by ${authorName}.`);
     const cover = coverOf(p);
     const social = socialImageOf(p);
     const hidden = noIndex || !!p.noIndex;
@@ -1509,7 +1528,7 @@ function prerenderPosts(shell, posts, data, { noIndex = false } = {}) {
         path: routePath,
         snapshot: [
           [["blog", "detail", p.slug], sitePost(p)],
-          ...blogSnapshot(data),
+          ...blogSnapshot(data, { cards: true }),
           [["blog", "authors"], data.authors],
         ],
         preload: coverPreload(p),
@@ -1712,7 +1731,7 @@ function prerenderBlogIndexes(shell, data) {
         path: routePath,
         snapshot: [
           ...pageSnapshot("authors", "projects", "eventCards", "experience", "education"),
-          ...blogSnapshot(data),
+          ...blogSnapshot(data, { cards: true }),
         ],
         title: `${a.name}${a.title ? `, ${a.title}` : ""}`,
         description: fitDescription(a.bio || `Articles by ${a.name}.`),
@@ -1765,8 +1784,11 @@ function prerenderBlogIndexes(shell, data) {
       routePath,
       injectContent(shell, {
         path: routePath,
+        snapshot: [...pageSnapshot("authors"), ...blogSnapshot(data, { cards: true })],
         title: `${s.title} - series`,
-        description: s.description || `A ${parts.length}-part series by ${SITE_NAME}.`,
+        description: seriesDescriptionOf(s, parts.length),
+        // Nothing published in it yet (same rule as the blog sitemap and SeriesPage.tsx).
+        noIndex: parts.length ? false : "follow",
         schemas: [
           {
             "@context": "https://schema.org",
@@ -1781,7 +1803,11 @@ function prerenderBlogIndexes(shell, data) {
             })),
           },
         ],
-        bodyHtml: list(parts, (p) => `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a>`),
+        bodyHtml: list(
+          parts,
+          (p) =>
+            `<a href="/blog/${escape(p.slug)}">${escape(p.title)}</a>${p.excerpt ? ` - ${escape(p.excerpt)}` : ""}`,
+        ),
         og: {
           eyebrow: "Series",
           title: s.title,

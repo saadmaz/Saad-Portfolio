@@ -69,7 +69,7 @@ export function startAnalytics(): void {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(script);
-  document.addEventListener("click", trackContactClick, { capture: true });
+  document.addEventListener("click", trackLinkClick, { capture: true });
   loadClarity();
 }
 
@@ -103,8 +103,50 @@ export function track(name: string, params: Record<string, string>): void {
   analyticsWindow().gtag?.("event", name, params);
 }
 
-function trackContactClick(e: MouseEvent): void {
+const SHARE_TARGETS: [RegExp, string][] = [
+  [/^https:\/\/www\.linkedin\.com\/sharing\//, "linkedin"],
+  [/^https:\/\/x\.com\/intent\//, "x"],
+  [/^https:\/\/www\.facebook\.com\/sharer\//, "facebook"],
+  [/^https:\/\/wa\.me\/\?/, "whatsapp"],
+];
+
+/** The GA4 event a clicked link stands for, or null for links within the site. */
+export function linkEvent(href: string): { name: string; params: Record<string, string> } | null {
+  const method = contactMethod(href);
+  if (method) return { name: "contact", params: { method } };
+  const share = SHARE_TARGETS.find(([re]) => re.test(href))?.[1];
+  if (share) return { name: "share", params: { method: share } };
+  const file = /\/([^/?#]+\.(pdf|docx?|pptx?|xlsx?|zip))(?:[?#]|$)/i.exec(href);
+  if (file) return { name: "file_download", params: { file_name: file[1]!, file_extension: file[2]! } };
+  if (!/^https?:\/\//i.test(href)) return null;
+  try {
+    const url = new URL(href);
+    if (/^(www\.)?saadmaz\.com$/.test(url.hostname)) return null;
+    // No query string: it can carry personal details.
+    const link_url = url.origin + url.pathname;
+    return { name: "click", params: { link_domain: url.hostname, link_url, outbound: "true" } };
+  } catch {
+    return null;
+  }
+}
+
+function trackLinkClick(e: MouseEvent): void {
   const link = (e.target as Element | null)?.closest?.("a[href]");
-  const method = contactMethod(link?.getAttribute("href") ?? "");
-  if (method) track("contact", { method });
+  const event = linkEvent(link?.getAttribute("href") ?? "");
+  if (event) track(event.name, event.params);
+}
+
+const SCROLL_MARK = 0.9;
+
+/** Sends GA4's `scroll` event once, when 90% of the page has been seen. Returns the cleanup. */
+export function trackScrollDepth(): () => void {
+  const onScroll = () => {
+    const seen = window.scrollY + window.innerHeight;
+    if (seen < document.documentElement.scrollHeight * SCROLL_MARK) return;
+    stop();
+    track("scroll", { percent_scrolled: "90" });
+  };
+  const stop = () => window.removeEventListener("scroll", onScroll);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return stop;
 }

@@ -85,6 +85,14 @@ export function categoryDescriptionOf(label, custom) {
   );
 }
 
+/** A series' meta description: the CMS text, with what it holds added when that is short. */
+export function seriesDescriptionOf(series, partCount) {
+  const parts = partCount
+    ? `A ${partCount}-part series by Saad Mazhar, founder and full-stack developer.`
+    : "A series by Saad Mazhar, founder and full-stack developer.";
+  return fitDescription(String(series?.description ?? "").trim() || parts, series?.description ? parts : "");
+}
+
 /**
  * Meta description sized for search results: long text is cut at a word
  * boundary (≤158 chars); short text gets `tail` appended when given.

@@ -160,7 +160,7 @@ function BrowserFrame({ src, alt, url }: { src?: string; alt: string; url?: stri
 
 const ProjectDetailPage = () => {
   const { slug = "" } = useParams();
-  const { data: project, isLoading } = useProject(slug);
+  const { data: project, isLoading, isLoadingError } = useProject(slug);
   const { data: all = [] } = useProjects();
 
   if (isLoading)
@@ -174,7 +174,7 @@ const ProjectDetailPage = () => {
       </Layout>
     );
   // A real "not found" (the server already answered 404), not a silent jump to the list.
-  if (!project) return <NotFound />;
+  if (!project) return <NotFound failed={isLoadingError} />;
 
   const url = `${BASE_URL}/projects/${project.slug}`;
   const live = project.liveUrl || project.live_preview;

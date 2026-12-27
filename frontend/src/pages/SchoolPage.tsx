@@ -18,7 +18,7 @@ import NotFound from "./NotFound";
 /** /education/:slug - one school: years, roles, honours, and everything linked to it elsewhere. */
 const SchoolPage = () => {
   const { slug = "" } = useParams();
-  const { data: education = [], isLoading } = useEducation();
+  const { data: education = [], isLoading, isLoadingError } = useEducation();
   const { data: awards = [] } = useAwards();
   const { data: volunteer = [] } = useVolunteer();
   const { data: events = [] } = useEvents();
@@ -38,7 +38,7 @@ const SchoolPage = () => {
         </div>
       </Layout>
     );
-  if (!edu || !content) return <NotFound />;
+  if (!edu || !content) return <NotFound failed={isLoadingError} />;
 
   const name = schoolNameOf(edu);
   const fullName = edu.school_name || name;

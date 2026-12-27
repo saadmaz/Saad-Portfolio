@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   contactMethod,
   isLiveHost,
+  linkEvent,
   readConsent,
   saveConsent,
   startAnalytics,
@@ -99,6 +100,27 @@ describe("contactMethod", () => {
     expect(contactMethod("https://calendly.com/saadmaz/30min")).toBe("booking");
     for (const href of ["https://wa.me/?text=Hi", "mailto:?subject=Hi", "/contact", ""]) {
       expect(contactMethod(href)).toBeNull();
+    }
+  });
+});
+
+describe("linkEvent", () => {
+  it("names shares, downloads and outbound links the way GA4 does", () => {
+    expect(linkEvent("https://wa.me/?text=Hi")).toEqual({ name: "share", params: { method: "whatsapp" } });
+    expect(linkEvent("https://x.com/intent/post?url=u")?.params.method).toBe("x");
+    expect(linkEvent("/files/cv.pdf")).toEqual({
+      name: "file_download",
+      params: { file_name: "cv.pdf", file_extension: "pdf" },
+    });
+    expect(linkEvent("https://tanksudda.com/shop?email=a@b.c")).toEqual({
+      name: "click",
+      params: { link_domain: "tanksudda.com", link_url: "https://tanksudda.com/shop", outbound: "true" },
+    });
+  });
+
+  it("ignores links within the site", () => {
+    for (const href of ["/about", "#main", "https://www.saadmaz.com/blog", "https://saadmaz.com", ""]) {
+      expect(linkEvent(href)).toBeNull();
     }
   });
 });

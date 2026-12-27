@@ -65,7 +65,7 @@ function lastUpdated(posts: BlogPost[]) {
 const BlogsPage = () => {
   const { category: categorySlug } = useParams();
   const [params, setParams] = useSearchParams();
-  const { data = [], isLoading } = useBlogPosts();
+  const { data = [], isLoading, isLoadingError } = useBlogPosts();
   const { data: allSeries = [] } = useSeries();
   const { settings } = useBlogSettings();
   const [visible, setVisible] = useState(settings.postsPerPage);
@@ -116,7 +116,7 @@ const BlogsPage = () => {
   const lead = filtering ? null : (featured[0] ?? data[0] ?? null);
   const list = filtered.filter((p) => p.id !== lead?.id);
 
-  if (categorySlug && !isLoading && !category) return <NotFound />;
+  if (categorySlug && !isLoading && !category) return <NotFound failed={isLoadingError} />;
 
   const seo = category
     ? {

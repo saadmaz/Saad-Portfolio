@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Check, Link2, Share } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { shareLinks } from "@/lib/share";
+import { track } from "@/lib/analytics";
 import { BRAND_COLORS, type BrandId } from "@/lib/brand-icons";
 import { SocialIcon } from "@/components/brand/SocialLinks";
 
@@ -25,6 +26,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      track("share", { method: "copy_link" });
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
       // Clipboard blocked: the share links still work.

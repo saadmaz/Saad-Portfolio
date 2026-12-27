@@ -39,9 +39,9 @@ export const ContentService = {
   getAwards: () => fetchCollection<Award>(COLLECTIONS.awards),
   getLanguages: () => fetchCollection<Language>(COLLECTIONS.languages),
   getHackathons: () => fetchCollection<Hackathon>(COLLECTIONS.hackathons),
-  /** Values and "Now" for the About page; null when unset or unreadable (sections then stay hidden). */
-  getAboutSettings: () => fetchById<AboutSettings>(COLLECTIONS.siteSettings, "about").catch(() => null),
-  getContactSettings: () => fetchById<ContactSettings>(COLLECTIONS.siteSettings, "contact").catch(() => null),
+  /** Values and "Now" for the About page; null when unset (sections then stay hidden). */
+  getAboutSettings: () => fetchById<AboutSettings>(COLLECTIONS.siteSettings, "about"),
+  getContactSettings: () => fetchById<ContactSettings>(COLLECTIONS.siteSettings, "contact"),
   getTestimonials: () => fetchCollection<Testimonial>(COLLECTIONS.testimonials),
   getVolunteerExperience: () => fetchCollection<VolunteerExperience>(COLLECTIONS.volunteer),
   getEducation: () => fetchCollection<Education>(COLLECTIONS.education),
