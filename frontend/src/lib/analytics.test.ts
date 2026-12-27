@@ -67,6 +67,13 @@ describe("analytics", () => {
     ]);
   });
 
+  it("turns Google Analytics back on when a visitor accepts after the banner was shown", () => {
+    stubBrowser("www.saadmaz.com");
+    stopAnalytics(); // what the page runs while no choice has been made
+    startAnalytics();
+    expect((window as unknown as Record<string, unknown>)["ga-disable-G-B9DKBTHYF6"]).toBe(false);
+  });
+
   it("remembers the choice until the visitor asks to choose again", () => {
     stubBrowser("www.saadmaz.com");
     expect(readConsent()).toBe("unset");
