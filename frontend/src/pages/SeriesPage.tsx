@@ -7,13 +7,13 @@ import { SEO } from "@/components/SEO";
 import { Empty, Media, PageHeader, Skeleton } from "@/components/ui";
 import { useBlogPosts, useBlogSettings, useSeries } from "@/hooks/useBlog";
 import { articlePath, readingMinutesOf, seriesKicker, seriesParts } from "@/lib/article-core";
-import { BASE_URL } from "@/lib/seo-content";
+import { BASE_URL, seriesDescriptionOf } from "@/lib/seo-content";
 import NotFound from "./NotFound";
 
 /** /blog/series/:slug - a content series with its parts in order. */
 const SeriesPage = () => {
   const { slug = "" } = useParams();
-  const { data: allSeries = [], isLoading } = useSeries();
+  const { data: allSeries = [], isLoading, isLoadingError } = useSeries();
   const { data: posts = [] } = useBlogPosts();
   const { settings } = useBlogSettings();
   const series = allSeries.find((s) => s.slug === slug);
@@ -26,7 +26,7 @@ const SeriesPage = () => {
         </div>
       </Layout>
     );
-  if (!series) return <NotFound />;
+  if (!series) return <NotFound failed={isLoadingError} />;
 
   const parts = seriesParts(series, new Map(posts.map((p) => [p.id, p])));
   const url = `${BASE_URL}/blog/series/${series.slug}`;
@@ -38,7 +38,8 @@ const SeriesPage = () => {
     <Layout>
       <SEO
         title={`${series.title} - series`}
-        description={series.description || `A ${parts.length}-part series by Saad Mazhar.`}
+        description={seriesDescriptionOf(series, parts.length)}
+        noIndex={parts.length ? false : "follow"}
         url={url}
         {...(series.cover?.url
           ? { image: series.cover.url, imageWidth: series.cover.width, imageHeight: series.cover.height }

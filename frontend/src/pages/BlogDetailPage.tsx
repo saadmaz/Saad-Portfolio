@@ -16,7 +16,7 @@ import {
   stripHtml,
   updatedAtOf,
 } from "@/lib/article-core";
-import { BASE_URL, PERSON_ID, SITE_NAME } from "@/lib/seo-content";
+import { BASE_URL, PERSON_ID, SITE_NAME, fitDescription } from "@/lib/seo-content";
 import type { BlogPost } from "@/types";
 import NotFound from "./NotFound";
 
@@ -39,7 +39,7 @@ export function ArticleSeo({ post }: { post: BlogPost }) {
   return (
     <SEO
       title={seoTitleOf(post)}
-      description={seoDescriptionOf(post)}
+      description={fitDescription(seoDescriptionOf(post))}
       url={url}
       canonical={canonicalOf(post, BASE_URL)}
       type="article"
@@ -74,7 +74,7 @@ export function ArticleSeo({ post }: { post: BlogPost }) {
 
 const BlogDetailPage = () => {
   const { slug = "" } = useParams();
-  const { data: post, isLoading } = useBlogPost(slug);
+  const { data: post, isLoading, isLoadingError } = useBlogPost(slug);
   const { data: all = [] } = useBlogPosts();
   // Only consulted when the article doesn't exist (e.g. its slug changed since the last build).
   const redirect = useRedirectFor(`/blog/${slug}`, !isLoading && !post);
@@ -92,7 +92,7 @@ const BlogDetailPage = () => {
   if (!post) {
     const to = redirect.data?.to;
     if (to && to !== `/blog/${slug}`) return <Navigate to={to} replace />;
-    return <NotFound />;
+    return <NotFound failed={isLoadingError} />;
   }
 
   return (
