@@ -6,6 +6,11 @@
  * Errors are deliberately NOT swallowed here: they propagate to
  * TanStack Query so components get a real `isError` state instead of
  * an empty list that looks like "no data".
+ *
+ * Reads use the `...FromServer` calls for the same reason: plain getDocs()
+ * answers from the (empty) local cache when Firestore can't be reached, so a
+ * visitor on a bad connection, or a crawler rendering the page, had the
+ * build-time content replaced by "nothing here" and the page went noindex.
  */
 
 import type { DocumentData, DocumentSnapshot, QueryDocumentSnapshot } from "firebase/firestore";
@@ -69,7 +74,7 @@ export function toEntity<T>(snap: QueryDocumentSnapshot<DocumentData> | Document
 export async function fetchCollection<T>(name: CollectionName, ...filters: Where[]): Promise<T[]> {
   const [fs, { db }] = await sdk();
   const q = fs.query(fs.collection(db, name), ...filters.map((f) => fs.where(f.field, f.op, f.value)));
-  const snap = await fs.getDocs(q);
+  const snap = await fs.getDocsFromServer(q);
   return snap.docs.map((d) => toEntity<T>(d));
 }
 
@@ -80,14 +85,14 @@ export async function fetchOrdered<T>(
   direction: "asc" | "desc" = "asc",
 ): Promise<T[]> {
   const [fs, { db }] = await sdk();
-  const snap = await fs.getDocs(fs.query(fs.collection(db, name), fs.orderBy(field, direction)));
+  const snap = await fs.getDocsFromServer(fs.query(fs.collection(db, name), fs.orderBy(field, direction)));
   return snap.docs.map((d) => toEntity<T>(d));
 }
 
 /** Fetch one document by ID, or `null` if it doesn't exist. */
 export async function fetchById<T>(name: CollectionName, id: string): Promise<T | null> {
   const [fs, { db }] = await sdk();
-  const snap = await fs.getDoc(fs.doc(db, name, id));
+  const snap = await fs.getDocFromServer(fs.doc(db, name, id));
   return snap.exists() ? toEntity<T>(snap) : null;
 }
 
@@ -99,7 +104,7 @@ export async function fetchFirst<T>(name: CollectionName, ...filters: Where[]): 
     ...filters.map((f) => fs.where(f.field, f.op, f.value)),
     fs.limit(1),
   );
-  const snap = await fs.getDocs(q);
+  const snap = await fs.getDocsFromServer(q);
   return snap.empty ? null : toEntity<T>(snap.docs[0]);
 }
 
