@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { trackScrollDepth } from "@/lib/analytics";
 
 type Gtag = (command: "event", name: string, params: Record<string, unknown>) => void;
 
 /**
  * GA4 page_view for client-side navigations. src/lib/analytics.ts only
  * counts the page open when it loads; SPA route changes never reload it. The first render is
- * skipped so that page isn't counted twice. Before consent there is no gtag, so nothing is sent. If "Page changes based on browser
- * history events" is turned on in GA's enhanced measurement, remove this to avoid doubles.
+ * skipped so that page isn't counted twice. Before consent there is no gtag, so nothing is sent.
+ *
+ * Page views, scroll, outbound clicks and downloads are all sent from code. Keep GA's "Enhanced
+ * measurement" switched off, or each of them is counted twice.
  */
 export function GaPageViews() {
   const { pathname, search } = useLocation();
@@ -29,6 +32,16 @@ export function GaPageViews() {
     }, 500);
     return () => window.clearTimeout(timer);
   }, [pathname, search]);
+
+  // Listens again on each page; the timer lets the new page render before its height is read.
+  useEffect(() => {
+    let stop = () => {};
+    const timer = window.setTimeout(() => (stop = trackScrollDepth()), 1000);
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
+  }, [pathname]);
 
   return null;
 }
