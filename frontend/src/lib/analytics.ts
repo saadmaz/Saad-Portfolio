@@ -57,6 +57,8 @@ export const isLiveHost = (host: string) => host === "saadmaz.com" || host.endsW
 export function startAnalytics(): void {
   const w = analyticsWindow();
   if (!isLiveHost(w.location.hostname) || w.gtag) return;
+  // stopAnalytics() sets this while the banner waits for an answer; left on, GA drops everything.
+  w[`ga-disable-${GA_ID}`] = false;
   const dataLayer = (w.dataLayer ??= []);
   w.gtag = function gtag() {
     // gtag.js reads the arguments object itself, not an array.
