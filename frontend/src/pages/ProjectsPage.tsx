@@ -137,7 +137,7 @@ function LatestShip({ project }: { project: Project }) {
 }
 
 const ProjectsPage = () => {
-  const { data = [], isLoading } = useProjects();
+  const { data = [], isLoading, isLoadingError } = useProjects();
   const [params, setParams] = useSearchParams();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
@@ -211,7 +211,7 @@ const ProjectsPage = () => {
         url={`${BASE_URL}/projects`}
         // An empty or stub-only listing reads as a soft 404 to search engines
         // (same rule as the prerendered copy).
-        noIndex={!isLoading && !indexable.length ? "follow" : false}
+        noIndex={!isLoading && !isLoadingError && !indexable.length ? "follow" : false}
         structuredData={[
           ...(indexable.length
             ? [projectsListSchema(indexable, { baseUrl: BASE_URL, author: PERSON_REF })]

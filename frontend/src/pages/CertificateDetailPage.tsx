@@ -13,7 +13,7 @@ import { certificatePath } from "@/lib/paths";
 
 const CertificateDetailPage = () => {
   const { id } = useParams();
-  const { data: cert, isLoading } = useCertificate(id);
+  const { data: cert, isLoading, isLoadingError } = useCertificate(id);
   const { data: all = [] } = useCertificates();
 
   if (isLoading)
@@ -25,7 +25,7 @@ const CertificateDetailPage = () => {
       </Layout>
     );
   // A real "not found" (the server already answered 404), not a silent jump to the list.
-  if (!cert) return <NotFound />;
+  if (!cert) return <NotFound failed={isLoadingError} />;
   // Old ID links land on the readable URL.
   if (cert.slug && id !== cert.slug) return <Navigate to={certificatePath(cert)} replace />;
 

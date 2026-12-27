@@ -191,7 +191,7 @@ function RoleJourney({ company }: { company: Company }) {
 
 const ExperienceDetailPage = () => {
   const { slug = "" } = useParams();
-  const { data = [], isLoading } = useExperience();
+  const { data = [], isLoading, isLoadingError } = useExperience();
   const { data: projects = [] } = useProjects();
   const { data: skillSets = [] } = useSkills();
   const companies = useMemo(() => normalizeExperience(data), [data]);
@@ -215,7 +215,7 @@ const ExperienceDetailPage = () => {
 
   const at = companies.findIndex((c) => c.slug === slug);
   const company = companies[at];
-  if (!company) return <NotFound />;
+  if (!company) return <NotFound failed={isLoadingError} />;
 
   const url = `${BASE_URL}/experience/${company.slug}`;
   const period = companyPeriod(company);

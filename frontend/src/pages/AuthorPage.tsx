@@ -115,7 +115,7 @@ function Credentials({
 /** /authors/:slug - profile, proof, topics, every listed article and credentials. */
 const AuthorPage = () => {
   const { slug = "" } = useParams();
-  const { data: authors = [], isLoading } = useAuthors();
+  const { data: authors = [], isLoading, isLoadingError } = useAuthors();
   const { data: posts = [] } = useBlogPosts();
   const { settings } = useBlogSettings();
   const carousel = useCarousel();
@@ -169,7 +169,7 @@ const AuthorPage = () => {
         </div>
       </Layout>
     );
-  if (!author) return <NotFound />;
+  if (!author) return <NotFound failed={isLoadingError} />;
 
   const url = `${BASE_URL}/authors/${author.slug}`;
   const links = authorLinks(author);
