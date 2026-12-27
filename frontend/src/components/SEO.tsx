@@ -114,11 +114,11 @@ export function SEO({
       {/* ── Primary ──────────────────────────────────────────────── */}
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      {noIndex ? (
-        <meta name="robots" content={noIndex === "follow" ? "noindex, follow" : "noindex, nofollow"} />
-      ) : (
-        <link rel="canonical" href={canonical || url} />
-      )}
+      <meta
+        name="robots"
+        content={noIndex ? (noIndex === "follow" ? "noindex, follow" : "noindex, nofollow") : "index, follow"}
+      />
+      {!noIndex && <link rel="canonical" href={canonical || url} />}
 
       {/* ── Open Graph ───────────────────────────────────────────── */}
       <meta property="og:site_name" content={SITE_NAME} />

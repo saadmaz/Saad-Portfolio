@@ -24,6 +24,7 @@ function stripPrerenderedSeoTags() {
     'link[rel="canonical"]',
     'meta[name="description"]',
     'meta[name="keywords"]',
+    'meta[name="robots"]',
     'meta[property^="og:"]',
     'meta[name^="twitter:"]',
     'script[type="application/ld+json"]',
