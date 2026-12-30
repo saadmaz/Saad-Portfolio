@@ -4,18 +4,9 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, FileText, Search, X } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-  Tag,
-} from "@/components/ui";
+import { Button, Empty, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { CertDeck } from "@/components/heroes/CertDeck";
 import { Mark } from "@/components/cards";
 import { CertPaper } from "@/components/CertPaper";
 import { useCertificates, useSkills } from "@/hooks/useContent";
@@ -188,32 +179,14 @@ const CertificationsPage = () => {
       />
 
       {/* 1 · Hero */}
-      <PageHero ambient band={<span className="truncate">Saad Mazhar · Certifications</span>}>
-        <div className="animate-rise">
-          <Eyebrow>Certifications</Eyebrow>
-        </div>
-        <div className="mt-8 flex flex-col gap-10 md:mt-10 lg:flex-row lg:items-end lg:justify-between">
-          <h1 className="text-display-xl font-medium">
-            <RisingWords text="Always" /> <RisingWords text="learning" from={1} className="soft" />
-          </h1>
-          {stats.length > 0 && (
-            <dl className="flex animate-rise gap-8 [animation-delay:450ms] md:gap-12">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-2.5">
-                  <dt className="label text-fg-3">{s.label}</dt>
-                  <dd className="text-display-m font-medium leading-none">
-                    <CountUp value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-        <p className="mt-8 max-w-[37.5rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms] md:mt-10">
-          Courses and credentials across AI, engineering, cloud and business. Every one links to the issuer so
-          you can verify it.
-        </p>
-      </PageHero>
+      <SceneHero
+        label="Certifications"
+        title="Always"
+        soft="learning"
+        intro="Courses and credentials across AI, engineering, cloud and business. Every one links to the issuer so you can verify it."
+        stats={stats}
+        scene={<CertDeck certs={certs} colorOf={colorOf} />}
+      />
 
       {/* 2 · Headline credentials */}
       {headline.length > 0 && (
