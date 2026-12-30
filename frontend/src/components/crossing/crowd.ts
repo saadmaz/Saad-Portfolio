@@ -14,9 +14,9 @@ type Row = {
 
 // Back to front.
 const ROWS: Row[] = [
-  { size: 0.6, ground: 0.83, fade: 0.8, dir: 1, gap: 0.5, pace: 0.13 },
-  { size: 0.74, ground: 0.905, fade: 0.55, dir: -1, gap: 0.64, pace: 0.17 },
-  { size: 0.9, ground: 0.985, fade: 0, dir: 1, gap: 0.82, pace: 0.21 },
+  { size: 0.6, ground: 0.83, fade: 0.8, dir: 1, gap: 0.5, pace: 0.34 },
+  { size: 0.74, ground: 0.905, fade: 0.55, dir: -1, gap: 0.64, pace: 0.45 },
+  { size: 0.9, ground: 0.985, fade: 0, dir: 1, gap: 0.82, pace: 0.56 },
 ];
 /** Steps per figure height walked; each step is one rise and fall. */
 const STEPS = 2.6;
