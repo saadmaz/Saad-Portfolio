@@ -3,23 +3,14 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Users } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  Media,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-} from "@/components/ui";
+import { Button, Empty, Media, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { EventPasses } from "@/components/heroes/EventPasses";
 import { EventCard } from "@/components/cards";
 import { useEvents } from "@/hooks/useContent";
 import { useScrollFill } from "@/hooks/useScrollFill";
 import { eventDateLabel, parseEventDate } from "@/lib/eventDates";
-import { eventStats, featuredEvents, roleColor, roleCounts } from "@/lib/eventStats";
+import { eventStats, featuredEvents, latestPerRole, roleColor, roleCounts } from "@/lib/eventStats";
 import { eventPhotoAlt } from "@/lib/imageAlt";
 import { eventPath } from "@/lib/paths";
 import { PAGE_SEO, BASE_URL } from "@/lib/seo-content";
@@ -166,6 +157,7 @@ const EventsPage = () => {
     [events],
   );
 
+  const passes = useMemo(() => latestPerRole(events), [events]);
   const heroStats = [
     { label: "Events", value: stats.count, text: undefined },
     {
@@ -185,36 +177,14 @@ const EventsPage = () => {
         url={`${BASE_URL}/events`}
       />
 
-      <PageHero
-        ambient
-        className="mb-0"
-        band={<span className="truncate">Saad Mazhar · Events & hosting</span>}
-      >
-        <div className="relative max-w-[47.5rem]">
-          <div className="animate-rise">
-            <Eyebrow>Events & hosting</Eyebrow>
-          </div>
-          <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-            <RisingWords text="Every stage," /> <RisingWords text="a new story" from={2} className="soft" />
-          </h1>
-          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-            Hosting, compering, speaking and organising: the rooms I’ve held, the crowds I’ve met and the
-            events I helped bring to life.
-          </p>
-          {heroStats.length > 0 && (
-            <dl className="mt-12 grid animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-[repeat(4,auto)] sm:justify-start sm:gap-x-12">
-              {heroStats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                  <dt className="label text-fg-3">{s.label}</dt>
-                  <dd className="text-display-m font-medium leading-none">
-                    {s.text ?? <CountUp value={s.value} />}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </PageHero>
+      <SceneHero
+        label="Events & hosting"
+        title="Every stage,"
+        soft="a new story"
+        intro="Hosting, compering, speaking and organising: the rooms I’ve held, the crowds I’ve met and the events I helped bring to life."
+        stats={heroStats}
+        scene={<EventPasses events={passes} />}
+      />
 
       {featured.length > 0 && (
         <section className="section screen theme-light border-t-0" aria-labelledby="featured">

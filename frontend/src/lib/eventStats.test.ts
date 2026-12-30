@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { audienceOf, eventStats, featuredEvents, roleCounts } from "./eventStats";
+import { audienceOf, eventStats, featuredEvents, latestPerRole, roleCounts } from "./eventStats";
 import type { Event } from "@/types";
 
 const ev = (p: Partial<Event>): Event =>
@@ -54,5 +54,17 @@ describe("roleCounts", () => {
       ["Host", 2],
       ["Speaker", 1],
     ]);
+  });
+});
+
+describe("latestPerRole", () => {
+  it("gives each role its newest event, preferring one with a photo", () => {
+    const out = latestPerRole([
+      ev({ title: "old host", role: "Host", date: "2021", image: "a.jpg" }),
+      ev({ title: "new host", role: "Host", date: "2024" }),
+      ev({ title: "speaker", role: "Speaker", date: "2020" }),
+      ev({ title: "no role", date: "2026" }),
+    ]);
+    expect(out.map((e) => e.title)).toEqual(["old host", "speaker"]);
   });
 });

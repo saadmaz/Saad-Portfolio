@@ -3,16 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  CountUp,
-  Empty,
-  Eyebrow,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-} from "@/components/ui";
+import { Empty, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { TowerCrane } from "@/components/heroes/TowerCrane";
 import { ExperienceJourney } from "@/components/ExperienceJourney";
 import { useExperience } from "@/hooks/useContent";
 import { useProjects } from "@/hooks/useProjects";
@@ -105,31 +98,14 @@ const ExperiencePage = () => {
         ]}
       />
 
-      <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Experience</span>}>
-        <div className="max-w-[51.25rem]">
-          <div className="animate-rise">
-            <Eyebrow>Work experience</Eyebrow>
-          </div>
-          <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-            <RisingWords text="Where I’ve" /> <RisingWords text="built" from={2} className="soft" />
-          </h1>
-          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-            {INTRO}
-          </p>
-          {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[42.5rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                  <dt className="label text-fg-3">{s.label}</dt>
-                  <dd className="text-display-m font-medium leading-none">
-                    <CountUp value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </PageHero>
+      <SceneHero
+        label="Work experience"
+        title="Where I’ve"
+        soft="built"
+        intro={INTRO}
+        stats={stats}
+        scene={<TowerCrane companies={companies} />}
+      />
 
       {isLoading ? (
         <div className="wrap py-16">

@@ -1,20 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronDown, Search, X } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-} from "@/components/ui";
-import { ProjectCard, ProjectFeature, StageBadge } from "@/components/cards";
+import { Button, Empty, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { SketchToShipped } from "@/components/heroes/SketchToShipped";
+import { ProjectCard, ProjectFeature } from "@/components/cards";
 import { useProjects } from "@/hooks/useProjects";
 import { PAGE_SEO, BASE_URL, PERSON_REF } from "@/lib/seo-content";
 import { isProjectIndexable } from "@/lib/indexing";
@@ -44,9 +36,12 @@ const haystack = (p: Project) =>
     .join(" ")
     .toLowerCase();
 
-/** Newest by date (YYYY or YYYY-MM), for the hero card. */
-const newest = (projects: Project[]) =>
-  [...projects].sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))[0];
+/** Newest first, only those with a wide screenshot, for the hero. */
+const showcase = (projects: Project[]) =>
+  projects
+    .filter((p) => (p.heroImage || p.image) && !/mobile/i.test(p.heroImage || p.image || ""))
+    .sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")))
+    .slice(0, 6);
 
 function Chip({
   active,
@@ -116,26 +111,6 @@ function Select({
   );
 }
 
-/** The newest project as a small card in the hero. */
-function LatestShip({ project }: { project: Project }) {
-  return (
-    <Link
-      to={`/projects/${project.slug}`}
-      className="group flex max-w-[22.5rem] flex-col gap-3 rounded-card border border-line-2 bg-surface/70 p-6 backdrop-blur-sm transition-colors hover:border-accent"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span className="label text-accent">Latest ship</span>
-        <StageBadge stage={project.stage} />
-      </div>
-      <span className="text-h4 font-medium transition-colors group-hover:text-accent">{project.title}</span>
-      <span className="line-clamp-2 text-sm text-fg-2">{project.tagline}</span>
-      <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-fg-2 group-hover:text-fg">
-        Read the case study <ArrowUpRight aria-hidden className="size-4" />
-      </span>
-    </Link>
-  );
-}
-
 const ProjectsPage = () => {
   const { data = [], isLoading, isLoadingError } = useProjects();
   const [params, setParams] = useSearchParams();
@@ -201,7 +176,7 @@ const ProjectsPage = () => {
 
   const indexable = projects.filter(isProjectIndexable);
   const faq = useMemo(() => projectsFaq(projects), [projects]);
-  const latest = newest(projects);
+  const shots = useMemo(() => showcase(projects), [projects]);
 
   return (
     <Layout>
@@ -232,46 +207,21 @@ const ProjectsPage = () => {
         ]}
       />
 
-      <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Projects</span>}>
-        <div className="grid gap-12 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="max-w-[47.5rem]">
-            <div className="animate-rise">
-              <Eyebrow>Projects</Eyebrow>
-            </div>
-            <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-              <RisingWords text="Selected" /> <RisingWords text="work" from={1} className="soft" />
-            </h1>
-            <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-              {INTRO}
-            </p>
-            <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:400ms]">
-              <Button to="/contact">Work with me</Button>
-              {ventures > 0 && (
-                <Button href="#venture" variant="secondary" icon={false}>
-                  See my ventures
-                </Button>
-              )}
-            </div>
-            {stats.length > 0 && (
-              <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
-                {stats.map((s) => (
-                  <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                    <dt className="label text-fg-3">{s.label}</dt>
-                    <dd className="text-display-m font-medium leading-none">
-                      <CountUp value={s.value} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          {latest && (
-            <div className="hidden animate-rise [animation-delay:550ms] lg:block">
-              <LatestShip project={latest} />
-            </div>
-          )}
-        </div>
-      </PageHero>
+      <SceneHero
+        label="Projects"
+        title="Selected"
+        soft="work"
+        intro={INTRO}
+        stats={stats}
+        scene={<SketchToShipped projects={shots} />}
+      >
+        <Button to="/contact">Work with me</Button>
+        {ventures > 0 && (
+          <Button href="#venture" variant="secondary" icon={false}>
+            See my ventures
+          </Button>
+        )}
+      </SceneHero>
 
       {/* Search and filters stay in reach while scrolling a long list. */}
       <div className="sticky top-[5.25rem] z-30 border-y border-line bg-base/90 backdrop-blur-xl lg:top-[5.75rem]">

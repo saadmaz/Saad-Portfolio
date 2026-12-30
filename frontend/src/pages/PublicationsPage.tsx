@@ -2,18 +2,9 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, Check, FileText, Quote } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  FilterPill,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-} from "@/components/ui";
+import { Button, Empty, FilterPill, Reveal, SectionHeader, Skeleton } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { BlankPage } from "@/components/heroes/BlankPage";
 import { Mark } from "@/components/cards";
 import { usePatents, usePublications } from "@/hooks/useContent";
 import { copyText } from "@/lib/clipboard";
@@ -269,32 +260,14 @@ const PublicationsPage = () => {
         }
       />
 
-      <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Publications</span>}>
-        <div className="relative max-w-[47.5rem]">
-          <div className="animate-rise">
-            <Eyebrow>Publications</Eyebrow>
-          </div>
-          <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-            <RisingWords text="Published" /> <RisingWords text="work" from={1} className="soft" />
-          </h1>
-          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-            Papers, articles, talks and patents: the ideas I’ve put on the record. Every entry can be cited in
-            one click.
-          </p>
-          {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                  <dt className="label text-fg-3">{s.label}</dt>
-                  <dd className="text-display-m font-medium leading-none">
-                    <CountUp value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </PageHero>
+      <SceneHero
+        label="Publications"
+        title="Published"
+        soft="work"
+        intro="Papers, articles, talks and patents: the ideas I’ve put on the record. Every entry can be cited in one click."
+        stats={stats}
+        scene={<BlankPage title={featured?.title} />}
+      />
 
       {isLoading ? (
         <div className="wrap py-16">
