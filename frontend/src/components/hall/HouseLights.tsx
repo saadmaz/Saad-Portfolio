@@ -12,6 +12,24 @@ import { Audience } from "./audience";
 
 const BLACKOUT = 420;
 const photoOf = (e: Event) => (e.image || e.images?.[0])!;
+/**
+ * The photo shrunk to a few pixels and stretched across the room by the browser: the same soft colour as
+ * a huge blur, for almost no work.
+ */
+function paintGlow(canvas: HTMLCanvasElement | null, photo: HTMLImageElement) {
+  const c = canvas?.getContext("2d");
+  if (!canvas || !c) return;
+  canvas.width = 96;
+  canvas.height = 54;
+  const tiny = document.createElement("canvas");
+  tiny.width = 6;
+  tiny.height = 4;
+  tiny.getContext("2d")!.drawImage(photo, 0, 0, 6, 4);
+  c.imageSmoothingQuality = "high";
+  c.filter = "blur(7px) saturate(1.5)";
+  c.drawImage(tiny, -12, -8, 120, 70);
+}
+
 const round =
   "flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent";
 
@@ -23,6 +41,7 @@ export function HouseLights({ events }: { events: Event[] }) {
   const hall = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const audience = useRef<Audience | null>(null);
+  const glow = useRef<HTMLCanvasElement>(null);
   const beam = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLImageElement>(null);
   const change = useRef(0);
@@ -45,7 +64,11 @@ export function HouseLights({ events }: { events: Event[] }) {
     if (!el || !canvas.current?.getContext("2d")) return;
     const room = new Audience(canvas.current);
     audience.current = room;
-    if (screen.current?.complete) room.show(screen.current);
+    const showing = screen.current;
+    if (showing?.complete && showing.naturalWidth) {
+      room.show(showing);
+      paintGlow(glow.current, showing);
+    }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const light = { x: 0, y: 0 };
     let aim: { x: number; y: number } | null = null;
@@ -91,7 +114,16 @@ export function HouseLights({ events }: { events: Event[] }) {
       room.resize(el.clientWidth, el.clientHeight);
       render(0);
     });
-    size.observe(el);
+    // The room is only drawn once the visitor is nearly there.
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        size.observe(el);
+      },
+      { rootMargin: "700px" },
+    );
+    near.observe(el);
     const seen = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       sync();
@@ -112,6 +144,7 @@ export function HouseLights({ events }: { events: Event[] }) {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(change.current);
+      near.disconnect();
       size.disconnect();
       seen.disconnect();
       el.removeEventListener("pointermove", move);
@@ -129,14 +162,12 @@ export function HouseLights({ events }: { events: Event[] }) {
       aria-labelledby="speaking-heading"
     >
       {/* The picture's own light, spilling into the room. */}
-      <img
-        src={photo}
-        alt=""
+      <canvas
+        ref={glow}
         aria-hidden
-        loading="lazy"
         className={cn(
-          "pointer-events-none absolute left-1/2 top-[30%] h-[60%] w-[80%] -translate-x-1/2 object-cover blur-[90px] will-change-transform saturate-150 transition-opacity duration-500 lg:left-[62%]",
-          dark ? "opacity-0" : "opacity-40",
+          "pointer-events-none absolute left-1/2 top-[8%] h-[95%] w-full -translate-x-1/2 transition-opacity duration-500 [mask-image:radial-gradient(closest-side,black,transparent)] lg:left-[62%]",
+          dark ? "opacity-0" : "opacity-45",
         )}
       />
       <div className="wrap relative z-10">
@@ -197,6 +228,7 @@ export function HouseLights({ events }: { events: Event[] }) {
             alt={eventPhotoAlt(event, photoOf(event))}
             onLoad={(e) => {
               audience.current?.show(e.currentTarget);
+              paintGlow(glow.current, e.currentTarget);
               setDark(false);
             }}
             onError={() => setDark(false)}
