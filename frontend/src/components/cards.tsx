@@ -252,12 +252,15 @@ export function ProjectTile({ project, tabIndex }: { project: Project; tabIndex?
   const meta = [project.role || project.status, project.date && monthYear(project.date)].filter(Boolean);
   return (
     <Link to={`/projects/${project.slug}`} tabIndex={tabIndex} className="group flex flex-col">
-      <div className="relative aspect-square overflow-hidden rounded-[24px] bg-surface">
+      <div className="relative aspect-square overflow-hidden rounded-[1.5rem] rounded-br-none bg-surface">
         {img && (
           <img
             src={resizedUrl(img, 960)}
             alt={project.altText || project.title}
-            className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            decoding="async"
+            draggable={false}
+            // Slightly enlarged at rest: some screenshots carry a blank strip along the edge.
+            className="size-full scale-[1.04] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.08]"
           />
         )}
         <span className="notch" aria-hidden />

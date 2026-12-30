@@ -171,7 +171,7 @@ function SelectedWork() {
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
   const tile =
-    "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(40vw,calc(100svh-370px)),400px)] lg:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
+    "w-[min(76vw,20rem)] sm:w-[clamp(15rem,min(40vw,calc(100svh-23.125rem)),25rem)] lg:w-[clamp(15rem,min(28vw,calc(100svh-23.125rem)),27rem)]";
   return (
     // White section; tiles stay square and are capped to what fits one screen.
     <section className="section screen theme-light border-t-0" aria-labelledby="work-heading">
@@ -190,7 +190,7 @@ function SelectedWork() {
       {isLoading ? (
         <div className="wrap flex gap-6 overflow-hidden">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className={cn("aspect-square shrink-0 rounded-[24px] bg-surface", tile)} />
+            <Skeleton key={i} className={cn("aspect-square shrink-0 rounded-[1.5rem] bg-surface", tile)} />
           ))}
         </div>
       ) : (
