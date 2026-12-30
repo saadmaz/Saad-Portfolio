@@ -1,5 +1,5 @@
 import type { Event } from "@/types";
-import { parseEventDate } from "@/lib/eventDates";
+import { byEventDateDesc, parseEventDate } from "@/lib/eventDates";
 
 /** Roles where Saad was on stage rather than in the audience. */
 export const STAGE_ROLES = new Set([
@@ -53,6 +53,15 @@ export function roleCounts(events: Event[]): [string, number][] {
   const m = new Map<string, number>();
   for (const e of events) if (e.role) m.set(e.role, (m.get(e.role) ?? 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** One event per role, the most common role first: its newest event, preferring one with a photo. */
+export function latestPerRole(events: Event[]): Event[] {
+  const newest = [...events].sort(byEventDateDesc);
+  return roleCounts(events).map(([role]) => {
+    const mine = newest.filter((e) => e.role === role);
+    return mine.find((e) => e.image || e.images?.length) ?? mine[0];
+  });
 }
 
 const ROLE_COLORS: Record<string, string> = {
