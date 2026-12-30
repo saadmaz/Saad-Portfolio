@@ -60,6 +60,11 @@ export default {
           "22%": { transform: "translateX(-1.5%) rotate(-2.2deg)" },
           "100%": { transform: "none" },
         },
+        // The postmark coming down on the contact postcard.
+        postmark: {
+          from: { opacity: "0", transform: "scale(2.1) rotate(-32deg)" },
+          to: { opacity: "1" },
+        },
         flash: {
           "0%": { opacity: "0", transform: "scale(0.3)" },
           "18%, 45%": { opacity: "1", transform: "scale(1)" },
@@ -116,6 +121,7 @@ export default {
         develop: "develop 2200ms ease-out both",
         kick: "kick 420ms cubic-bezier(0.16, 1, 0.3, 1)",
         flash: "flash 420ms ease-out both",
+        postmark: "postmark 380ms cubic-bezier(0.2, 1.3, 0.4, 1) both",
         "count-in": "count-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both",
       },
     },
