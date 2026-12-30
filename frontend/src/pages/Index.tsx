@@ -65,7 +65,7 @@ function Hero({
             alt=""
             aria-hidden
             fetchPriority="high"
-            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] short:right-[-27%] short:top-[6.75rem] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
           />
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
             <span className="mb-[clamp(12px,2.6svh,24px)] hidden w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 sm:inline-flex [@media(max-height:719px)]:!hidden">
@@ -169,7 +169,8 @@ function SelectedWork() {
     return [...lead, ...rest].filter((p) => p.cardImage || p.heroImage || p.image).slice(0, 10);
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
-  const tile = "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
+  const tile =
+    "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(40vw,calc(100svh-370px)),400px)] lg:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
   return (
     // White section; tiles stay square and are capped to what fits one screen.
     <section className="section screen theme-light border-t-0" aria-labelledby="work-heading">

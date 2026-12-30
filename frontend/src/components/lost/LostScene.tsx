@@ -29,12 +29,12 @@ export function LostScene() {
       {/* Lamp, with the light it throws down the street. */}
       <div
         aria-hidden
-        className="absolute bottom-[5dvh] left-[3%] h-[24dvh] w-[9rem] md:left-[clamp(2rem,9vw,11rem)] md:h-[62dvh] md:w-[20rem]"
+        className="absolute bottom-[5dvh] left-[3%] h-[24dvh] w-[9rem] lg:left-[clamp(2rem,9vw,11rem)] lg:h-[62dvh] lg:w-[20rem]"
       >
         <div className="absolute inset-0 animate-lamp motion-reduce:animate-none">
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(255_170_100/0.38),rgb(255_95_0/0.03))] [clip-path:polygon(46%_0,54%_0,100%_100%,0_100%)]" />
           <div className="absolute inset-x-[-14%] bottom-[-4%] h-[13%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(255_150_70/0.5),transparent)]" />
-          <div className="absolute left-1/2 top-0 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_200_150/0.95),transparent)] md:size-28" />
+          <div className="absolute left-1/2 top-0 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_200_150/0.95),transparent)] lg:size-28" />
         </div>
         <svg
           viewBox="0 0 60 300"
@@ -60,11 +60,11 @@ export function LostScene() {
 
       <nav
         aria-label="Other ways"
-        className="absolute bottom-[5dvh] right-[3%] flex h-[20dvh] w-[7rem] flex-col items-center gap-1.5 pt-2 md:right-[clamp(1.5rem,7vw,9rem)] md:h-[50dvh] md:w-[13rem] md:gap-3 md:pt-5 [@media(max-height:500px)]:hidden"
+        className="absolute bottom-[5dvh] right-[3%] flex h-[20dvh] w-[7rem] flex-col items-center gap-1.5 pt-2 lg:right-[clamp(1.5rem,7vw,9rem)] lg:h-[50dvh] lg:w-[13rem] lg:gap-3 lg:pt-5 [@media(max-height:500px)]:hidden"
       >
         <span
           aria-hidden
-          className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 rounded-t-full border border-fg/70 bg-[rgb(17_17_19)] md:w-2.5"
+          className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 rounded-t-full border border-fg/70 bg-[rgb(17_17_19)] lg:w-2.5"
         />
         {SIGNS.map((s) => (
           <Link
@@ -74,10 +74,10 @@ export function LostScene() {
             onFocus={() => setWalkTo(0.72)}
             onBlur={() => setWalkTo(null)}
             className={cn(
-              "relative flex h-8 w-[88%] items-center bg-fg text-[0.8125rem] font-medium text-fg-inverse transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.34,1.9,0.5,1)] hover:bg-accent hover:text-white focus-visible:bg-accent md:h-12 md:text-lg",
+              "relative flex h-8 w-[88%] items-center bg-fg text-[0.8125rem] font-medium text-fg-inverse transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.34,1.9,0.5,1)] hover:bg-accent hover:text-white focus-visible:bg-accent lg:h-12 lg:text-lg",
               s.side === "left"
-                ? "origin-right -translate-x-[8%] -rotate-2 justify-start pl-5 [clip-path:polygon(12%_0,100%_0,100%_100%,12%_100%,0_50%)] hover:-rotate-[7deg] md:pl-10"
-                : "origin-left translate-x-[8%] rotate-1 justify-end pr-5 [clip-path:polygon(0_0,88%_0,100%_50%,88%_100%,0_100%)] hover:rotate-[7deg] md:pr-10",
+                ? "origin-right -translate-x-[8%] -rotate-2 justify-start pl-5 [clip-path:polygon(12%_0,100%_0,100%_100%,12%_100%,0_50%)] hover:-rotate-[7deg] lg:pl-10"
+                : "origin-left translate-x-[8%] rotate-1 justify-end pr-5 [clip-path:polygon(0_0,88%_0,100%_50%,88%_100%,0_100%)] hover:rotate-[7deg] lg:pr-10",
             )}
           >
             {s.label}
@@ -85,7 +85,7 @@ export function LostScene() {
         ))}
       </nav>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-[3.5dvh] h-[17dvh] md:h-[42dvh]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[3.5dvh] h-[17dvh] lg:h-[42dvh]">
         <LostRider to={walkTo} />
       </div>
     </div>

@@ -75,7 +75,7 @@ export function Crossing() {
       <Reveal className="wrap flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
         <h2
           id="crossing-heading"
-          className="text-[clamp(2.5rem,min(5vw,9.5svh),5.75rem)] font-medium leading-[0.98] tracking-[-0.045em]"
+          className="text-[clamp(2.5rem,min(5vw,9.5svh),5.75rem)] md:max-lg:portrait:text-[7vw] font-medium leading-[0.98] tracking-[-0.045em]"
         >
           Everyone’s going somewhere. <span className="block text-accent">Thanks for stopping here.</span>
         </h2>
