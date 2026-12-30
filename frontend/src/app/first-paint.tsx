@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRoutes } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router";
 import { preloadRoute, routes } from "./routes";
 
 // Image addresses must match what the live site will ask for (see lib/images.ts).
