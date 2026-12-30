@@ -4,6 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui";
 import { Mark } from "@/components/cards";
 import { companyPeriod, type Company } from "@/lib/experience";
+import { spinWheels } from "@/components/tuktuk/spinWheels";
+import { TukTuk } from "@/components/tuktuk/TukTuk";
 import { roadPath, type Point } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 import { resizedUrl } from "@/lib/images";
@@ -81,9 +83,15 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const stops = useRef<(HTMLDivElement | null)[]>([]);
   const road = useRef<SVGPathElement>(null);
+  const tuk = useRef<SVGSVGElement>(null);
+  const facing = useRef(1);
   const maskId = `road-${useId().replace(/:/g, "")}`;
   const [geo, setGeo] = useState<{ w: number; h: number; d: string } | null>(null);
-  const [draw, setDraw] = useState<{ len: number; progress: number; tip: Point | null }>({
+  const [draw, setDraw] = useState<{
+    len: number;
+    progress: number;
+    tip: (Point & { facing: number; tilt: number }) | null;
+  }>({
     len: 0,
     progress: 1,
     tip: null,
@@ -125,7 +133,15 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
         ? 1
         : Math.min(1, Math.max(0, (window.innerHeight * 0.7 - r.top) / Math.max(1, r.height)));
       const p = path.getPointAtLength(len * progress);
-      setDraw({ len, progress, tip: still || progress >= 1 ? null : { x: p.x, y: p.y } });
+      const near = path.getPointAtLength(Math.max(0, len * progress - 6));
+      const ahead = path.getPointAtLength(Math.min(len, len * progress + 6));
+      const dx = ahead.x - near.x;
+      // Straight stretches keep the direction it was already facing.
+      if (Math.abs(dx) > 1) facing.current = Math.sign(dx);
+      const tilt = facing.current * Math.min(26, (Math.abs(dx) / 12) * 26);
+      const tip = still || progress >= 1 ? null : { x: p.x, y: p.y, facing: facing.current, tilt };
+      setDraw({ len, progress, tip });
+      if (tuk.current) spinWheels(tuk.current, len * progress, 100);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -217,13 +233,18 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
             )}
           </g>
           {draw.tip && (
-            <circle
-              cx={draw.tip.x}
-              cy={draw.tip.y}
-              r={wide ? 10 : 6}
-              fill="white"
-              className="drop-shadow-[0_0_12px_rgb(255_95_0)]"
-            />
+            <g
+              transform={`translate(${draw.tip.x} ${draw.tip.y}) rotate(${draw.tip.tilt}) scale(${draw.tip.facing} 1)`}
+            >
+              <TukTuk
+                ref={tuk}
+                x={wide ? -56 : -27}
+                y={wide ? -62 : -30}
+                width={wide ? 112 : 54}
+                height={wide ? 82 : 40}
+                className="overflow-visible drop-shadow-[0_8px_10px_rgb(0_0_0/0.5)]"
+              />
+            </g>
           )}
         </svg>
       )}
