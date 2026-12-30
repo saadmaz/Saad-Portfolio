@@ -11,6 +11,7 @@ import { eventPhotoAlt } from "@/lib/imageAlt";
 import type { Event } from "@/types";
 import { ToolsMarquee } from "@/components/ToolsMarquee";
 import { DriftRow } from "@/components/DriftRow";
+import { Crossing } from "@/components/crossing/Crossing";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
 import { useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
@@ -790,6 +791,7 @@ const Index = () => {
           <Capabilities />
           <Certifications />
           <ContactCTA />
+          <Crossing />
         </div>
       )}
     </Layout>
