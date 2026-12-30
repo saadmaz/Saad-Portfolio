@@ -234,7 +234,19 @@ export function Media({
   );
 }
 
-/** Header used at the top of every inner page. */
+/** Landing-page backdrop: drifting glows, a fading grid and film grain. */
+export function HeroBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute -right-[10%] -top-[20%] size-[70vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.22),transparent_62%)] blur-2xl" />
+      <div className="absolute -bottom-[35%] -left-[15%] size-[55vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_122_38/0.1),transparent_65%)] blur-2xl [animation-delay:-11s] [animation-duration:28s]" />
+      <div className="absolute inset-0 [background-image:linear-gradient(rgb(var(--ink)/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--ink)/0.045)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,black,transparent_80%)]" />
+      <div className="grain absolute inset-0 opacity-[0.06] mix-blend-overlay" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-base to-transparent" />
+    </div>
+  );
+}
+
 /**
  * Full-screen opening section for every page, like the homepage hero: sits
  * under the fixed header, fills the viewport, content centred, orange glow,
@@ -254,7 +266,7 @@ export function PageHero({
   /** Left side of the bottom band (defaults to nothing; the scroll cue is always on the right). */
   band?: ReactNode;
   centered?: boolean;
-  /** Landing-page backdrop: drifting glows, a fading grid and film grain. */
+  /** The landing-page backdrop instead of a single still glow. */
   ambient?: boolean;
   className?: string;
 }) {
@@ -266,13 +278,7 @@ export function PageHero({
       )}
     >
       {ambient ? (
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -right-[10%] -top-[20%] size-[70vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.22),transparent_62%)] blur-2xl" />
-          <div className="absolute -bottom-[35%] -left-[15%] size-[55vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_122_38/0.1),transparent_65%)] blur-2xl [animation-delay:-11s] [animation-duration:28s]" />
-          <div className="absolute inset-0 [background-image:linear-gradient(rgb(var(--ink)/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--ink)/0.045)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,black,transparent_80%)]" />
-          <div className="grain absolute inset-0 opacity-[0.06] mix-blend-overlay" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-base to-transparent" />
-        </div>
+        <HeroBackdrop />
       ) : (
         <div
           aria-hidden
