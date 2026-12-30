@@ -1,40 +1,53 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowUp } from "lucide-react";
 import { Reveal } from "@/components/ui";
-import portrait from "@/assets/about-portrait.webp";
+import sheetUrl from "@/assets/crowd-ink.webp";
+import visitor from "@/assets/crowd-visitor.webp";
+import { cn } from "@/lib/utils";
 import { Crowd, type Stopped } from "./crowd";
 
 /**
- * Sign-off before the footer: a crowd of working people hurries past in brand orange while Saad stands
- * still, facing the visitor. Pointing at (or tapping) someone makes them stop and say where they're going.
+ * Sign-off before the footer: a crowd of working people, drawn in ink, hurries past while one person in
+ * orange has stopped to look at their phone. That one is the visitor. Pointing at (or tapping) anyone else
+ * makes them stop and say where they're going.
  */
 export function Crossing() {
   const stage = useRef<HTMLDivElement>(null);
-  const back = useRef<HTMLCanvasElement>(null);
-  const front = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const crowd = useRef<Crowd | null>(null);
   const release = useRef(0);
+  const [arrived, setArrived] = useState(false);
   const [stopped, setStopped] = useState<Stopped | null>(null);
 
   useEffect(() => {
     const el = stage.current;
-    // No canvas support (tests, very old browsers): the portrait and copy still stand on their own.
-    if (!el || !back.current?.getContext("2d") || !front.current) return;
-    const c = new Crowd(back.current, front.current, setStopped);
+    // No canvas support (tests, very old browsers): the visitor and copy still stand on their own.
+    if (!el || !canvas.current?.getContext("2d")) return;
+    const c = new Crowd(canvas.current, setStopped);
     crowd.current = c;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
+    let sheet: HTMLImageElement | null = null;
     const sync = () => (visible && !still.matches ? c.start() : c.pause());
 
     const size = new ResizeObserver(() => c.resize(el.clientWidth, el.clientHeight));
     size.observe(el);
-    // Start a little early so the first poses are drawn before the crowd scrolls into view.
+    // The drawings are only fetched once the visitor gets close to the section.
     const seen = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
+        if (visible && !sheet) {
+          const img = (sheet = new Image());
+          img.onload = () => {
+            if (crowd.current !== c) return;
+            c.show(img);
+            setArrived(true);
+          };
+          img.src = sheetUrl;
+        }
         sync();
       },
-      { rootMargin: "300px" },
+      { rootMargin: "600px" },
     );
     seen.observe(el);
     still.addEventListener("change", sync);
@@ -56,7 +69,7 @@ export function Crossing() {
 
   return (
     <section
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-20 md:pt-[104px]"
+      className="theme-light relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-20 md:pt-[104px]"
       aria-labelledby="crossing-heading"
     >
       <Reveal className="wrap flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
@@ -82,7 +95,7 @@ export function Crossing() {
 
       <div
         ref={stage}
-        className="relative mt-6 h-[clamp(20rem,56svh,40rem)] w-full"
+        className="relative mt-6 h-[clamp(22rem,58svh,42rem)] w-full"
         onPointerMove={(e) => e.pointerType === "mouse" && point(e)}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
@@ -92,25 +105,23 @@ export function Crossing() {
         }}
         onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
       >
-        <div
+        <canvas
+          ref={canvas}
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_75%_at_50%_70%,rgb(255_95_0/0.2),transparent_70%)]"
+          className={cn(
+            "absolute inset-0 size-full transition-opacity duration-700",
+            arrived ? "opacity-100" : "opacity-0",
+          )}
         />
-        <canvas ref={back} aria-hidden className="absolute inset-0 size-full" />
         <img
-          src={portrait}
-          alt="Saad Mazhar, standing still and smiling while the crowd walks past"
-          width={1400}
-          height={1400}
+          src={visitor}
+          alt="Ink drawing of a person in an orange hoodie, standing still with their phone while the crowd walks past"
+          width={366}
+          height={1200}
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="pointer-events-none absolute bottom-0 left-1/2 h-[66%] w-auto max-w-none -translate-x-1/2 select-none md:h-[88%]"
-        />
-        <canvas
-          ref={front}
-          aria-hidden
-          className="pointer-events-none absolute inset-0 size-full opacity-80"
+          className="pointer-events-none absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 select-none"
         />
         {stopped && (
           // The outer box owns the position; the inner one is free to animate its own transform.
