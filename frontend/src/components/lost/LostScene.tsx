@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { LostRider } from "./LostRider";
+import { Courier } from "@/components/courier/Courier";
 
 const SIGNS = [
   { to: "/experience", label: "Experience", side: "left" },
@@ -86,7 +86,7 @@ export function LostScene() {
       </nav>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[3.5dvh] h-[17dvh] lg:h-[42dvh]">
-        <LostRider to={walkTo} />
+        <Courier to={walkTo} />
       </div>
     </div>
   );
