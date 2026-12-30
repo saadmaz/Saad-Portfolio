@@ -73,11 +73,15 @@ export function Eyebrow({
   );
 }
 
+/** True in the build-time drawing, and while the app takes over from it: numbers must not drop back to 0. */
+const alreadyDrawn = () =>
+  typeof document === "undefined" || document.documentElement.hasAttribute("data-painted");
+
 /** Counts up from 0 to `value` once on mount (instantly with reduced motion). */
 export function CountUp({ value, duration = 1400 }: { value: number; duration?: number }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(() => (alreadyDrawn() ? value : 0));
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (alreadyDrawn() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShown(value);
       return;
     }

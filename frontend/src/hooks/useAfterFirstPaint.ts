@@ -9,7 +9,9 @@ let painted = false;
  */
 export function useAfterFirstPaint(): boolean {
   // A link to a #section needs the whole page at once.
-  const [ready, setReady] = useState(() => painted || window.location.hash !== "");
+  const [ready, setReady] = useState(
+    () => painted || (typeof window !== "undefined" && window.location.hash !== ""),
+  );
 
   useEffect(() => {
     let done = false;

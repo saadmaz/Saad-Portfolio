@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.mjs && node scripts/write-headers.mjs && node scripts/check-csp.mjs",
+    "build": "vite build && npm run build:first-paint && node scripts/prerender.mjs && node scripts/write-headers.mjs && node scripts/check-csp.mjs",
+    "build:first-paint": "vite build --ssr src/app/first-paint.tsx --outDir node_modules/.first-paint --minify false --logLevel warn",
     "pages:dev": "npx wrangler pages dev dist",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

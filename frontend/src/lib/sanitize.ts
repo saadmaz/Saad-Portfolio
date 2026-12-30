@@ -33,6 +33,9 @@ const FORBID_TAGS = [
 ];
 const ALIGN_RE = /^\s*text-align\s*:\s*(left|right|center|justify)\s*;?\s*$/i;
 
+/** Cleaning HTML takes a browser. In the build-time drawing (app/first-paint.tsx) the body is left out. */
+const canSanitize = () => DOMPurify.isSupported;
+
 let hooked = false;
 function installHooks() {
   if (hooked) return;
@@ -62,6 +65,7 @@ function installHooks() {
 }
 
 export function sanitizeArticle(html: string): string {
+  if (!canSanitize()) return "";
   installHooks();
   // The title is the page's only H1.
   return demoteH1(
@@ -76,6 +80,7 @@ export function sanitizeArticle(html: string): string {
 }
 
 export function sanitizeHtmlBlock(html: string): string {
+  if (!canSanitize()) return "";
   installHooks();
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
