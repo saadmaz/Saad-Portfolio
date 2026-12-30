@@ -8,12 +8,13 @@ import { Crowd } from "./crowd";
 
 /**
  * Sign-off before the footer: a crowd of working people, drawn in ink, hurries past while one person in
- * orange has stopped to look at their phone. That one is the visitor. Pointing at (or tapping) anyone else
- * makes them pause.
+ * orange has stopped to look at their phone. That one is the visitor. Pointing at (or tapping) them
+ * slows everyone else right down.
  */
 export function Crossing() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
   const crowd = useRef<Crowd | null>(null);
   const release = useRef(0);
   const [arrived, setArrived] = useState(false);
@@ -21,8 +22,8 @@ export function Crossing() {
   useEffect(() => {
     const el = stage.current;
     // No canvas support (tests, very old browsers): the visitor and copy still stand on their own.
-    if (!el || !canvas.current?.getContext("2d")) return;
-    const c = new Crowd(canvas.current);
+    if (!el || !canvas.current?.getContext("2d") || !front.current) return;
+    const c = new Crowd(canvas.current, front.current);
     crowd.current = c;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
@@ -122,6 +123,7 @@ export function Crossing() {
           draggable={false}
           className="pointer-events-none absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 select-none"
         />
+        <canvas ref={front} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
       </div>
     </section>
   );
