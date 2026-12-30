@@ -49,6 +49,8 @@ export class Crowd {
   private front: CanvasRenderingContext2D;
   private maker: StripMaker | null = null;
   private strips = new Map<string, Strip>();
+  /** When each row was finished; a row walks on together, never one person at a time. */
+  private rowReady: (number | undefined)[] = [];
   private walkers: Walker[] = [];
   private rand = seeded(20);
   private w = 0;
@@ -68,29 +70,36 @@ export class Crowd {
     this.front = front.getContext("2d")!;
   }
 
-  /** Starts preparing the drawings at the size this stage needs. People appear as they are finished. */
+  /** Starts preparing the drawings at the size this stage needs. `onReady` fires with the first full row. */
   load(sheetUrl: string) {
     if (this.maker) return;
-    let expected = PEOPLE.length * ROWS.length;
     this.maker = new StripMaker(sheetUrl, (key, strip) => {
       this.strips.set(key, strip);
+      const row = Number(key[0]);
+      if (this.rowReady[row] === undefined && PEOPLE.every((p) => this.strips.has(`${row}:${p.name}`))) {
+        const first = this.rowReady.every((t) => t === undefined);
+        this.rowReady[row] = performance.now();
+        if (first) this.onReady();
+      }
       if (!this.frame) this.draw();
-      if (--expected === 0) this.onReady();
     });
     this.prepare();
   }
 
   private prepare() {
     if (!this.maker || !this.h) return;
-    // Nearest rows first. Finished drawings from the last size stand in until these replace them.
-    const specs = ROWS.flatMap(({ density, ink, smear, poses }, row) => {
+    // The sharp front row first, then back into the distance, and the blurred passers-by last.
+    // Finished drawings from the last size stand in until these replace them.
+    const order = [...ROWS.keys()].sort((a, b) => Number(a === RUSH) - Number(b === RUSH) || b - a);
+    const specs = order.flatMap((row) => {
+      const { density, ink, smear, poses } = ROWS[row];
       const scale = (this.tall(row) / FULL_HEIGHT) * Math.min(this.dpr, density);
       return PEOPLE.map(({ name, frame, axis }) => ({
         key: `${row}:${name}`,
         spec: { frame, axis, scale, ink, smear, poses },
       }));
     });
-    this.maker.make(specs.reverse());
+    this.maker.make(specs);
   }
 
   resize(w: number, h: number) {
@@ -194,7 +203,10 @@ export class Crowd {
 
   private drawWalker(c: CanvasRenderingContext2D, w: Walker) {
     const strip = this.strips.get(`${w.row}:${w.person.name}`);
-    if (!strip) return;
+    const ready = this.rowReady[w.row];
+    if (!strip || ready === undefined) return;
+    // Rows that finish later fade in behind the first.
+    c.globalAlpha = this.frame ? Math.min(1, (performance.now() - ready) / 500) : 1;
     // Everyone's eye level lines up, so people further back stand higher up the page.
     const ground = this.h * (GROUND - VISITOR * 0.95 * (1 - ROWS[w.row].size));
     const rise = (1 - Math.abs(Math.cos(w.phase))) * this.tall(w.row) * 0.015;
