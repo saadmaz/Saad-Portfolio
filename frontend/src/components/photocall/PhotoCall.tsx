@@ -8,11 +8,11 @@ import { eventPhotoAlt } from "@/lib/imageAlt";
 import { monthYear } from "@/lib/format";
 import { resizedUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
-import type { Event } from "@/types";
+import type { StagePhoto } from "@/lib/stagePhotos";
+import { FilmStrip } from "./FilmStrip";
 
 /** How long each photo stays up before the photographer takes the next one by himself. */
-const HOLD = 5500;
-const photoOf = (e: Event) => (e.image || e.images?.[0])!;
+const HOLD = 4500;
 
 /** Where the prints under the top one have landed: shift as % of a print, turn in degrees, size. */
 const PILE = [
@@ -21,8 +21,9 @@ const PILE = [
   { x: 27, y: 15, turn: -6, size: 0.84 },
   { x: -15, y: -12, turn: -8, size: 0.84 },
   { x: 44, y: 5, turn: 13, size: 0.78 },
-  { x: -13, y: 13, turn: 6, size: 0.84 },
 ];
+/** Where the last one is put aside when a new one lands. */
+const ASIDE = { x: -13, y: 13, turn: 6, size: 0.84 };
 
 const round =
   "flex size-11 items-center justify-center rounded-full border border-line-3 text-fg transition-colors hover:border-[rgb(255_95_0)] hover:text-[rgb(255_95_0)]";
@@ -47,11 +48,23 @@ function Flash() {
   );
 }
 
+function Hint({ at, of, className }: { at: number; of: number; className?: string }) {
+  return (
+    <p className={cn("text-sm text-fg-3", className)}>
+      <span className="font-mono text-meta text-fg max-lg:mb-1 max-lg:block">
+        {String(at).padStart(2, "0")}/{of}
+      </span>
+      <span className="lg:ml-3">Press the photographer for another.</span>
+    </p>
+  );
+}
+
 /**
  * Speaking as a photo call: an ink photographer fires, and a real photo from the night lands on the pile of
- * prints and develops from black and white into colour. Press him, the arrows or any print for another.
+ * prints and develops from black and white into colour. He stands on the whole roll of film: press him, the
+ * arrows, a print or any frame for another.
  */
-export function PhotoCall({ events }: { events: Event[] }) {
+export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   // Photos taken so far; also restarts the flash. 0 until the section is seen.
@@ -60,7 +73,7 @@ export function PhotoCall({ events }: { events: Event[] }) {
   const [visible, setVisible] = useState(false);
   const [resting, setResting] = useState(false);
   const [taken, setTaken] = useState(false);
-  const n = events.length;
+  const n = photos.length;
 
   const shoot = useCallback((next: number) => {
     setIndex(next);
@@ -108,7 +121,7 @@ export function PhotoCall({ events }: { events: Event[] }) {
 
   return (
     <section
-      className="section screen theme-light overflow-hidden border-t-0"
+      className="section screen theme-light overflow-hidden border-t-0 lg:!pb-5"
       aria-labelledby="speaking-heading"
     >
       <div className="wrap">
@@ -119,7 +132,27 @@ export function PhotoCall({ events }: { events: Event[] }) {
             label="Speaking & hosting"
             title="Every stage,"
             soft="a new story"
-            action={<Button to="/events">All events</Button>}
+            action={
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => pick(index - 1)}
+                  aria-label="Previous photo"
+                  className={round}
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pick(index + 1)}
+                  aria-label="Next photo"
+                  className={round}
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+                <Button to="/events">All events</Button>
+              </div>
+            }
           />
         </Reveal>
         <div
@@ -128,16 +161,19 @@ export function PhotoCall({ events }: { events: Event[] }) {
           onPointerLeave={() => setResting(false)}
           onFocus={() => setResting(true)}
           onBlur={() => setResting(false)}
-          className="relative [--print:min(78vw,25rem)] md:h-[clamp(23rem,58svh,42rem)] md:[--print:min(46vw,64svh,42rem)]"
+          className="relative [--print:min(78vw,25rem)] md:[--print:min(66vw,38rem)] lg:h-[clamp(18rem,46svh,40rem)] lg:[--print:min(46vw,54svh,42rem)]"
         >
-          <ol className="relative mx-auto h-[calc(var(--print)*0.96)] w-[var(--print)] md:absolute md:left-[57%] md:top-1/2 md:mx-0 md:h-[calc(var(--print)*0.82)] md:-translate-x-1/2 md:-translate-y-[55%] lg:left-[59%]">
-            {events.map((event, i) => {
+          <ol className="relative mx-auto h-[calc(var(--print)*0.65+7.25rem)] w-[var(--print)] lg:absolute lg:left-[59%] lg:top-1/2 lg:mx-0 lg:h-[calc(var(--print)*0.82)] lg:-translate-x-1/2 lg:-translate-y-[53%]">
+            {photos.map(({ id, src, event }, i) => {
               const place = (i - index + n) % n;
               const top = place === 0;
-              const spot = PILE[place % PILE.length];
+              const last = place === n - 1 && n > 2;
+              // The pile holds the next few; the rest are on the film.
+              if (place >= PILE.length && !last) return null;
+              const spot = last ? ASIDE : PILE[place];
               return (
                 <li
-                  key={event.id}
+                  key={id}
                   className={cn(
                     "absolute inset-x-0 top-0",
                     // The top print comes out of the camera; only the others slide over.
@@ -154,19 +190,23 @@ export function PhotoCall({ events }: { events: Event[] }) {
                       top && shots > 0 && "animate-print motion-reduce:animate-none",
                     )}
                   >
-                    <div className="aspect-[3/2] overflow-hidden bg-[rgb(226_226_222)]">
+                    <div
+                      className={cn(
+                        "aspect-[3/2] overflow-hidden bg-[rgb(226_226_222)] bg-cover bg-[position:50%_30%]",
+                        top
+                          ? shots > 0 && "animate-develop motion-reduce:animate-none"
+                          : "contrast-[1.05] grayscale transition-[filter] duration-300 group-hover/print:grayscale-0",
+                      )}
+                      // The film's own small copy, until the full one is here.
+                      style={near ? { backgroundImage: `url("${resizedUrl(src, 480)}")` } : undefined}
+                    >
                       {near && (
                         <img
-                          src={resizedUrl(photoOf(event), 960)}
-                          alt={top ? eventPhotoAlt(event, photoOf(event)) : ""}
+                          src={resizedUrl(src, 960)}
+                          alt={top ? eventPhotoAlt(event, src) : ""}
                           decoding="async"
                           draggable={false}
-                          className={cn(
-                            "size-full object-cover object-[50%_30%]",
-                            top
-                              ? shots > 0 && "animate-develop motion-reduce:animate-none"
-                              : "contrast-[1.05] grayscale transition-[filter] duration-300 group-hover/print:grayscale-0",
-                          )}
+                          className="size-full object-cover object-[50%_30%]"
                         />
                       )}
                     </div>
@@ -199,7 +239,7 @@ export function PhotoCall({ events }: { events: Event[] }) {
                       <button
                         type="button"
                         onClick={() => pick(i)}
-                        aria-label={`Show ${event.title}`}
+                        aria-label={`Show photo ${i + 1}: ${event.title}`}
                         className="absolute inset-0 cursor-pointer rounded-[4px]"
                       />
                     )}
@@ -209,7 +249,7 @@ export function PhotoCall({ events }: { events: Event[] }) {
             })}
           </ol>
 
-          <div className="relative z-10 mt-3 flex h-[14.5rem] items-end md:absolute md:bottom-0 md:left-0 md:mt-0 md:h-[96%]">
+          <div className="relative z-10 mt-3 flex h-[14.5rem] items-end md:h-[20rem] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:h-[96%]">
             <button
               type="button"
               onClick={() => pick(index + 1)}
@@ -240,32 +280,14 @@ export function PhotoCall({ events }: { events: Event[] }) {
               )}
             </button>
           </div>
-        </div>
 
-        {/* On phones the controls stand beside the photographer, where there is room for them. */}
-        <div className="relative z-10 border-t-2 border-fg md:flex md:items-center md:justify-between md:gap-4 md:pt-5">
-          <p className="absolute bottom-[5.75rem] right-0 w-[9.5rem] text-right text-sm text-fg-3 md:static md:w-auto md:text-left">
-            <span className="block font-mono text-meta text-fg md:inline">
-              {index + 1}/{n}
-            </span>
-            <span className="mt-1 block md:ml-3 md:mt-0 md:inline">Press the photographer for another.</span>
-          </p>
-          {n > 1 && (
-            <div className="absolute bottom-6 right-0 flex gap-3 md:static">
-              <button
-                type="button"
-                onClick={() => pick(index - 1)}
-                aria-label="Previous event"
-                className={round}
-              >
-                <ChevronLeft className="size-5" />
-              </button>
-              <button type="button" onClick={() => pick(index + 1)} aria-label="Next event" className={round}>
-                <ChevronRight className="size-5" />
-              </button>
-            </div>
-          )}
+          {/* Beside the photographer until there is a row to spare under the film. */}
+          <Hint className="absolute bottom-6 right-0 w-[9.5rem] text-right lg:hidden" at={index + 1} of={n} />
         </div>
+      </div>
+      <FilmStrip photos={photos} index={index} loaded={near} onPick={pick} />
+      <div className="wrap hidden pt-3 lg:block">
+        <Hint at={index + 1} of={n} />
       </div>
     </section>
   );

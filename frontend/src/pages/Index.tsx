@@ -10,12 +10,13 @@ import { Toolbox } from "@/components/toolbox/Toolbox";
 import { DriftRow } from "@/components/DriftRow";
 import { PhotoCall } from "@/components/photocall/PhotoCall";
 import { WaveRide } from "@/components/car/WaveRide";
+import { Postcard } from "@/components/postcard/Postcard";
 import { Crossing } from "@/components/crossing/Crossing";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
 import { useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
 import { BUNDLED_TOOLS } from "@/lib/bundledTools";
-import { mainStageEvents } from "@/lib/mainStage";
+import { stagePhotos } from "@/lib/stagePhotos";
 import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel";
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCarousel } from "@/hooks/useCarousel";
@@ -65,7 +66,7 @@ function Hero({
             alt=""
             aria-hidden
             fetchPriority="high"
-            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] short:right-[-27%] short:top-[6.75rem] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
           />
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
             <span className="mb-[clamp(12px,2.6svh,24px)] hidden w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 sm:inline-flex [@media(max-height:719px)]:!hidden">
@@ -169,7 +170,8 @@ function SelectedWork() {
     return [...lead, ...rest].filter((p) => p.cardImage || p.heroImage || p.image).slice(0, 10);
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
-  const tile = "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
+  const tile =
+    "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(40vw,calc(100svh-370px)),400px)] lg:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
   return (
     // White section; tiles stay square and are capped to what fits one screen.
     <section className="section screen theme-light border-t-0" aria-labelledby="work-heading">
@@ -424,8 +426,8 @@ function ExperienceList() {
 
 function Speaking() {
   const { data = [] } = useEvents();
-  const events = useMemo(() => mainStageEvents(data), [data]);
-  return events.length ? <PhotoCall events={events} /> : null;
+  const photos = useMemo(() => stagePhotos(data), [data]);
+  return photos.length ? <PhotoCall photos={photos} /> : null;
 }
 
 const MIN_CMS_TOOLS = 8;
@@ -624,8 +626,8 @@ function CopyEmail() {
   );
 }
 
-/** Local time in Colombo with a status dot (green during waking hours). Client-only, so prerender stays stable. */
-function ColomboTime() {
+/** The time in Colombo. Client-only, so the build's own drawing of the page doesn't freeze one in. */
+function useColomboTime() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -634,102 +636,87 @@ function ColomboTime() {
   }, []);
   const fmt = (o: Intl.DateTimeFormatOptions) =>
     now ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", ...o }).format(now) : "";
-  const hour = now ? Number(fmt({ hour: "numeric", hour12: false })) : 12;
-  const awake = hour >= 8 && hour < 23;
-  return (
-    <p className="flex items-center gap-2.5 font-mono text-meta text-fg-2">
-      <span className="relative flex size-2">
-        {awake && <span className="absolute inset-0 animate-ping rounded-full bg-[#1f7a3a] opacity-60" />}
-        <span className={cn("relative size-2 rounded-full", awake ? "bg-[#1f7a3a]" : "bg-fg/40")} />
-      </span>
-      Colombo, Sri Lanka
-      {now && (
-        <>
-          <span aria-hidden>·</span>
-          <span>{fmt({ hour: "numeric", minute: "2-digit", hour12: true })} local</span>
-        </>
-      )}
-    </p>
-  );
+  const hour = now ? Number(fmt({ hour: "numeric", hourCycle: "h23" })) : 12;
+  return {
+    clock: fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    label: fmt({ hour: "numeric", minute: "2-digit", hour12: true }),
+    awake: hour >= 8 && hour < 23,
+  };
 }
 
-const CHAT_TOPICS = [
-  "AI & product craft",
-  "Founder & builder notes",
-  "Student & community initiatives",
-  "Random rabbit holes",
-];
-
 /**
- * Contact as an open door rather than a client pitch: a headline whose second
- * line cycles, a human line, copy-on-click email, low-stakes actions, what I'm
- * happy to talk about, and local time. Lines rise in when the section enters view.
+ * Contact as an open door rather than a client pitch: a headline whose second line cycles, a human line and
+ * copy-on-click email, beside a postcard to write on. Lines rise in when the section enters view.
  */
 function ContactCTA() {
+  const colombo = useColomboTime();
   return (
-    <section className="section screen theme-orange border-t-0" aria-labelledby="contact-heading">
+    <section
+      className="section screen theme-orange overflow-hidden border-t-0"
+      aria-labelledby="contact-heading"
+    >
       <Reveal className="wrap contact-stagger">
-        <Eyebrow counted>Contact</Eyebrow>
-        <h2
-          id="contact-heading"
-          // The rotating word would otherwise read as every option in a row.
-          aria-label="Let’s build what’s next"
-          className="mt-[clamp(16px,3svh,36px)] text-[clamp(3.25rem,min(8.6vw,13.5svh),8.5rem)] font-medium leading-[0.95] tracking-[-0.05em]"
-        >
-          <span className="rise block">Let’s build</span>
-          <span className="block">
-            <span className="rise block" style={{ animationDelay: "110ms" }}>
-              <RotatingWord />
-            </span>
-          </span>
-        </h2>
-        <p
-          className="rise mt-[clamp(16px,3svh,32px)] max-w-[35rem] text-body-l text-fg-2"
-          style={{ animationDelay: "220ms" }}
-        >
-          Whether you have a rough idea, a question, or just want to compare notes, my inbox is open.
-        </p>
-
-        <div
-          className="rise mt-[clamp(20px,4svh,44px)] flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
-          style={{ animationDelay: "330ms" }}
-        >
-          <CopyEmail />
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Magnetic>
-              <Button href={CONTACT.bookingUrl} variant="secondary" size="lg">
-                Quick chat
-              </Button>
-            </Magnetic>
-            <Magnetic>
-              <Button to="/contact" size="lg">
-                Say hello
-              </Button>
-            </Magnetic>
+        <div className="grid items-center gap-x-[clamp(2.5rem,5vw,5.5rem)] gap-y-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div>
+            <Eyebrow counted>Contact</Eyebrow>
+            <h2
+              id="contact-heading"
+              // The rotating word would otherwise read as every option in a row.
+              aria-label="Let’s build what’s next"
+              className="mt-[clamp(16px,3svh,32px)] text-[clamp(3rem,13.4vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:text-[clamp(3rem,min(5.9vw,13svh),5.2rem)]"
+            >
+              <span className="rise block">Let’s build</span>
+              <span className="rise block whitespace-nowrap" style={{ animationDelay: "110ms" }}>
+                <RotatingWord />
+              </span>
+            </h2>
+            <p
+              className="rise mt-[clamp(16px,3svh,28px)] max-w-[30rem] text-body-l text-fg-2"
+              style={{ animationDelay: "220ms" }}
+            >
+              Whether you have a rough idea, a question, or just want to compare notes, my inbox is open.
+            </p>
+            <div className="rise mt-[clamp(20px,4svh,40px)]" style={{ animationDelay: "330ms" }}>
+              <CopyEmail />
+              <div className="mt-[clamp(18px,3.4svh,32px)] flex flex-wrap gap-3">
+                <Magnetic>
+                  <Button to="/contact" size="lg">
+                    Say hello
+                  </Button>
+                </Magnetic>
+                <Magnetic>
+                  <Button href={CONTACT.bookingUrl} variant="secondary" size="lg">
+                    Quick chat
+                  </Button>
+                </Magnetic>
+              </div>
+            </div>
+          </div>
+          <div
+            className="rise mx-auto w-full max-w-[40rem] lg:max-w-none"
+            style={{ animationDelay: "300ms" }}
+          >
+            <Postcard time={colombo.clock} />
           </div>
         </div>
 
         <div
-          className="rise mt-[clamp(24px,4.4svh,52px)] flex flex-col gap-4 border-t border-line-3 pt-[clamp(16px,3svh,28px)] md:flex-row md:items-center md:justify-between"
+          className="rise mt-[clamp(28px,5svh,56px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-line-3 pt-[clamp(16px,3svh,28px)]"
           style={{ animationDelay: "440ms" }}
         >
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-            <span className="label shrink-0 text-fg-2">Open to chatting about</span>
-            <ul className="flex flex-wrap gap-2">
-              {CHAT_TOPICS.map((t) => (
-                <li
-                  key={t}
-                  className="rounded-full border border-line-3 px-3 py-1.5 text-[0.8125rem] text-fg"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ColomboTime />
+          <SocialLinks />
+          <p className="flex items-center gap-2.5 font-mono text-meta text-fg-2">
+            <span className="relative flex size-2">
+              {colombo.awake && (
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#1f7a3a] opacity-60" />
+              )}
+              <span
+                className={cn("relative size-2 rounded-full", colombo.awake ? "bg-[#1f7a3a]" : "bg-fg/40")}
+              />
+            </span>
+            Colombo, Sri Lanka{colombo.label && ` · ${colombo.label} local`}
+          </p>
         </div>
-
-        <SocialLinks className="rise mt-[clamp(16px,3svh,28px)]" />
       </Reveal>
     </section>
   );
