@@ -104,7 +104,6 @@ const h = (type, style, children, extra = {}) => ({ type, props: { style, childr
 const img = (src, width, height, style = {}) =>
   h("img", { width, height, ...style }, undefined, { src, width, height });
 
-// satori 0.33 ignores `inset`; without explicit edges, absolute layers start inside the padding.
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, display: "flex" };
 
 const clip = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s || "");
@@ -354,6 +353,7 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
     fontSize: size,
     lineHeight: 0.95,
     letterSpacing: "-0.045em",
+    textWrap: "balance", // no single word left alone on the last line
   };
 
   const tree = h(
@@ -365,6 +365,7 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
       flexDirection: "column",
       justifyContent: "space-between",
       position: "relative",
+      boxSizing: "border-box",
       padding: PAD,
       backgroundColor: C.bg,
       fontFamily: "Geist",
@@ -373,15 +374,27 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
     [
       h("div", fill, [img(BACKGROUND, OG_WIDTH, OG_HEIGHT)]),
       visualLayer(visual),
+      // The rows are positioned too, or the absolute layers above would paint over them.
       // Social/Header
-      h("div", { display: "flex", alignItems: "center", height: HEADER, gap: 20, width: "100%" }, [
-        img(MARK_ICON, 56, 56),
-        h("div", mono(C.fg), "Saad Mazhar"),
-        h("div", { flexGrow: 1 }),
-        eyebrow ? h("div", mono(C.accent), clip(eyebrow, 40)) : null,
-      ]),
+      h(
+        "div",
+        {
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          height: HEADER,
+          gap: 20,
+          width: "100%",
+        },
+        [
+          img(MARK_ICON, 56, 56),
+          h("div", mono(C.fg), "Saad Mazhar"),
+          h("div", { flexGrow: 1 }),
+          eyebrow ? h("div", mono(C.accent), clip(eyebrow, 40)) : null,
+        ],
+      ),
       // Title: Display in primary, the soft half in Accent (Light) muted, as in Post/Statement.
-      h("div", { display: "flex", flexDirection: "column", gap }, [
+      h("div", { position: "relative", display: "flex", flexDirection: "column", gap }, [
         h(
           "div",
           { ...type, fontWeight: 500, color: C.fg, lineClamp: softText ? MAX_LINES - 1 : MAX_LINES },
@@ -390,18 +403,28 @@ export async function renderOg({ eyebrow, title, soft, meta, visual }) {
         softText ? h("div", { ...type, fontWeight: 300, color: C.fg3, lineClamp: 2 }, softText) : null,
       ]),
       // Social/Footer
-      h("div", { display: "flex", flexDirection: "column", gap: 24, width: portrait ? TEXT_COL : "100%" }, [
-        h("div", { height: 2, width: "100%", backgroundColor: C.line }),
-        h("div", { display: "flex", alignItems: "center", width: "100%" }, [
-          h(
-            "div",
-            mono(C.fg2, { maxWidth: 780, whiteSpace: "nowrap", overflow: "hidden" }),
-            clip(meta || "Founder · Engineer · Host", 50),
-          ),
-          h("div", { flexGrow: 1 }),
-          h("div", mono(C.fg2), "saadmaz.com ↗"),
-        ]),
-      ]),
+      h(
+        "div",
+        {
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          gap: 24,
+          width: portrait ? TEXT_COL : "100%",
+        },
+        [
+          h("div", { height: 2, width: "100%", backgroundColor: C.line }),
+          h("div", { display: "flex", alignItems: "center", width: "100%" }, [
+            h(
+              "div",
+              mono(C.fg2, { maxWidth: 780, whiteSpace: "nowrap", overflow: "hidden" }),
+              clip(meta || "Founder · Engineer · Host", 50),
+            ),
+            h("div", { flexGrow: 1 }),
+            h("div", mono(C.fg2), "saadmaz.com ↗"),
+          ]),
+        ],
+      ),
     ].filter(Boolean),
   );
 
