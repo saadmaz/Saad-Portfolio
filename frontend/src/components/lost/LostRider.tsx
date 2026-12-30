@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { drawLegs, HIPS, POSES } from "@/components/crossing/stride";
+import { buildStrip, drawStrip, type Strip } from "@/components/crossing/stride";
+import { makeCanvas } from "@/components/crossing/strips";
 import riderUrl from "@/assets/rider-ink.webp";
 
 /**
@@ -17,8 +18,7 @@ export function LostRider({ to }: { to: number | null }) {
     if (!el || !c) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const art = new Image();
-    let body: HTMLCanvasElement | null = null;
-    let legs: HTMLCanvasElement[] = [];
+    let rider: Strip | null = null;
     let w = 0;
     let h = 0;
     let dpr = 1;
@@ -32,16 +32,12 @@ export function LostRider({ to }: { to: number | null }) {
     let last = performance.now();
 
     const draw = () => {
-      if (!body) return;
-      const hips = Math.round(body.height * HIPS);
-      const open = Math.abs(Math.cos(phase));
-      const axis = body.width / 2;
+      if (!rider) return;
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, el.width, el.height);
-      const rise = (1 - open) * body.height * 0.012;
+      const rise = (1 - Math.abs(Math.cos(phase))) * rider.height * 0.012;
       c.setTransform(dir, 0, 0, 1, x * el.width, el.height - rise);
-      c.drawImage(legs[Math.round(open * (POSES - 1))], -axis, hips - body.height);
-      c.drawImage(body, 0, 0, body.width, hips + 1, -axis, -body.height, body.width, hips + 1);
+      drawStrip(c, rider, phase);
     };
     const build = () => {
       if (!art.naturalWidth || !el.clientHeight) return;
@@ -50,15 +46,9 @@ export function LostRider({ to }: { to: number | null }) {
       h = el.clientHeight;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
-      body = document.createElement("canvas");
-      body.height = Math.round(h * 0.94 * dpr);
-      body.width = Math.round((body.height * art.naturalWidth) / art.naturalHeight);
-      const b = body.getContext("2d")!;
-      b.imageSmoothingQuality = "high";
-      b.drawImage(art, 0, 0, body.width, body.height);
-      const hips = Math.round(body.height * HIPS);
-      const image = body;
-      legs = Array.from({ length: POSES }, (_, pose) => drawLegs(image, image.width / 2, hips, pose));
+      const { naturalWidth: aw, naturalHeight: ah } = art;
+      const scale = (h * 0.94 * dpr) / ah;
+      rider = buildStrip(art, { frame: [0, 0, aw, ah], scale, axis: 0.5, poses: 7 }, makeCanvas);
       if (still) phase = 0;
       draw();
     };
@@ -66,7 +56,7 @@ export function LostRider({ to }: { to: number | null }) {
       frame = requestAnimationFrame(tick);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!body) return;
+      if (!rider) return;
       const called = goal.current !== null;
       if (called) rest = 0;
       const left = (goal.current ?? wander) - x;

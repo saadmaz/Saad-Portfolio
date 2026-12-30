@@ -1,5 +1,6 @@
-import { drawLegs, HIPS, POSES } from "./stride";
 import { cast, FULL_HEIGHT, PEOPLE, type Person } from "./people";
+import { drawStrip, type Strip } from "./stride";
+import { StripMaker } from "./strips";
 
 type Row = {
   /** Height compared with the visitor in the middle. */
@@ -13,15 +14,17 @@ type Row = {
   smear?: number;
   /** Sharpest useful pixel density. Faint and blurred rows look the same with less. */
   density: number;
+  /** Leg positions to prepare. */
+  poses: number;
 };
 
 // Back to front. The last row rushes past the camera, in front of the visitor.
 const ROWS: Row[] = [
-  { size: 0.55, ink: 0.2, pace: 0.6, gap: 0.12, density: 1 },
-  { size: 0.67, ink: 0.34, pace: 0.85, gap: 0.16, density: 1 },
-  { size: 0.81, ink: 0.58, pace: 1.2, gap: 0.23, density: 1.25 },
-  { size: 0.96, ink: 1, pace: 1.7, gap: 0.4, density: 2 },
-  { size: 1.35, ink: 0.9, pace: 3.4, gap: 2.4, smear: 0.09, density: 0.6 },
+  { size: 0.55, ink: 0.2, pace: 0.6, gap: 0.12, density: 1, poses: 4 },
+  { size: 0.67, ink: 0.34, pace: 0.85, gap: 0.16, density: 1, poses: 4 },
+  { size: 0.81, ink: 0.58, pace: 1.2, gap: 0.23, density: 1.25, poses: 5 },
+  { size: 0.96, ink: 1, pace: 1.7, gap: 0.4, density: 2, poses: 7 },
+  { size: 1.35, ink: 0.9, pace: 3.4, gap: 2.4, smear: 0.09, density: 0.6, poses: 5 },
 ];
 const RUSH = ROWS.length - 1;
 /** Visitor height and ground line, as a share of the stage height. */
@@ -30,18 +33,8 @@ const GROUND = 0.99;
 /** Ground covered by one step, in figure heights. */
 const STEP = 0.6;
 const SLOW = 0.07;
-/** Time a frame may spend drawing new leg positions. */
-const BUILD_MS = 4;
 
 type Walker = { person: Person; row: number; x: number; dir: 1 | -1; pace: number; phase: number };
-type Sprite = {
-  image: HTMLCanvasElement;
-  axis: number;
-  scale: number;
-  hips: number;
-  legs: HTMLCanvasElement[];
-};
-
 /** Repeatable pseudo-random numbers, so the crowd looks the same on every visit. */
 function seeded(seed: number) {
   return () => {
@@ -54,8 +47,8 @@ function seeded(seed: number) {
 export class Crowd {
   private back: CanvasRenderingContext2D;
   private front: CanvasRenderingContext2D;
-  private sheet: HTMLImageElement | null = null;
-  private sprites = new Map<string, Sprite>();
+  private maker: StripMaker | null = null;
+  private strips = new Map<string, Strip>();
   private walkers: Walker[] = [];
   private rand = seeded(20);
   private w = 0;
@@ -65,23 +58,45 @@ export class Crowd {
   private last = 0;
   private time = 1;
   private slow = false;
-  private deadline = 0;
 
-  constructor(back: HTMLCanvasElement, front: HTMLCanvasElement) {
+  constructor(
+    back: HTMLCanvasElement,
+    front: HTMLCanvasElement,
+    private onReady: () => void,
+  ) {
     this.back = back.getContext("2d")!;
     this.front = front.getContext("2d")!;
   }
 
-  /** Hands over the decoded sheet of drawings; until then the stage stays empty. */
-  show(sheet: HTMLImageElement) {
-    this.sheet = sheet;
-    this.draw();
+  /** Starts preparing the drawings at the size this stage needs. People appear as they are finished. */
+  load(sheetUrl: string) {
+    if (this.maker) return;
+    let expected = PEOPLE.length * ROWS.length;
+    this.maker = new StripMaker(sheetUrl, (key, strip) => {
+      this.strips.set(key, strip);
+      if (!this.frame) this.draw();
+      if (--expected === 0) this.onReady();
+    });
+    this.prepare();
+  }
+
+  private prepare() {
+    if (!this.maker || !this.h) return;
+    // Nearest rows first. Finished drawings from the last size stand in until these replace them.
+    const specs = ROWS.flatMap(({ density, ink, smear, poses }, row) => {
+      const scale = (this.tall(row) / FULL_HEIGHT) * Math.min(this.dpr, density);
+      return PEOPLE.map(({ name, frame, axis }) => ({
+        key: `${row}:${name}`,
+        spec: { frame, axis, scale, ink, smear, poses },
+      }));
+    });
+    this.maker.make(specs.reverse());
   }
 
   resize(w: number, h: number) {
     if (!w || !h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (h !== this.h || dpr !== this.dpr) this.sprites.clear();
+    const resized = h !== this.h || dpr !== this.dpr;
     const changed = w !== this.w || h !== this.h;
     this.w = w;
     this.h = h;
@@ -91,6 +106,7 @@ export class Crowd {
       canvas.height = Math.round(h * dpr);
     }
     if (changed) this.populate();
+    if (resized) this.prepare();
     this.draw();
   }
 
@@ -127,7 +143,6 @@ export class Crowd {
       this.frame = requestAnimationFrame(tick);
       const dt = Math.min((now - this.last) / 1000, 0.05);
       this.last = now;
-      if (!this.sheet) return;
       this.step(dt);
       this.draw();
     };
@@ -136,6 +151,10 @@ export class Crowd {
   pause() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+  }
+  destroy() {
+    this.pause();
+    this.maker?.stop();
   }
 
   private step(dt: number) {
@@ -160,41 +179,8 @@ export class Crowd {
     return free.length ? free[Math.floor(this.rand() * free.length)] : person;
   }
 
-  /** A person at the exact size their row needs, washed out for distance but still solid. */
-  private sprite({ person, row }: Walker) {
-    const key = `${row}:${person.name}`;
-    let sprite = this.sprites.get(key);
-    if (!sprite) {
-      const { ink, smear = 0, density } = ROWS[row];
-      const [x, y, w, h] = person.frame;
-      const scale = Math.min(this.dpr, density);
-      const s = (this.tall(row) / FULL_HEIGHT) * scale;
-      const reach = w * s * smear;
-      const image = document.createElement("canvas");
-      image.width = Math.ceil(w * s + reach * 2);
-      image.height = Math.ceil(h * s);
-      const c = image.getContext("2d")!;
-      c.imageSmoothingQuality = "high";
-      // Motion blur is a running average of copies, each nudged sideways.
-      const copies = smear ? 20 : 1;
-      for (let i = 0; i < copies; i++) {
-        c.globalAlpha = 1 / (i + 1);
-        c.drawImage(this.sheet!, x, y, w, h, (reach * 2 * (i + 0.5)) / copies, 0, w * s, h * s);
-      }
-      c.globalAlpha = 1 - ink;
-      c.globalCompositeOperation = "source-atop";
-      c.fillStyle = "#fff";
-      c.fillRect(0, 0, image.width, image.height);
-      const hips = Math.round(image.height * HIPS);
-      sprite = { image, axis: reach + w * s * person.axis, scale, hips, legs: [] };
-      this.sprites.set(key, sprite);
-    }
-    return sprite;
-  }
-
   draw() {
-    if (!this.sheet || !this.w) return;
-    this.deadline = performance.now() + BUILD_MS;
+    if (!this.w || !this.strips.size) return;
     for (const c of [this.back, this.front]) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, c.canvas.width, c.canvas.height);
@@ -206,31 +192,14 @@ export class Crowd {
     }
   }
 
-  /** Every leg position is drawn once and then reused. */
-  private legs(sprite: Sprite, pose: number) {
-    const { image, axis, hips, legs } = sprite;
-    if (legs[pose]) return legs[pose];
-    if (performance.now() > this.deadline) {
-      const near = legs.reduce(
-        (best, _, i) => (Math.abs(i - pose) < Math.abs(best - pose) ? i : best),
-        Infinity,
-      );
-      if (near < Infinity) return legs[near];
-    }
-    return (legs[pose] = drawLegs(image, axis, hips, pose));
-  }
-
   private drawWalker(c: CanvasRenderingContext2D, w: Walker) {
-    const sprite = this.sprite(w);
-    const { image, axis, hips } = sprite;
-    const pose = Math.round(Math.abs(Math.cos(w.phase)) * (POSES - 1));
+    const strip = this.strips.get(`${w.row}:${w.person.name}`);
+    if (!strip) return;
     // Everyone's eye level lines up, so people further back stand higher up the page.
     const ground = this.h * (GROUND - VISITOR * 0.95 * (1 - ROWS[w.row].size));
     const rise = (1 - Math.abs(Math.cos(w.phase))) * this.tall(w.row) * 0.015;
-    const s = this.dpr / sprite.scale;
+    const s = (((this.tall(w.row) * w.person.frame[3]) / FULL_HEIGHT) * this.dpr) / strip.height;
     c.setTransform(s * w.dir, 0, 0, s, w.x * this.dpr, (ground - rise) * this.dpr);
-    c.drawImage(this.legs(sprite, pose), -axis, hips - image.height);
-    // One shared line of pixels hides the join.
-    c.drawImage(image, 0, 0, image.width, hips + 1, -axis, -image.height, image.width, hips + 1);
+    drawStrip(c, strip, w.phase);
   }
 }

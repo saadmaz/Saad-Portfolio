@@ -23,40 +23,40 @@ export function Crossing() {
     const el = stage.current;
     // No canvas support (tests, very old browsers): the visitor and copy still stand on their own.
     if (!el || !canvas.current?.getContext("2d") || !front.current) return;
-    const c = new Crowd(canvas.current, front.current);
+    const c = new Crowd(canvas.current, front.current, () => setArrived(true));
     crowd.current = c;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
-    let sheet: HTMLImageElement | null = null;
     const sync = () => (visible && !still.matches ? c.start() : c.pause());
 
     const size = new ResizeObserver(() => c.resize(el.clientWidth, el.clientHeight));
     size.observe(el);
-    // The drawings are only fetched once the visitor gets close to the section.
+    // Prepare the drawings a couple of screens ahead, in the background, but only walk when in view.
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        c.load(sheetUrl);
+      },
+      { rootMargin: "1800px" },
+    );
+    near.observe(el);
     const seen = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (visible && !sheet) {
-          const img = (sheet = new Image());
-          img.onload = () => {
-            if (crowd.current !== c) return;
-            c.show(img);
-            setArrived(true);
-          };
-          img.src = sheetUrl;
-        }
         sync();
       },
-      { rootMargin: "600px" },
+      { rootMargin: "50px" },
     );
     seen.observe(el);
     still.addEventListener("change", sync);
     return () => {
       size.disconnect();
+      near.disconnect();
       seen.disconnect();
       still.removeEventListener("change", sync);
       window.clearTimeout(release.current);
-      c.pause();
+      c.destroy();
       crowd.current = null;
     };
   }, []);
