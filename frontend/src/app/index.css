@@ -277,9 +277,14 @@
 }
 
 /* The page arrived already drawn (src/app/first-paint.tsx): entrance animations would blank it again. */
-html[data-painted] :is(.animate-rise, .animate-word-in) {
+html[data-painted] :is(.animate-rise, .animate-word-in, .animate-drop-in, .animate-letter) {
   animation-duration: 0s !important;
   animation-delay: 0s !important;
+}
+
+/* Page hero scenes: nothing keeps moving once the hero is off screen. */
+.scene[data-awake="false"] .scene-loop {
+  animation-play-state: paused !important;
 }
 
 /* Fade-up on scroll, driven by <Reveal>. */
@@ -740,7 +745,8 @@ html[data-painted] :is(.animate-rise, .animate-word-in) {
     transition: none;
   }
   /* Infinite loops would just flicker at the near-zero duration below. */
-  .animate-marquee {
+  .animate-marquee,
+  .scene-loop {
     animation: none !important;
   }
   *,
