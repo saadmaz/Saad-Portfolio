@@ -213,7 +213,7 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
               }}
               className={cn(
                 "absolute left-0 top-0 flex touch-pan-y flex-col items-center justify-center gap-[6%] rounded-[24%] border-2 border-fg bg-white opacity-0 hover:border-accent",
-                mode === "loose" && "cursor-grab active:cursor-grabbing",
+                mode === "loose" && "cursor-grab will-change-transform active:cursor-grabbing",
                 mode === "tidy" &&
                   "transition-transform duration-700 ease-[cubic-bezier(0.34,1.25,0.5,1)] motion-reduce:transition-none",
               )}
@@ -226,6 +226,8 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
               <img
                 src={t.src}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className={cn("pointer-events-none object-contain", tile >= 72 ? "size-[46%]" : "size-[58%]")}
               />
