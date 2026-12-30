@@ -4,19 +4,9 @@ import { ChevronDown, Mail, Search, X } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  FilterPill,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-  Tag,
-} from "@/components/ui";
+import { Button, Empty, FilterPill, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { DryingLine } from "@/components/heroes/DryingLine";
 import { BlogCard, FeaturedPostCard } from "@/components/article/BlogCard";
 import { useBlogPosts, useBlogSettings, useSeries } from "@/hooks/useBlog";
 import {
@@ -173,53 +163,20 @@ const BlogsPage = () => {
         ]}
       />
 
-      <PageHero
-        ambient
-        className="mb-0"
-        band={
-          <span className="truncate">
-            Saad Mazhar · Blog{updated ? ` · Updated ${monthYear(updated)}` : ""}
-          </span>
-        }
+      <SceneHero
+        label={category ? "Blog · Topic" : updated ? `Blog · Updated ${monthYear(updated)}` : "Blog"}
+        title={category ? category.label : "Notes from"}
+        soft={category ? undefined : "the build"}
+        intro={category?.description || INTRO}
+        stats={stats}
+        bleed
+        scene={<DryingLine posts={categoryPosts} />}
       >
-        <div>
-          <div className="max-w-[47.5rem]">
-            <div className="animate-rise">
-              <Eyebrow>{category ? "Blog · Topic" : "Blog"}</Eyebrow>
-            </div>
-            <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-              {category ? (
-                <RisingWords text={category.label} />
-              ) : (
-                <>
-                  <RisingWords text="Notes from" /> <RisingWords text="the build" from={2} className="soft" />
-                </>
-              )}
-            </h1>
-            <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-              {category?.description || INTRO}
-            </p>
-            <div className="mt-8 flex animate-rise flex-wrap items-center gap-3 [animation-delay:400ms]">
-              <Button to="/newsletters" icon={false}>
-                <Mail aria-hidden className="size-4" /> Subscribe
-              </Button>
-              <SocialLinks size="sm" />
-            </div>
-            {stats.length > 0 && (
-              <dl className="mt-12 grid max-w-[35rem] animate-rise grid-cols-3 gap-6 [animation-delay:450ms]">
-                {stats.map((s) => (
-                  <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                    <dt className="label text-fg-3">{s.label}</dt>
-                    <dd className="text-display-m font-medium leading-none">
-                      <CountUp value={s.value} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-        </div>
-      </PageHero>
+        <Button to="/newsletters" icon={false}>
+          <Mail aria-hidden className="size-4" /> Subscribe
+        </Button>
+        <SocialLinks size="sm" />
+      </SceneHero>
 
       {isLoading ? (
         <div className="wrap py-16">
