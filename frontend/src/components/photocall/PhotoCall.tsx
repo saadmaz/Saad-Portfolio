@@ -9,7 +9,6 @@ import { monthYear } from "@/lib/format";
 import { resizedUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import type { StagePhoto } from "@/lib/stagePhotos";
-import { FilmStrip } from "./FilmStrip";
 
 /** How long each photo stays up before the photographer takes the next one by himself. */
 const HOLD = 4500;
@@ -61,8 +60,8 @@ function Hint({ at, of, className }: { at: number; of: number; className?: strin
 
 /**
  * Speaking as a photo call: an ink photographer fires, and a real photo from the night lands on the pile of
- * prints and develops from black and white into colour. He stands on the whole roll of film: press him, the
- * arrows, a print or any frame for another.
+ * prints and develops from black and white into colour. Press him, the arrows
+ * or a print for another.
  */
 export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -161,14 +160,14 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
           onPointerLeave={() => setResting(false)}
           onFocus={() => setResting(true)}
           onBlur={() => setResting(false)}
-          className="relative [--print:min(78vw,25rem)] md:[--print:min(66vw,38rem)] lg:h-[clamp(18rem,46svh,40rem)] lg:[--print:min(46vw,54svh,42rem)]"
+          className="relative [--print:min(78vw,25rem)] md:[--print:min(66vw,38rem)] lg:h-[clamp(20rem,58svh,48rem)] lg:[--print:min(46vw,60svh,46rem)]"
         >
           <ol className="relative mx-auto h-[calc(var(--print)*0.65+7.25rem)] w-[var(--print)] lg:absolute lg:left-[59%] lg:top-1/2 lg:mx-0 lg:h-[calc(var(--print)*0.82)] lg:-translate-x-1/2 lg:-translate-y-[53%]">
             {photos.map(({ id, src, event }, i) => {
               const place = (i - index + n) % n;
               const top = place === 0;
               const last = place === n - 1 && n > 2;
-              // The pile holds the next few; the rest are on the film.
+              // The pile holds the next few; the rest wait their turn.
               if (place >= PILE.length && !last) return null;
               const spot = last ? ASIDE : PILE[place];
               return (
@@ -197,7 +196,7 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
                           ? shots > 0 && "animate-develop motion-reduce:animate-none"
                           : "contrast-[1.05] grayscale transition-[filter] duration-300 group-hover/print:grayscale-0",
                       )}
-                      // The film's own small copy, until the full one is here.
+                      // A small copy, until the full one is here.
                       style={near ? { backgroundImage: `url("${resizedUrl(src, 480)}")` } : undefined}
                     >
                       {near && (
@@ -281,11 +280,10 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
             </button>
           </div>
 
-          {/* Beside the photographer until there is a row to spare under the film. */}
+          {/* Beside the photographer until there is a row to spare underneath. */}
           <Hint className="absolute bottom-6 right-0 w-[9.5rem] text-right lg:hidden" at={index + 1} of={n} />
         </div>
       </div>
-      <FilmStrip photos={photos} index={index} loaded={near} onPick={pick} />
       <div className="wrap hidden pt-3 lg:block">
         <Hint at={index + 1} of={n} />
       </div>
