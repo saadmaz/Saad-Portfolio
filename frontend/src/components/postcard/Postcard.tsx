@@ -1,9 +1,19 @@
-import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
+import { ArrowUpRight, RotateCw } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { OPENERS, mailLink } from "@/lib/postcard";
 import { CONTACT } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { PictureSide } from "./PictureSide";
+import type { Street } from "./PostStreet";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -62,45 +72,68 @@ function Postmark({ time }: { time: string }) {
   );
 }
 
+const face = "rounded-[6px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]";
+
 /**
- * The contact section's postcard. Visitors write on it, or start from an opener, and "Post it" hands the
- * message to their own email app as the postmark comes down.
+ * The contact section's postcard. It arrives picture side up and turns over to be written on. "Post it" sends
+ * the card into the pillar box on the street, then hands the message to the visitor's own email app.
  */
-export function Postcard({ time }: { time: string }) {
-  const card = useRef<HTMLDivElement>(null);
+export function Postcard({
+  time,
+  cardRef,
+  street,
+  onExpect,
+}: {
+  time: string;
+  cardRef: RefObject<HTMLDivElement>;
+  street: RefObject<Street>;
+  /** The visitor is reaching for "Post it", or has let go. */
+  onExpect: (expecting: boolean) => void;
+}) {
+  const tilted = useRef<HTMLDivElement>(null);
   const typing = useRef(0);
+  const flying = useRef(false);
   const [message, setMessage] = useState("");
   const [ghost, setGhost] = useState("");
+  const [picture, setPicture] = useState(false);
   const [posted, setPosted] = useState(0);
+  const [sent, setSent] = useState(false);
 
-  // Until someone writes, the card writes itself once it is seen.
+  // Picture first; once seen it turns over and, until someone writes, writes itself.
   useEffect(() => {
-    const el = card.current;
+    const el = cardRef.current;
     if (!el) return;
     const line = OPENERS[0].text;
+    if (calm()) return setGhost(line);
+    setPicture(true);
+    let turn = 0;
     let timer = 0;
     const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
         seen.disconnect();
-        if (calm()) return setGhost(line);
-        let n = 0;
-        timer = window.setInterval(() => {
-          setGhost(line.slice(0, ++n));
-          if (n >= line.length) window.clearInterval(timer);
-        }, 34);
+        turn = window.setTimeout(() => {
+          setPicture(false);
+          let n = -18; // let it finish turning
+          timer = window.setInterval(() => {
+            setGhost(line.slice(0, Math.max(0, ++n)));
+            if (n >= line.length) window.clearInterval(timer);
+          }, 34);
+        }, 1500);
       },
       { threshold: 0.4 },
     );
     seen.observe(el);
     return () => {
       seen.disconnect();
+      window.clearTimeout(turn);
       window.clearInterval(timer);
       window.clearInterval(typing.current);
     };
-  }, []);
+  }, [cardRef]);
 
   const write = (text: string) => {
+    setPicture(false);
     window.clearInterval(typing.current);
     if (calm()) return setMessage(text);
     let n = 0;
@@ -112,84 +145,164 @@ export function Postcard({ time }: { time: string }) {
   };
 
   const tilt = (e: PointerEvent) => {
-    const el = card.current;
+    const el = tilted.current;
     if (!el || e.pointerType !== "mouse" || calm()) return;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `rotate(0.6deg) rotateX(${-y * 7}deg) rotateY(${x * 9}deg)`;
+    el.style.transform = `rotateX(${-y * 7}deg) rotateY(${x * 9}deg)`;
+  };
+
+  const post = async (e: MouseEvent<HTMLAnchorElement>) => {
+    const card = cardRef.current;
+    const mouth = street.current?.mouth();
+    if (flying.current) return e.preventDefault();
+    setPosted((p) => p + 1);
+    setSent(true);
+    // Modified clicks and reduced motion go straight to the email app.
+    if (!card || !mouth || calm() || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const link = e.currentTarget.href;
+    flying.current = true;
+    const r = card.getBoundingClientRect();
+    const x = mouth.left + mouth.width / 2 - (r.left + r.width / 2);
+    const y = mouth.top + mouth.height / 2 - (r.top + r.height / 2);
+    const k = (mouth.width * 0.95) / r.width;
+    const over = `translate(${x}px, ${y - r.height * k * 0.75}px)`;
+    await card
+      .animate(
+        [
+          { transform: "none", easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
+          {
+            transform: `translate(${x * 0.12}px, ${-r.height * 0.1}px) rotate(7deg) scale(0.8)`,
+            offset: 0.3,
+          },
+          { transform: `${over} rotate(-4deg) scale(${k})`, offset: 0.84, easing: "ease-in" },
+          { transform: `translate(${x}px, ${y}px) scale(${k}, ${k * 0.06})` },
+        ],
+        // After the postmark has landed.
+        { duration: 1000, delay: 420, fill: "forwards" },
+      )
+      .finished.catch(() => {});
+    street.current?.receive();
+    onExpect(false);
+    window.location.href = link;
+    // A fresh card, with the words still on it in case no email app opened.
+    card.getAnimations().forEach((a) => a.cancel());
+    card.animate(
+      [
+        { transform: "translateY(-60px) rotate(-7deg)", opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 700, delay: 900, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
+    );
+    flying.current = false;
   };
 
   return (
-    <div className="w-full [perspective:1200px]">
-      <div
-        ref={card}
-        onPointerMove={tilt}
-        onPointerLeave={() => card.current && (card.current.style.transform = "")}
-        className="relative rotate-[1.2deg] rounded-[6px] bg-[rgb(253_252_248)] p-5 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] transition-transform duration-500 ease-out sm:grid sm:min-h-[clamp(19rem,42svh,25rem)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-7"
-      >
-        <div className="flex flex-col sm:border-r sm:border-black/15 sm:pr-7">
-          <label
-            htmlFor="postcard-message"
-            className="pr-24 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-black/60 sm:pr-0"
+    <div className="w-full">
+      <div ref={cardRef} className="[perspective:1400px]">
+        <div
+          ref={tilted}
+          onPointerMove={tilt}
+          onPointerLeave={() => tilted.current && (tilted.current.style.transform = "")}
+          className="transition-transform duration-500 ease-out [transform-style:preserve-3d]"
+        >
+          <div
+            className="relative transition-transform duration-1000 ease-[cubic-bezier(0.5,0,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
+            style={{ transform: picture ? "rotate(-1.6deg) rotateY(180deg)" : "rotate(1.6deg)" }}
           >
-            Write me a postcard
-          </label>
-          <textarea
-            id="postcard-message"
-            value={message}
-            onChange={(e) => {
-              window.clearInterval(typing.current);
-              setMessage(e.target.value);
-            }}
-            maxLength={600}
-            placeholder={ghost}
-            // Ruled lines that scroll along with the writing.
-            className="mt-[4.75rem] min-h-[10rem] w-full flex-1 resize-none bg-transparent bg-[linear-gradient(transparent_calc(2rem-1px),rgb(0_0_0/0.14)_calc(2rem-1px))] bg-[length:100%_2rem] bg-local font-mono text-base leading-8 tracking-[-0.02em] caret-[rgb(255_95_0)] outline-none [scrollbar-width:none] placeholder:text-black/55 focus-visible:ring-0 focus-visible:ring-offset-0 sm:mt-3"
-          />
-        </div>
+            <div
+              className={cn(
+                face,
+                "relative bg-[rgb(253_252_248)] p-5 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] sm:grid sm:min-h-[clamp(18rem,40svh,25rem)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-7",
+              )}
+            >
+              <div className="flex flex-col sm:border-r sm:border-black/15 sm:pr-7">
+                <label
+                  htmlFor="postcard-message"
+                  className="pr-24 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-black/60 sm:pr-0"
+                >
+                  Write me a postcard
+                </label>
+                <textarea
+                  id="postcard-message"
+                  value={message}
+                  onFocus={() => setPicture(false)}
+                  onChange={(e) => {
+                    window.clearInterval(typing.current);
+                    setMessage(e.target.value);
+                    setSent(false);
+                  }}
+                  maxLength={600}
+                  placeholder={ghost}
+                  // Ruled lines that scroll along with the writing.
+                  className="mt-[4.75rem] min-h-[10rem] w-full flex-1 resize-none bg-transparent bg-[linear-gradient(transparent_calc(2rem-1px),rgb(0_0_0/0.14)_calc(2rem-1px))] bg-[length:100%_2rem] bg-local font-mono text-[1rem] leading-8 tracking-[-0.02em] text-[rgb(17_17_19)] caret-[rgb(255_95_0)] outline-none [scrollbar-width:none] placeholder:text-black/55 focus-visible:ring-0 focus-visible:ring-offset-0 sm:mt-3"
+                />
+              </div>
 
-        <div className="flex flex-col sm:pl-7">
-          <div className="absolute right-4 top-4 sm:static sm:self-end">
-            <div className="relative">
-              <Stamp />
-              <span
-                key={posted}
-                className={cn(
-                  "pointer-events-none absolute -left-16 top-3 h-14 -rotate-[14deg] text-[rgb(17_17_19/0.72)] mix-blend-multiply sm:-left-24 sm:top-4 sm:h-[4.5rem]",
-                  posted > 0 && "animate-postmark motion-reduce:animate-none",
-                )}
-              >
-                <Postmark time={time} />
-              </span>
+              <div className="flex flex-col sm:pl-7">
+                <div className="absolute right-4 top-4 sm:static sm:self-end">
+                  <div className="relative">
+                    <Stamp />
+                    <span
+                      key={posted}
+                      className={cn(
+                        "pointer-events-none absolute -left-16 top-3 h-14 -rotate-[14deg] text-[rgb(17_17_19/0.72)] sm:-left-24 sm:top-4 sm:h-[4.5rem]",
+                        posted > 0 && "animate-postmark motion-reduce:animate-none",
+                      )}
+                    >
+                      <Postmark time={time} />
+                    </span>
+                  </div>
+                </div>
+                <address className="mt-5 flex flex-col not-italic sm:mt-auto">
+                  {["Saad Mazhar", "Colombo, Sri Lanka"].map((l) => (
+                    <span
+                      key={l}
+                      className="whitespace-nowrap border-b border-black/15 py-1.5 font-mono text-[0.8125rem] tracking-[-0.03em] xl:text-sm"
+                    >
+                      {l}
+                    </span>
+                  ))}
+                </address>
+                <a
+                  href={mailLink(CONTACT.email, message)}
+                  onClick={post}
+                  onPointerEnter={() => onExpect(true)}
+                  onPointerLeave={() => flying.current || onExpect(false)}
+                  onFocus={() => {
+                    setPicture(false);
+                    onExpect(true);
+                  }}
+                  onBlur={() => flying.current || onExpect(false)}
+                  className="group mt-5 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-[background-color,transform] hover:bg-[rgb(200_70_0)] active:scale-95"
+                >
+                  Post it
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-[1.125rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </div>
+            </div>
+
+            <div
+              aria-hidden
+              className={cn(
+                face,
+                "absolute inset-0 bg-[rgb(253_252_248)] p-3 shadow-[0_40px_70px_-28px_rgb(60_18_0/0.7)] [transform:rotateY(180deg)]",
+              )}
+            >
+              <div className="relative size-full overflow-hidden rounded-[3px]">
+                <PictureSide />
+              </div>
             </div>
           </div>
-          <address className="mt-5 flex flex-col not-italic sm:mt-auto">
-            {["Saad Mazhar", "Colombo, Sri Lanka"].map((l) => (
-              <span
-                key={l}
-                className="border-b border-black/15 whitespace-nowrap py-1.5 font-mono text-[0.8125rem] tracking-[-0.03em] xl:text-sm"
-              >
-                {l}
-              </span>
-            ))}
-          </address>
-          <a
-            href={mailLink(CONTACT.email, message)}
-            onClick={() => setPosted((p) => p + 1)}
-            className="group mt-5 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-[background-color,transform] hover:bg-[rgb(200_70_0)] active:scale-95"
-          >
-            Post it
-            <ArrowUpRight
-              aria-hidden
-              className="size-[1.125rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
         </div>
       </div>
 
-      <div className="mt-7 flex flex-wrap items-center gap-2">
-        <span className="label mr-1 w-full text-fg-2 xl:w-auto">Start with</span>
+      <div className="mt-8 flex flex-wrap items-center gap-2">
         {OPENERS.map((o) => (
           <button
             key={o.topic}
@@ -200,7 +313,21 @@ export function Postcard({ time }: { time: string }) {
             {o.topic}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setPicture((p) => !p)}
+          className="group inline-flex min-h-9 items-center gap-1.5 px-2 text-[0.8125rem] font-medium text-fg"
+        >
+          <RotateCw
+            aria-hidden
+            className="size-3.5 transition-transform duration-500 group-hover:rotate-180"
+          />
+          Turn it over
+        </button>
       </div>
+      <p role="status" className="mt-3 min-h-[1.25rem] text-sm text-fg-2">
+        {sent && `Your email app should open with this in it. If not, write to ${CONTACT.email}.`}
+      </p>
     </div>
   );
 }

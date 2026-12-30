@@ -26,7 +26,7 @@ const App = () => (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         {/* Transitions: the current page stays up until the next one can be drawn. */}
-        <BrowserRouter future={{ v7_startTransition: true }}>
+        <BrowserRouter>
           <ScrollToTop />
           <GaPageViews />
           <Suspense fallback={<div className="min-h-screen bg-base" />}>

@@ -143,8 +143,8 @@ export function DriftRow<T>({
       focused = false;
       update();
     };
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       update();
     });
     seen.observe(el);

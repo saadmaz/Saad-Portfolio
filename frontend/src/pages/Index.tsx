@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -11,6 +11,7 @@ import { DriftRow } from "@/components/DriftRow";
 import { PhotoCall } from "@/components/photocall/PhotoCall";
 import { WaveRide } from "@/components/car/WaveRide";
 import { Postcard } from "@/components/postcard/Postcard";
+import { PostStreet, type Street } from "@/components/postcard/PostStreet";
 import { Crossing } from "@/components/crossing/Crossing";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
@@ -536,32 +537,6 @@ function Writing() {
   );
 }
 
-/** Pulls its child a few pixels toward the cursor while the pointer is over it. */
-function Magnetic({ children, strength = 0.25 }: { children: ReactNode; strength?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const move = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    const dx = (e.clientX - r.left - r.width / 2) * strength;
-    const dy = (e.clientY - r.top - r.height / 2) * strength;
-    el.style.transform = `translate(${dx}px, ${dy}px)`;
-  };
-  const reset = () => {
-    if (ref.current) ref.current.style.transform = "";
-  };
-  return (
-    <span
-      ref={ref}
-      onPointerMove={move}
-      onPointerLeave={reset}
-      className="inline-flex transition-transform duration-300 ease-out motion-reduce:transform-none"
-    >
-      {children}
-    </span>
-  );
-}
-
 const CONTACT_WORDS = ["a conversation.", "what’s next.", "something real.", "something good."];
 
 /** Cycles the second headline line; each word slides up through a mask. Static under reduced motion. */
@@ -645,65 +620,62 @@ function useColomboTime() {
 }
 
 /**
- * Contact as an open door rather than a client pitch: a headline whose second line cycles, a human line and
- * copy-on-click email, beside a postcard to write on. Lines rise in when the section enters view.
+ * Contact as a street corner: a headline whose second line cycles and a copy-on-click email over a courier
+ * and a pillar box, beside the postcard that goes into it. The rule under them is the pavement.
  */
 function ContactCTA() {
   const colombo = useColomboTime();
+  const card = useRef<HTMLDivElement>(null);
+  const street = useRef<Street>(null);
+  const [expecting, setExpecting] = useState(false);
+  const cardPlace = useCallback(() => card.current?.getBoundingClientRect(), []);
   return (
     <section
-      className="section screen theme-orange overflow-hidden border-t-0"
+      className="section screen theme-orange overflow-hidden border-t-0 lg:!pb-6"
       aria-labelledby="contact-heading"
     >
       <Reveal className="wrap contact-stagger">
-        <div className="grid items-center gap-x-[clamp(2.5rem,5vw,5.5rem)] gap-y-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid gap-x-[clamp(2rem,4vw,4.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
           <div>
             <Eyebrow counted>Contact</Eyebrow>
             <h2
               id="contact-heading"
               // The rotating word would otherwise read as every option in a row.
               aria-label="Let’s build what’s next"
-              className="mt-[clamp(16px,3svh,32px)] text-[clamp(3rem,13.4vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:text-[clamp(3rem,min(5.9vw,13svh),5.2rem)]"
+              className="mt-[clamp(14px,2.4svh,28px)] text-[clamp(3rem,13.4vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:text-[clamp(3rem,min(5.9vw,12svh),5.6rem)]"
             >
               <span className="rise block">Let’s build</span>
               <span className="rise block whitespace-nowrap" style={{ animationDelay: "110ms" }}>
                 <RotatingWord />
               </span>
             </h2>
-            <p
-              className="rise mt-[clamp(16px,3svh,28px)] max-w-[30rem] text-body-l text-fg-2"
-              style={{ animationDelay: "220ms" }}
-            >
-              Whether you have a rough idea, a question, or just want to compare notes, my inbox is open.
-            </p>
-            <div className="rise mt-[clamp(20px,4svh,40px)]" style={{ animationDelay: "330ms" }}>
+            <div className="rise mt-[clamp(18px,3.2svh,34px)]" style={{ animationDelay: "220ms" }}>
               <CopyEmail />
-              <div className="mt-[clamp(18px,3.4svh,32px)] flex flex-wrap gap-3">
-                <Magnetic>
-                  <Button to="/contact" size="lg">
-                    Say hello
-                  </Button>
-                </Magnetic>
-                <Magnetic>
-                  <Button href={CONTACT.bookingUrl} variant="secondary" size="lg">
-                    Quick chat
-                  </Button>
-                </Magnetic>
-              </div>
+              <p className="mt-3 text-body text-fg-2">
+                Rough ideas welcome. Rather talk?{" "}
+                <a
+                  href={CONTACT.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-fg underline decoration-1 underline-offset-4 hover:decoration-2"
+                >
+                  Book a quick chat
+                </a>
+              </p>
             </div>
           </div>
           <div
-            className="rise mx-auto w-full max-w-[40rem] lg:max-w-none"
+            className="rise relative z-10 mx-auto mt-10 w-full max-w-[40rem] lg:row-span-2 lg:mt-0 lg:max-w-none lg:self-center"
             style={{ animationDelay: "300ms" }}
           >
-            <Postcard time={colombo.clock} />
+            <Postcard time={colombo.clock} cardRef={card} street={street} onExpect={setExpecting} />
+          </div>
+          <div className="mt-6 h-[13rem] self-end lg:mt-[clamp(8px,2svh,24px)] lg:h-[clamp(11rem,33svh,24rem)]">
+            <PostStreet ref={street} expecting={expecting} source={cardPlace} />
           </div>
         </div>
 
-        <div
-          className="rise mt-[clamp(28px,5svh,56px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-line-3 pt-[clamp(16px,3svh,28px)]"
-          style={{ animationDelay: "440ms" }}
-        >
+        <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-5 pt-[calc(clamp(14px,2.4svh,24px)+3px)] before:absolute before:left-1/2 before:top-0 before:h-[3px] before:w-screen before:-translate-x-1/2 before:bg-fg">
           <SocialLinks />
           <p className="flex items-center gap-2.5 font-mono text-meta text-fg-2">
             <span className="relative flex size-2">

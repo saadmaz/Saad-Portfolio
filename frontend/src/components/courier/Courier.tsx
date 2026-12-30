@@ -3,14 +3,45 @@ import { buildStrip, drawStrip, type Strip } from "@/components/crossing/stride"
 import { makeCanvas } from "@/components/crossing/strips";
 import riderUrl from "@/assets/rider-ink.webp";
 
+/** Where they pace between when nobody calls: two spots, each with some give (0–1 across the scene). */
+const PACE = [
+  [0.14, 0.12],
+  [0.46, 0.12],
+] as const;
+
 /**
- * The delivery rider from the homepage crowd, pacing about. They walk towards `to` (0–1 across the scene)
- * when it is set, and otherwise wander, change their mind and turn back.
+ * The delivery rider from the homepage crowd, pacing about. They walk towards `to` (0–1 across the scene, or
+ * beyond it to leave) when it is set, and otherwise wander, change their mind and turn back.
  */
-export function LostRider({ to }: { to: number | null }) {
+export function Courier({
+  to,
+  from = 0.3,
+  pace = PACE,
+  hurry = 0.95,
+  errand,
+  onArrive,
+}: {
+  to: number | null;
+  from?: number;
+  pace?: readonly (readonly [number, number])[];
+  /** Speed when called, in body heights per second. */
+  hurry?: number;
+  /** What they are called for; a new one reports arriving again even if they are already there. */
+  errand?: string;
+  /** Reached `to`. Called once for each new `to` or `errand`. */
+  onArrive?: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const goal = useRef(to);
-  goal.current = to;
+  const now = useRef({ from, pace, hurry, onArrive });
+  const told = useRef(false);
+  useEffect(() => {
+    goal.current = to;
+    told.current = false;
+  }, [to, errand]);
+  useEffect(() => {
+    now.current = { from, pace, hurry, onArrive };
+  });
 
   useEffect(() => {
     const el = canvas.current;
@@ -22,11 +53,11 @@ export function LostRider({ to }: { to: number | null }) {
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let x = 0.3;
+    let x = now.current.from;
     let dir = 1;
     let speed = 0;
     let phase = Math.PI / 2;
-    let wander = 0.42;
+    let wander = now.current.pace[1][0];
     let rest = 0;
     let frame = 0;
     let last = performance.now();
@@ -52,10 +83,10 @@ export function LostRider({ to }: { to: number | null }) {
       if (still) phase = 0;
       draw();
     };
-    const tick = (now: number) => {
+    const tick = (t: number) => {
       frame = requestAnimationFrame(tick);
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
+      const dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
       if (!rider) return;
       const called = goal.current !== null;
       if (called) rest = 0;
@@ -66,11 +97,17 @@ export function LostRider({ to }: { to: number | null }) {
         rest += dt;
         if (rest > 0.9 && rest - dt <= 0.9) dir = -dir;
         if (rest > 2) {
-          wander = x > 0.4 ? 0.14 + Math.random() * 0.12 : 0.46 + Math.random() * 0.12;
+          const [a, b] = now.current.pace;
+          const [spot, give] = x > (a[0] + b[0]) / 2 + a[1] / 2 ? a : b;
+          wander = spot + Math.random() * give;
           rest = 0;
         }
       }
-      const top = called ? 0.95 : 0.5;
+      if (there && called && !told.current) {
+        told.current = true;
+        now.current.onArrive?.();
+      }
+      const top = called ? now.current.hurry : 0.5;
       const wanted = there ? 0 : Math.min(top, (Math.abs(left) * w * 4) / h + 0.12);
       speed += (wanted - speed) * Math.min(1, dt * 9);
       if (!there) dir = Math.sign(left);
@@ -87,10 +124,22 @@ export function LostRider({ to }: { to: number | null }) {
     const size = new ResizeObserver(build);
     size.observe(el);
     art.onload = build;
-    art.src = riderUrl;
-    if (!still) frame = requestAnimationFrame(tick);
+    // Fetched as they come near, and only walking while on screen.
+    const near = new IntersectionObserver(
+      (entries) => {
+        cancelAnimationFrame(frame);
+        // On a busy page several changes arrive at once; only the latest is true.
+        if (!entries[entries.length - 1].isIntersecting) return;
+        if (!art.src) art.src = riderUrl;
+        last = performance.now();
+        if (!still) frame = requestAnimationFrame(tick);
+      },
+      { rootMargin: "400px" },
+    );
+    near.observe(el);
     return () => {
       cancelAnimationFrame(frame);
+      near.disconnect();
       size.disconnect();
       art.onload = null;
     };
