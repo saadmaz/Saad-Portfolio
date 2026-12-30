@@ -4,12 +4,12 @@ import { Reveal } from "@/components/ui";
 import sheetUrl from "@/assets/crowd-ink.webp";
 import visitor from "@/assets/crowd-visitor.webp";
 import { cn } from "@/lib/utils";
-import { Crowd, type Stopped } from "./crowd";
+import { Crowd } from "./crowd";
 
 /**
  * Sign-off before the footer: a crowd of working people, drawn in ink, hurries past while one person in
  * orange has stopped to look at their phone. That one is the visitor. Pointing at (or tapping) anyone else
- * makes them stop and say where they're going.
+ * makes them pause.
  */
 export function Crossing() {
   const stage = useRef<HTMLDivElement>(null);
@@ -17,13 +17,12 @@ export function Crossing() {
   const crowd = useRef<Crowd | null>(null);
   const release = useRef(0);
   const [arrived, setArrived] = useState(false);
-  const [stopped, setStopped] = useState<Stopped | null>(null);
 
   useEffect(() => {
     const el = stage.current;
     // No canvas support (tests, very old browsers): the visitor and copy still stand on their own.
     if (!el || !canvas.current?.getContext("2d")) return;
-    const c = new Crowd(canvas.current, setStopped);
+    const c = new Crowd(canvas.current);
     crowd.current = c;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
@@ -123,22 +122,6 @@ export function Crossing() {
           draggable={false}
           className="pointer-events-none absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 select-none"
         />
-        {stopped && (
-          // The outer box owns the position; the inner one is free to animate its own transform.
-          <div
-            aria-hidden
-            className="pointer-events-none absolute z-10 w-max max-w-[15rem] -translate-x-1/2 -translate-y-full"
-            style={{ left: `clamp(8rem, ${stopped.x}px, calc(100% - 8rem))`, top: stopped.y - 6 }}
-          >
-            <p
-              key={stopped.name}
-              className="animate-count-in rounded-2xl bg-fg px-4 py-2.5 text-center text-sm leading-snug text-fg-inverse"
-            >
-              <span className="block font-medium">{stopped.name}</span>
-              <span className="block text-[0.8125rem] opacity-70">On the way {stopped.going}</span>
-            </p>
-          </div>
-        )}
       </div>
     </section>
   );

@@ -22,7 +22,6 @@ const ROWS: Row[] = [
 const STEPS = 2.6;
 
 type Walker = { person: Person; row: number; x: number; walked: number; speed: number };
-export type Stopped = { name: string; going: string; x: number; y: number };
 
 /** Repeatable pseudo-random numbers, so the crowd looks the same on every visit. */
 function seeded(seed: number) {
@@ -46,10 +45,7 @@ export class Crowd {
   private pointer: { x: number; y: number } | null = null;
   private stopped: Walker | null = null;
 
-  constructor(
-    canvas: HTMLCanvasElement,
-    private onStop: (s: Stopped | null) => void,
-  ) {
+  constructor(canvas: HTMLCanvasElement) {
     this.c = canvas.getContext("2d")!;
   }
 
@@ -83,7 +79,7 @@ export class Crowd {
 
   private populate() {
     const rand = seeded(20);
-    this.stop(null);
+    this.stopped = null;
     this.walkers = ROWS.flatMap((r, row) => {
       const span = this.w + this.margin(row) * 2;
       const count = Math.max(3, Math.round(span / (this.tall(row) * r.gap)));
@@ -141,16 +137,8 @@ export class Crowd {
     return null;
   }
 
-  private stop(w: Walker | null) {
-    if (w === this.stopped) return;
-    this.stopped = w;
-    if (!w) return this.onStop(null);
-    const b = this.box(w);
-    this.onStop({ name: w.person.name, going: w.person.going, x: b.x, y: b.top });
-  }
-
   private step(dt: number) {
-    this.stop(this.pointer ? this.under(this.pointer) : null);
+    this.stopped = this.pointer ? this.under(this.pointer) : null;
     for (const w of this.walkers) {
       const { dir, pace } = ROWS[w.row];
       if (w === this.stopped) w.speed = 0;
