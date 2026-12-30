@@ -20,7 +20,13 @@ import { allowMethods } from "./_lib/http.js";
 import { findPublishedPost, type Post } from "./_lib/posts.js";
 import { canonicalOf, coverOf, SLUG_RE, seoDescriptionOf, seoTitleOf } from "../src/lib/article-core.js";
 import { BASE_URL, SITE_NAME, fitDescription, pageTitle } from "../src/lib/seo-content.js";
-import { applyHeadMeta, escapeHtml, imageMimeOf, POST_PAGES_DIR } from "../src/lib/share-meta.js";
+import {
+  applyHeadMeta,
+  withoutFirstPaint,
+  escapeHtml,
+  imageMimeOf,
+  POST_PAGES_DIR,
+} from "../src/lib/share-meta.js";
 import type { HeadMeta, ShareImage } from "../src/lib/share-meta.js";
 
 const CACHE_OK = "public, max-age=0, s-maxage=60, stale-while-revalidate=86400";
@@ -99,6 +105,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return r ? await r.text() : null;
   };
 
+  const loadShell = async () => {
+    const home = await loadStatic("/index.html");
+    return home && withoutFirstPaint(home);
+  };
+
   const slug = String(req.query.slug ?? "").toLowerCase();
   const valid = SLUG_RE.test(slug);
   const [prerendered, post] = valid
@@ -113,17 +124,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   // Lookup failed: serve what the build made (or the shell) unchanged.
   if (post === undefined) {
-    const page = prerendered ?? (await loadStatic("/index.html"));
+    const page = prerendered ?? (await loadShell());
     return page ? send(200, page, CACHE_MISS) : res.status(502).send("Page unavailable");
   }
 
   // Not published (or never existed): the app shows its not-found state.
   if (post === null) {
-    const shell = await loadStatic("/index.html");
+    const shell = await loadShell();
     return shell ? send(404, shell, CACHE_MISS) : res.status(404).send("Not found");
   }
 
-  const base = prerendered ?? (await loadStatic("/index.html"));
+  const base = prerendered ?? (await loadShell());
   if (!base) return res.status(502).send("Page unavailable");
   const withBody = prerendered ? base : injectArticle(base, post);
   return send(200, applyHeadMeta(withBody, postHeadMeta(post, !!prerendered)), CACHE_OK);

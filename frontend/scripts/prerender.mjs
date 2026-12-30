@@ -20,7 +20,7 @@
  * each page's <SEO> component imports.
  */
 
-import { readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { pageCodeFinder } from "./page-code.mjs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -102,7 +102,8 @@ import {
   slugify,
   socialImageOf,
 } from "../src/lib/article-core.js";
-import { applyHeadMeta, POST_PAGES_DIR } from "../src/lib/share-meta.js";
+import { pageDataPath } from "../src/lib/pageData.js";
+import { applyHeadMeta, POST_PAGES_DIR, withFirstPaint } from "../src/lib/share-meta.js";
 import { renderOg, loadPhoto, loadLogo, OG_WIDTH, OG_HEIGHT, SCALE as OG_SCALE } from "./og/render.mjs";
 import { ogVersion } from "./og/version.mjs";
 
@@ -271,6 +272,11 @@ function injectContent(
     .filter(Boolean)
     .join("\n");
 
+  const entries = [...LAYOUT_SNAPSHOT, ...(snapshot ?? [])];
+  for (const [key, data] of snapshot ?? [])
+    if (key[1] === "detail" || key[0] === "blog") keepPageData(key, data);
+  LAST_PAGE = { path: routePath, entries };
+
   // What crawlers see, hashed per indexable URL so IndexNow only hears about real changes
   // (not every build's new asset file names).
   if (!noIndex && !canonical) CONTENT_HASHES[pageUrl] = hash(content);
@@ -303,6 +309,65 @@ function preloadLink(img) {
     ? ` imagesrcset="${escape(img.srcset)}" imagesizes="${escape(img.sizes || "100vw")}"`
     : "";
   return `<link rel="preload" as="image" href="${escape(img.href)}"${set} fetchpriority="high" />\n`;
+}
+
+/** Draws a page the way the app will (built by `npm run build` just before this script). */
+// React picks its quiet, fast build from this.
+process.env.NODE_ENV ??= "production";
+const { render: drawPage } = await import("../node_modules/.first-paint/first-paint.js");
+
+/** Pages written so far, still waiting for their first screen: file → { path, entries }. */
+const TO_DRAW = new Map();
+
+/** Query key → its /data file. Single items are collected as their pages are written. */
+const PAGE_DATA = new Map();
+const keepPageData = (key, data) => {
+  const path = pageDataPath(key);
+  if (path && data !== undefined && data !== null) PAGE_DATA.set(path, data);
+};
+
+function writePageData() {
+  if (!Q.projects) return;
+  const lists =
+    "projects featured latestPost postCards experience skills certificates events education courses";
+  const more =
+    "awards languages hackathons volunteer organizations newsletters publications patents about contact";
+  for (const [key, data] of pageSnapshot(...`${lists} ${more} authors`.split(" "))) keepPageData(key, data);
+  mkdirSync(join(DIST_DIR, "data"), { recursive: true });
+  for (const [path, data] of PAGE_DATA)
+    writeFileSync(
+      join(DIST_DIR, path),
+      JSON.stringify({ builtAt: BUILT_AT, data }, snapshotReplacer),
+      "utf-8",
+    );
+  console.log(`✅ Page data copies: ${PAGE_DATA.size}`);
+}
+
+/**
+ * Puts each page's first screen into its HTML, so visitors see it before any script loads. A page that
+ * can't be drawn here (article bodies need a browser to be sanitized) keeps the plain copy, as before.
+ */
+async function drawFirstScreens() {
+  let drawn = 0;
+  const skipped = new Map();
+  for (const [file, { path, entries }] of TO_DRAW) {
+    try {
+      const body = await drawPage(path, JSON.parse(JSON.stringify(entries, snapshotReplacer)));
+      if (!body.includes("<main")) throw new Error("nothing drawn");
+      for (const [, asset] of body.matchAll(/["'(\s](\/assets\/[\w.-]+)/g))
+        if (!existsSync(join(DIST_DIR, asset))) throw new Error(`${asset} is not in the build`);
+      // The crawler copy keeps the page's only <h1> and its ids.
+      const quiet = body.replace(/<(\/?)h1\b/g, "<$1div");
+      const html = withFirstPaint(readFileSync(file, "utf-8"), quiet);
+      writeFileSync(file, html, "utf-8");
+      drawn++;
+    } catch (err) {
+      skipped.set(err.message, [...(skipped.get(err.message) ?? []), path]);
+    }
+  }
+  console.log(`✅ First screens drawn: ${drawn} of ${TO_DRAW.size}`);
+  for (const [why, paths] of skipped)
+    console.log(`   Not drawn (${why}): ${paths.length}, e.g. ${paths.slice(0, 3).join(", ")}`);
 }
 
 const pageCode = pageCodeFinder({
@@ -501,6 +566,8 @@ function staticSnapshot(routePath, data) {
 
 /** Indexable page URL → hash of its crawler-visible content (see scripts/indexnow.mjs). */
 const CONTENT_HASHES = {};
+/** The page injectContent() just built, for whichever function writes it to disk. */
+let LAST_PAGE = null;
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 
 /** Every prerendered path; written to dist/routes.json for the 404 check in functions/_middleware.ts. */
@@ -516,6 +583,7 @@ function writeRoute(routePath, html) {
   const file = routePath === "/" ? join(DIST_DIR, "index.html") : join(DIST_DIR, `${routePath}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html, "utf-8");
+  TO_DRAW.set(file, LAST_PAGE);
 }
 
 /**
@@ -531,6 +599,7 @@ function writePostPage(slug, html, { listed = true } = {}) {
   const dir = join(DIST_DIR, POST_PAGES_DIR);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${slug}.html`), html, "utf-8");
+  TO_DRAW.set(join(dir, `${slug}.html`), LAST_PAGE);
 }
 
 // ── Data ─────────────────────────────────────────────────────────────────
@@ -1858,6 +1927,7 @@ function writeNotFound(shell) {
     og: { title: "Page not found" },
   });
   writeFileSync(join(DIST_DIR, "404.html"), html, "utf-8");
+  TO_DRAW.set(join(DIST_DIR, "404.html"), LAST_PAGE);
 }
 
 function prerenderEvents(shell, events) {
@@ -2512,6 +2582,8 @@ async function main() {
   writeSitemaps(data);
   writeRedirects(data);
   writeNotFound(shell);
+  writePageData();
+  await drawFirstScreens();
   writeFileSync(join(DIST_DIR, "routes.json"), JSON.stringify([...ROUTES].sort()), "utf-8");
   console.log(`✅ routes.json (${ROUTES.size} pages)`);
   writeLlmsFull(data);

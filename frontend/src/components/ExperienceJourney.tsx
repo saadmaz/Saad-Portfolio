@@ -4,8 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui";
 import { Mark } from "@/components/cards";
 import { companyPeriod, type Company } from "@/lib/experience";
-import { spinWheels } from "@/components/tuktuk/spinWheels";
-import { TukTuk } from "@/components/tuktuk/TukTuk";
+import { CarTop } from "@/components/car/CarTop";
 import { roadPath, type Point } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 import { resizedUrl } from "@/lib/images";
@@ -36,7 +35,7 @@ function CompanyCard({ company, index }: { company: Company; index: number }) {
   return (
     <Link
       to={`/experience/${company.slug}`}
-      className="group/card block rounded-[22px] border border-line bg-surface/70 p-6 backdrop-blur-sm transition-[border-color,background-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-accent/40 hover:bg-surface hover:shadow-[0_24px_60px_-28px_rgb(0_0_0/0.8)] md:p-8"
+      className="group/card block rounded-[22px] border border-line bg-surface/70 p-5 backdrop-blur-sm transition-[border-color,background-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-accent/40 hover:bg-surface hover:shadow-[0_24px_60px_-28px_rgb(0_0_0/0.8)] md:p-8"
     >
       <div className="flex items-center gap-3">
         <span className="label text-accent">{pad(index + 1)}</span>
@@ -52,7 +51,7 @@ function CompanyCard({ company, index }: { company: Company; index: number }) {
       {company.meta && <p className="mt-2 font-mono text-meta text-fg-3">{company.meta}</p>}
       <ol className="mt-6 flex flex-col gap-5">
         {company.roles.map((r) => (
-          <li key={r.title + r.period} className="flex flex-col gap-2 border-l border-line-2 pl-5">
+          <li key={r.title + r.period} className="flex flex-col gap-2 border-l border-line-2 pl-4 md:pl-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h3 className="text-h4 font-medium">{r.title}</h3>
               <span className="font-mono text-meta text-fg-3">{r.period}</span>
@@ -83,14 +82,12 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const stops = useRef<(HTMLDivElement | null)[]>([]);
   const road = useRef<SVGPathElement>(null);
-  const tuk = useRef<SVGSVGElement>(null);
-  const facing = useRef(1);
   const maskId = `road-${useId().replace(/:/g, "")}`;
   const [geo, setGeo] = useState<{ w: number; h: number; d: string } | null>(null);
   const [draw, setDraw] = useState<{
     len: number;
     progress: number;
-    tip: (Point & { facing: number; tilt: number }) | null;
+    tip: (Point & { heading: number }) | null;
   }>({
     len: 0,
     progress: 1,
@@ -135,13 +132,10 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
       const p = path.getPointAtLength(len * progress);
       const near = path.getPointAtLength(Math.max(0, len * progress - 6));
       const ahead = path.getPointAtLength(Math.min(len, len * progress + 6));
-      const dx = ahead.x - near.x;
-      // Straight stretches keep the direction it was already facing.
-      if (Math.abs(dx) > 1) facing.current = Math.sign(dx);
-      const tilt = facing.current * Math.min(26, (Math.abs(dx) / 12) * 26);
-      const tip = still || progress >= 1 ? null : { x: p.x, y: p.y, facing: facing.current, tilt };
+      // The car is drawn facing up, so straight down the page is half a turn.
+      const heading = (Math.atan2(ahead.y - near.y, ahead.x - near.x) * 180) / Math.PI + 90;
+      const tip = still || progress >= 1 ? null : { x: p.x, y: p.y, heading };
       setDraw({ len, progress, tip });
-      if (tuk.current) spinWheels(tuk.current, len * progress, 100);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -157,7 +151,8 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
   }, [geo]);
 
   const wide = (geo?.w ?? 0) >= 768;
-  const width = wide ? 56 : 22;
+  const width = wide ? 56 : 30;
+  const car = wide ? { w: 40, h: 87 } : { w: 22, h: 48 };
 
   return (
     <div ref={wrap} className="relative">
@@ -170,6 +165,17 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
           viewBox={`0 0 ${geo.w} ${geo.h}`}
         >
           <defs>
+            <linearGradient
+              id={`${maskId}-beam`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              x2="0"
+              y1={-car.h * 0.44}
+              y2={-car.h * 1.7}
+            >
+              <stop offset="0" stopColor="rgb(255 238 210 / 0.55)" />
+              <stop offset="1" stopColor="rgb(255 238 210 / 0)" />
+            </linearGradient>
             <mask
               id={maskId}
               maskUnits="userSpaceOnUse"
@@ -222,28 +228,31 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
               strokeWidth={width}
               strokeLinecap="round"
             />
-            {wide && (
-              <path
-                d={geo.d}
-                fill="none"
-                stroke="rgb(255 255 255 / 0.55)"
-                strokeWidth={2.5}
-                strokeDasharray="12 16"
-              />
-            )}
+            <path
+              d={geo.d}
+              fill="none"
+              stroke="rgb(255 255 255 / 0.55)"
+              strokeWidth={wide ? 2.5 : 1.5}
+              strokeDasharray={wide ? "12 16" : "8 11"}
+            />
           </g>
           {draw.tip && (
-            <g
-              transform={`translate(${draw.tip.x} ${draw.tip.y}) rotate(${draw.tip.tilt}) scale(${draw.tip.facing} 1)`}
-            >
-              <TukTuk
-                ref={tuk}
-                x={wide ? -56 : -27}
-                y={wide ? -62 : -30}
-                width={wide ? 112 : 54}
-                height={wide ? 82 : 40}
-                className="overflow-visible drop-shadow-[0_8px_10px_rgb(0_0_0/0.5)]"
+            <g transform={`translate(${draw.tip.x} ${draw.tip.y}) rotate(${draw.tip.heading})`}>
+              {/* Headlights on the road ahead. */}
+              <path
+                d={`M${-car.w * 0.36} ${-car.h * 0.44}L${-car.w * 0.95} ${-car.h * 1.7}H${car.w * 0.95}L${car.w * 0.36} ${-car.h * 0.44}Z`}
+                fill={`url(#${maskId}-beam)`}
               />
+              <rect
+                x={-car.w * 0.5}
+                y={-car.h * 0.46}
+                width={car.w}
+                height={car.h * 0.98}
+                rx={car.w * 0.4}
+                fill="rgb(0 0 0 / 0.4)"
+                style={{ filter: "blur(5px)" }}
+              />
+              <CarTop x={-car.w / 2} y={-car.h / 2} width={car.w} height={car.h} />
             </g>
           )}
         </svg>
@@ -255,14 +264,14 @@ export function ExperienceJourney({ companies }: { companies: Company[] }) {
           return (
             <li
               key={c.key}
-              className="group/stop grid grid-cols-[64px_minmax(0,1fr)] items-start gap-5 md:grid-cols-2 md:items-center md:gap-16"
+              className="group/stop grid grid-cols-[48px_minmax(0,1fr)] items-start gap-3 md:grid-cols-2 md:items-center md:gap-16"
             >
               <div
                 ref={(el) => {
                   stops.current[i] = el;
                 }}
                 className={cn(
-                  "relative flex size-16 items-center justify-center md:size-[13.75rem] md:justify-self-center",
+                  "relative flex size-12 items-center justify-center md:size-[13.75rem] md:justify-self-center",
                   flip && "md:order-2",
                 )}
               >

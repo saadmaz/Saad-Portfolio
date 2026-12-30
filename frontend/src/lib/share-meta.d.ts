@@ -25,3 +25,5 @@ export function escapeHtml(str: unknown): string;
 export function truncate(s: string | undefined | null, n: number): string;
 export function imageMimeOf(url: string | undefined | null): string;
 export function applyHeadMeta(html: string, meta: HeadMeta): string;
+export function withFirstPaint(html: string, body: string): string;
+export function withoutFirstPaint(html: string): string;

@@ -8,8 +8,8 @@ import { Button, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/u
 import { ProjectTile } from "@/components/cards";
 import { Toolbox } from "@/components/toolbox/Toolbox";
 import { DriftRow } from "@/components/DriftRow";
-import { HouseLights } from "@/components/hall/HouseLights";
-import { WaveRide } from "@/components/tuktuk/WaveRide";
+import { PhotoCall } from "@/components/photocall/PhotoCall";
+import { WaveRide } from "@/components/car/WaveRide";
 import { Crossing } from "@/components/crossing/Crossing";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
@@ -65,10 +65,10 @@ function Hero({
             alt=""
             aria-hidden
             fetchPriority="high"
-            className="pointer-events-none absolute right-[-24%] top-[3rem] aspect-square h-[min(46%,96vw)] w-auto max-w-none opacity-75 [mask-image:linear-gradient(to_bottom,black_35%,transparent_80%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
           />
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
-            <span className="mb-[clamp(12px,2.6svh,24px)] inline-flex w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 [@media(max-height:719px)]:hidden">
+            <span className="mb-[clamp(12px,2.6svh,24px)] hidden w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 sm:inline-flex [@media(max-height:719px)]:!hidden">
               <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
               Currently building TankSudda & Stopwash
             </span>
@@ -169,7 +169,7 @@ function SelectedWork() {
     return [...lead, ...rest].filter((p) => p.cardImage || p.heroImage || p.image).slice(0, 10);
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
-  const tile = "w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
+  const tile = "w-[min(76vw,20rem)] sm:w-[clamp(240px,min(28vw,calc(100svh-370px)),400px)]";
   return (
     // White section; tiles stay square and are capped to what fits one screen.
     <section className="section screen theme-light border-t-0" aria-labelledby="work-heading">
@@ -214,7 +214,7 @@ function ExperienceList() {
   const { data = [], isLoading } = useExperience();
   const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
   const scroller = useRef<HTMLDivElement>(null);
-  // Where the tuk-tuk is heading (null until the section is seen), and where it has pulled up.
+  // Where the car is heading (null until the section is seen), and where it has pulled up.
   const [stop, setStop] = useState<number | null>(null);
   const [parked, setParked] = useState<number | null>(null);
   const n = Math.max(companies.length, 1);
@@ -223,8 +223,8 @@ function ExperienceList() {
   const wave = useMemo(() => {
     const midY = (WAVE_HI + WAVE_LO) / 2;
     return [
-      { x: 0, y: midY + 8 },
-      ...companies.map((_, i) => ({ x: i * 100 + 50, y: i % 2 === 0 ? WAVE_LO : WAVE_HI })),
+      { x: 0, y: midY + 4 },
+      ...companies.map((_, i) => ({ x: i * 100 + 50, y: i % 2 === 0 ? WAVE_HI : WAVE_LO })),
       { x: total, y: midY },
     ];
   }, [companies, total]);
@@ -263,7 +263,7 @@ function ExperienceList() {
     const col = el.scrollWidth / n;
     el.scrollTo({ left: (next + 0.5) * col - el.clientWidth / 2, behavior: "smooth" });
   };
-  /** When the row is wider than the screen, the tuk-tuk keeps up with whoever is in the middle. */
+  /** When the row is wider than the screen, the car keeps up with whoever is in the middle. */
   const follow = () => {
     const el = scroller.current;
     if (!el || el.scrollWidth <= el.clientWidth + 1) return;
@@ -315,7 +315,7 @@ function ExperienceList() {
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
         <div
-          className="relative h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:250px]"
+          className="relative h-[clamp(400px,50svh,470px)] md:h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:250px]"
           style={{ width: `max(100%, ${n} * var(--col))` }}
         >
           <svg
@@ -351,7 +351,7 @@ function ExperienceList() {
           </svg>
           {ready && <WaveRide points={wave} total={total} stop={stop} onArrive={setParked} />}
           {companies.map((c, i) => {
-            const low = i % 2 === 0;
+            const low = i % 2 === 1;
             const y = low ? WAVE_LO : WAVE_HI;
             const current = c.roles.some((r) => r.isCurrent);
             return (
@@ -425,7 +425,7 @@ function ExperienceList() {
 function Speaking() {
   const { data = [] } = useEvents();
   const events = useMemo(() => mainStageEvents(data), [data]);
-  return events.length ? <HouseLights events={events} /> : null;
+  return events.length ? <PhotoCall events={events} /> : null;
 }
 
 const MIN_CMS_TOOLS = 8;
@@ -456,7 +456,9 @@ function Capabilities() {
               Tools I <span className="soft">build with</span>
             </h2>
           </div>
-          <Button to="/skills">All skills</Button>
+          <Button to="/skills" className="self-start md:self-auto">
+            All skills
+          </Button>
         </Reveal>
       </div>
       <Reveal>

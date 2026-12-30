@@ -17,6 +17,14 @@
         visibility: hidden;
         animation: reveal-prerendered 0s 4s forwards;
       }
+      /* Pages that arrive already drawn (src/app/first-paint.tsx) never need the plain copy. */
+      [data-painted] [data-prerendered] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        animation: none;
+      }
       @keyframes reveal-prerendered {
         to {
           visibility: visible;
@@ -28,6 +36,14 @@
         [data-prerendered] {
           visibility: visible;
           animation: none;
+        }
+        [data-painted] [data-prerendered] {
+          position: static;
+          width: auto;
+          height: auto;
+        }
+        [data-first-paint] {
+          display: none;
         }
       </style>
     </noscript>

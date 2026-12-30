@@ -70,6 +70,11 @@ export const HEADER_RULES = [
   { path: "/apple-touch-icon.png", headers: { "Cache-Control": "public, max-age=3600, must-revalidate" } },
   { path: "/site.webmanifest", headers: { "Cache-Control": "public, max-age=3600, must-revalidate" } },
   { path: "/_prerendered/*", headers: NOINDEX },
+  // Page data copies: shown while the live version loads, so a few minutes old is fine.
+  {
+    path: "/data/*",
+    headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=86400", ...NOINDEX },
+  },
   { path: "/routes.json", headers: NOINDEX },
   { path: "/redirects.json", headers: NOINDEX },
   { path: "/404.html", headers: NOINDEX },

@@ -93,3 +93,16 @@ export function applyHeadMeta(html, m) {
   }
   return html;
 }
+
+/** Puts a drawn first screen (src/app/first-paint.tsx) into a page. Marked, so it can be taken out again. */
+export const withFirstPaint = (html, body) =>
+  html
+    .replace('<html lang="en"', () => '<html lang="en" data-painted')
+    .replace(
+      '<div id="root">',
+      () => `<div id="root"><!--first-paint--><div data-first-paint>${body}</div><!--/first-paint-->`,
+    );
+
+/** The same page without it: the homepage's file doubles as the shell for pages the build didn't make. */
+export const withoutFirstPaint = (html) =>
+  html.replace(/<!--first-paint-->[\s\S]*?<!--\/first-paint-->/, "").replace(" data-painted", "");

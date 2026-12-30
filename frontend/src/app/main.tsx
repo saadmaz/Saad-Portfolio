@@ -36,9 +36,15 @@ stripPrerenderedSeoTags();
 // Always a fresh client-side mount. The build's prerender step
 // (scripts/prerender.mjs) writes crawler-visible static HTML into this
 // element for search engines and other non-JS clients; it isn't meant to
-// be hydrated - React replaces it here as soon as the bundle loads.
+// be hydrated - React replaces it here as soon as the bundle loads, and the
+// drawn first screen beside it (src/app/first-paint.tsx) in the same step.
 // The page's code comes first, so one render draws everything. If it fails to load, the app renders
 // anyway and its error boundary deals with it.
 preloadRoute(window.location.pathname)
   .catch(() => {})
-  .then(() => createRoot(rootElement).render(<App />));
+  .then(() => {
+    createRoot(rootElement).render(<App />);
+    // The first screen was already on show, so its entrance animations are skipped (index.css). Later
+    // pages get theirs: by now the skipped ones count as finished and don't start over.
+    window.setTimeout(() => document.documentElement.removeAttribute("data-painted"), 2500);
+  });

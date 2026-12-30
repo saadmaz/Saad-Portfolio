@@ -1,15 +1,19 @@
 import { useEffect, useRef } from "react";
 import { waveY, type Point } from "@/lib/journey";
 import { spinWheels } from "./spinWheels";
-import { TukTuk } from "./TukTuk";
+import { CarSide } from "./CarSide";
 
-const WIDTH = 92;
-const HEIGHT = (WIDTH * 94) / 128;
+const WIDTH = 124;
+const HEIGHT = (WIDTH * 142) / 476;
+/** Where the tyres touch, up from the bottom of the drawing. */
+const TYRES = (WIDTH * 4) / 476;
+/** From the middle of the car to each axle. */
+const AXLE = (WIDTH * 136) / 476;
 /** Parked just short of the logo, clear of its circle. */
-const PARK = 104;
+const PARK = 125;
 
 /**
- * A tuk-tuk that drives along the experience wave to whichever company is chosen. `points` are in the
+ * A car that drives along the experience wave to whichever company is chosen. `points` are in the
  * curve's own units: `total` wide and 100 tall, stretched over the parent.
  */
 export function WaveRide({
@@ -36,11 +40,18 @@ export function WaveRide({
     if (!el || !road || !svg.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const r = ride.current;
-    const target = () => (stop === null ? -WIDTH : (points[stop + 1].x / total) * road.clientWidth - PARK);
+    const target = () => {
+      if (stop === null) return -WIDTH;
+      const logo = (points[stop + 1].x / total) * road.clientWidth;
+      // The first logo can be too near the edge to stop in front of: pull up just past it.
+      return logo - PARK < WIDTH / 2 ? logo + PARK : logo - PARK;
+    };
     const y = (x: number) => (waveY(points, (x / road.clientWidth) * total) / 100) * road.clientHeight;
     const place = (bump: number) => {
-      const angle = Math.atan2(y(r.x + 24) - y(r.x - 24), 48);
-      el.style.transform = `translate(${r.x - WIDTH / 2}px, ${y(r.x) - HEIGHT + 3 - bump}px) rotate(${angle}rad) scaleX(${r.facing})`;
+      const back = y(r.x - AXLE);
+      const front = y(r.x + AXLE);
+      const angle = Math.atan2(front - back, AXLE * 2);
+      el.style.transform = `translate(${r.x - WIDTH / 2}px, ${(back + front) / 2 - HEIGHT + TYRES - 1 - bump}px) rotate(${angle}rad) scaleX(${r.facing})`;
       spinWheels(svg.current!, r.driven, WIDTH);
     };
 
@@ -59,7 +70,7 @@ export function WaveRide({
       r.x += Math.sign(left) * moved;
       r.driven += moved;
       const done = Math.abs(target() - r.x) < 0.5;
-      place(done ? 0 : Math.abs(Math.sin(r.driven / 17)) * Math.min(2.5, speed / 120));
+      place(done ? 0 : Math.abs(Math.sin(r.driven / 26)) * Math.min(1, speed / 300));
       if (!done) frame = requestAnimationFrame(tick);
       else {
         r.facing = 1;
@@ -93,9 +104,9 @@ export function WaveRide({
       className="pointer-events-none absolute left-0 top-0 origin-bottom"
       style={{ width: WIDTH, height: HEIGHT, transform: `translateX(${-WIDTH * 2}px)` }}
     >
-      <TukTuk ref={svg} className="size-full overflow-visible drop-shadow-[0_10px_14px_rgb(0_0_0/0.55)]" />
+      <CarSide ref={svg} className="size-full overflow-visible" />
       {/* Headlight. */}
-      <span className="absolute left-[92%] top-[42%] h-[70%] w-[90%] origin-left bg-[linear-gradient(90deg,rgb(255_190_130/0.4),transparent)] [clip-path:polygon(0_22%,100%_0,100%_100%,0_44%)]" />
+      <span className="absolute left-[95%] top-[40%] h-[90%] w-[80%] origin-left bg-[linear-gradient(90deg,rgb(255_236_205/0.5),transparent)] [clip-path:polygon(0_18%,100%_0,100%_100%,0_30%)]" />
     </div>
   );
 }

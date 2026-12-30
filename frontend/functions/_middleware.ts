@@ -23,6 +23,7 @@ import blogPage, { liveShareImageOf } from "../server/blog-page";
 import { findPublishedPost } from "../server/_lib/posts";
 import { resolveRedirect } from "../src/lib/article-core.js";
 import { classifyPath, type ContentKind } from "../src/lib/edge-routing.js";
+import { withoutFirstPaint } from "../src/lib/share-meta.js";
 import { PREVIEW_HEADERS, SECURITY_HEADERS } from "../src/lib/security-headers.js";
 
 /** Moved URLs that aren't CMS content. */
@@ -180,7 +181,14 @@ async function notFound(env: PagesEnv, origin: string): Promise<Response> {
 async function appShell(env: PagesEnv, origin: string, path: string): Promise<Response | null> {
   const shell = await asset(env, origin, "/index.html");
   if (!shell) return null;
-  const res = new Response(shell.body, { status: 200, headers: shell.headers });
+  // Not the homepage's own first screen, though.
+  const res = new Response(withoutFirstPaint(await shell.text()), {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=0, must-revalidate",
+    },
+  });
   return path.startsWith("/preview/")
     ? withHeaders(res, PREVIEW_HEADERS, ["X-Frame-Options"])
     : withHeaders(res, SECURITY_HEADERS);

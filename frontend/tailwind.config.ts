@@ -45,6 +45,26 @@ export default {
       borderRadius: { card: "16px", media: "20px" },
       transitionTimingFunction: { out: "cubic-bezier(0.16, 1, 0.3, 1)" },
       keyframes: {
+        // Photo call: the print leaves the lens, develops, and the photographer feels it.
+        print: {
+          from: { transform: "translate(-58%, -6%) rotate(-24deg) scale(0.05)" },
+          to: { transform: "none" },
+        },
+        develop: {
+          "0%, 18%": { filter: "grayscale(1) brightness(1.7) contrast(0.55)" },
+          "55%": { filter: "grayscale(1) brightness(1.05) contrast(1.05)" },
+          "100%": { filter: "none" },
+        },
+        kick: {
+          "0%": { transform: "none" },
+          "22%": { transform: "translateX(-1.5%) rotate(-2.2deg)" },
+          "100%": { transform: "none" },
+        },
+        flash: {
+          "0%": { opacity: "0", transform: "scale(0.3)" },
+          "18%, 45%": { opacity: "1", transform: "scale(1)" },
+          "100%": { opacity: "0", transform: "scale(1.25)" },
+        },
         rise: {
           from: { opacity: "0", transform: "translateY(10px)" },
           to: { opacity: "1", transform: "none" },
@@ -92,6 +112,10 @@ export default {
         "slide-in": "slide-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both",
         float: "float 5s ease-in-out infinite alternate",
         drift: "drift 22s ease-in-out infinite alternate",
+        print: "print 750ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        develop: "develop 2200ms ease-out both",
+        kick: "kick 420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        flash: "flash 420ms ease-out both",
         "count-in": "count-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both",
       },
     },
