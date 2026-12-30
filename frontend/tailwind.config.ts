@@ -54,6 +54,12 @@ export default {
           from: { transform: "translateY(105%)", opacity: "0" },
           to: { transform: "none", opacity: "1" },
         },
+        // A tired street lamp: mostly steady, with two quick stutters.
+        lamp: {
+          "0%, 58%, 61%, 64%, 100%": { opacity: "1" },
+          "59.5%": { opacity: "0.35" },
+          "62.5%": { opacity: "0.55" },
+        },
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         "react-pop": {
           "0%": { transform: "scale(1) rotate(0deg)" },
@@ -80,6 +86,7 @@ export default {
         rise: "rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both",
         "fill-x": "fill-x 500ms cubic-bezier(0.16, 1, 0.3, 1) both",
         "word-in": "word-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        lamp: "lamp 7s linear infinite",
         marquee: "marquee 48s linear infinite",
         "react-pop": "react-pop 450ms cubic-bezier(0.16, 1, 0.3, 1)",
         "slide-in": "slide-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both",

@@ -1,3 +1,4 @@
+import { drawLegs, HIPS, POSES } from "./stride";
 import { cast, FULL_HEIGHT, PEOPLE, type Person } from "./people";
 
 type Row = {
@@ -26,12 +27,10 @@ const RUSH = ROWS.length - 1;
 /** Visitor height and ground line, as a share of the stage height. */
 const VISITOR = 0.92;
 const GROUND = 0.99;
-/** Share of a drawing above the hips, and ground covered by one step, in figure heights. */
-const HIPS = 0.53;
+/** Ground covered by one step, in figure heights. */
 const STEP = 0.6;
 const SLOW = 0.07;
-/** Leg positions drawn per person, from closed to open, and the time a frame may spend drawing new ones. */
-const POSES = 7;
+/** Time a frame may spend drawing new leg positions. */
 const BUILD_MS = 4;
 
 type Walker = { person: Person; row: number; x: number; dir: 1 | -1; pace: number; phase: number };
@@ -42,9 +41,6 @@ type Sprite = {
   hips: number;
   legs: HTMLCanvasElement[];
 };
-
-/** How wide the feet are apart in a given pose, from 0.4 to the full stride of the drawing. */
-const openness = (pose: number) => 0.4 + (0.6 * pose) / (POSES - 1);
 
 /** Repeatable pseudo-random numbers, so the crowd looks the same on every visit. */
 function seeded(seed: number) {
@@ -210,11 +206,7 @@ export class Crowd {
     }
   }
 
-  /**
-   * Each person is a single drawing in mid-stride. Narrowing it from the hips down, more towards the feet,
-   * brings the legs together and apart again, which reads as walking. Every position is drawn once, a line
-   * of pixels at a time so edges stay smooth, and then reused.
-   */
+  /** Every leg position is drawn once and then reused. */
   private legs(sprite: Sprite, pose: number) {
     const { image, axis, hips, legs } = sprite;
     if (legs[pose]) return legs[pose];
@@ -225,16 +217,7 @@ export class Crowd {
       );
       if (near < Infinity) return legs[near];
     }
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height - hips;
-    const c = canvas.getContext("2d")!;
-    const closed = 1 - openness(pose);
-    for (let y = 0; y < canvas.height; y++) {
-      const squeeze = 1 - closed * (y / canvas.height) ** 0.8;
-      c.drawImage(image, 0, hips + y, image.width, 1, axis * (1 - squeeze), y, image.width * squeeze, 1);
-    }
-    return (legs[pose] = canvas);
+    return (legs[pose] = drawLegs(image, axis, hips, pose));
   }
 
   private drawWalker(c: CanvasRenderingContext2D, w: Walker) {
