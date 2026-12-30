@@ -3,18 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, FileText, Globe } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import {
-  Button,
-  CountUp,
-  Empty,
-  Eyebrow,
-  PageHero,
-  Reveal,
-  RisingWords,
-  SectionHeader,
-  Skeleton,
-  Tag,
-} from "@/components/ui";
+import { Button, Empty, Reveal, SectionHeader, Skeleton, Tag } from "@/components/ui";
+import { SceneHero } from "@/components/heroes/SceneHero";
+import { BookShelf } from "@/components/heroes/BookShelf";
 import { Mark, Row } from "@/components/cards";
 import { useCourses, useEducation, useSkills } from "@/hooks/useContent";
 import { useScrollFill } from "@/hooks/useScrollFill";
@@ -394,32 +385,14 @@ const EducationPage = () => {
         url={`${BASE_URL}/education`}
       />
 
-      <PageHero ambient className="mb-0" band={<span className="truncate">Saad Mazhar · Education</span>}>
-        <div className="relative max-w-[47.5rem]">
-          <div className="animate-rise">
-            <Eyebrow>Education</Eyebrow>
-          </div>
-          <h1 className="mt-8 text-display-xl font-medium md:mt-10">
-            <RisingWords text="Classrooms" /> <RisingWords text="behind the work" from={1} className="soft" />
-          </h1>
-          <p className="mt-8 max-w-[36.25rem] animate-rise text-body-l text-fg-2 [animation-delay:350ms]">
-            Thirteen years at Isipathana, an IT diploma on the side, and a Computer Science degree in
-            progress. The places that taught me how to think, build and lead.
-          </p>
-          {stats.length > 0 && (
-            <dl className="mt-12 grid max-w-[40rem] animate-rise grid-cols-2 gap-6 [animation-delay:450ms] sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-2 border-l border-line-2 pl-4">
-                  <dt className="label text-fg-3">{s.label}</dt>
-                  <dd className="text-display-m font-medium leading-none">
-                    <CountUp value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </PageHero>
+      <SceneHero
+        label="Education"
+        title="Classrooms"
+        soft="behind the work"
+        intro="Thirteen years at Isipathana, an IT diploma on the side, and a Computer Science degree in progress. The places that taught me how to think, build and lead."
+        stats={stats}
+        scene={<BookShelf education={education} />}
+      />
 
       <section className="section screen theme-light border-t-0" aria-labelledby="path">
         <div className="wrap">
