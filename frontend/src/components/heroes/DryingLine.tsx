@@ -8,6 +8,13 @@ import type { BlogPost } from "@/types";
 /** Enough sheets that one pass of the line is always wider than the screen half it crosses. */
 const PER_LINE = 5;
 
+/** The smallest upload, as a plain address: those go through Cloudflare's cache, assets come uncached from Storage. */
+function thumbOf(post: BlogPost) {
+  const cover = coverOf(post);
+  const [smallest] = [...(cover?.variants ?? [])].filter((v) => v.url).sort((a, b) => a.width - b.width);
+  return smallest?.url ?? cover?.url ?? post.image;
+}
+
 function fill(posts: BlogPost[]) {
   return Array.from({ length: PER_LINE }, (_, i) => posts[i % posts.length]);
 }
@@ -33,8 +40,7 @@ function Sheet({ post, i, latest, copy }: { post: BlogPost; i: number; latest: b
         <span className="block bg-[#fbf7f0] p-[0.45rem] pb-[0.6rem] text-[#1c1a17] shadow-[0_1.6rem_2.6rem_-1.4rem_rgb(0_0_0/0.8)] transition-transform duration-300 ease-out group-hover/sheet:translate-y-[0.35rem]">
           <Media
             priority={!copy && i < 3}
-            asset={coverOf(post)}
-            src={post.image}
+            src={thumbOf(post)}
             alt=""
             sizes="(min-width: 1024px) 19vw, 12rem"
             className="aspect-video rounded-none border-0 bg-[#e6ddcc]"
