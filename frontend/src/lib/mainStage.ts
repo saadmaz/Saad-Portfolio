@@ -6,7 +6,7 @@ const ON_STAGE = /host|speaker|compere|emcee|moderator|panel|organi[sz]er/i;
 export const roomSize = (attendees?: string) =>
   Number(/\d+/.exec((attendees ?? "").replace(/,/g, ""))?.[0] ?? 0);
 
-/** The events for the homepage's big screen: Saad on stage, with a photo, biggest rooms first. */
+/** The events for the homepage's photo call: Saad on stage, with a photo, biggest rooms first. */
 export function mainStageEvents(events: Event[], limit = 6): Event[] {
   return events
     .filter((e) => (e.image || e.images?.[0]) && ON_STAGE.test(e.role ?? ""))
