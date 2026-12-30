@@ -1,33 +1,32 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";
 import { Button, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/ui";
 import { ProjectTile } from "@/components/cards";
-import { eventPath } from "@/lib/paths";
-import { eventPhotoAlt } from "@/lib/imageAlt";
-import type { Event } from "@/types";
-import { ToolsMarquee } from "@/components/ToolsMarquee";
+import { Toolbox } from "@/components/toolbox/Toolbox";
 import { DriftRow } from "@/components/DriftRow";
+import { HouseLights } from "@/components/hall/HouseLights";
+import { WaveRide } from "@/components/tuktuk/WaveRide";
 import { Crossing } from "@/components/crossing/Crossing";
 import { CertificationsShowcase } from "@/components/CertificationsShowcase";
 import { useFeaturedProjects, useProjects } from "@/hooks/useProjects";
 import { useBlogPosts, useBlogSettings } from "@/hooks/useBlog";
+import { BUNDLED_TOOLS } from "@/lib/bundledTools";
+import { mainStageEvents } from "@/lib/mainStage";
 import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel";
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useCertificates, useEvents, useExperience, useSkills } from "@/hooks/useContent";
 import { normalizeExperience, companyPeriod } from "@/lib/experience";
-import { monthYear } from "@/lib/format";
 import { articleTypeLabel, featuredPosts } from "@/lib/article-core";
 import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { PAGE_SEO, BASE_URL, homeSchemas } from "@/lib/seo-content";
 import portrait from "@/assets/hero-side.webp";
 import portraitSmall from "@/assets/hero-side-720.webp";
-import { resizedUrl } from "@/lib/images";
 
 function Hero({
   projects,
@@ -215,20 +214,40 @@ function ExperienceList() {
   const { data = [], isLoading } = useExperience();
   const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
   const scroller = useRef<HTMLDivElement>(null);
-  if (!isLoading && companies.length === 0) return null;
+  // Where the tuk-tuk is heading (null until the section is seen), and where it has pulled up.
+  const [stop, setStop] = useState<number | null>(null);
+  const [parked, setParked] = useState<number | null>(null);
   const n = Math.max(companies.length, 1);
-  // Curve drawn in a unit box (100 wide per company, 100 tall); the SVG stretches to the stage.
-  const pts = companies.map((_, i) => ({ x: i * 100 + 50, y: i % 2 === 0 ? WAVE_LO : WAVE_HI }));
-  const midY = (WAVE_HI + WAVE_LO) / 2;
   const total = n * 100;
-  let d = `M 0 ${midY + 8} `;
-  let prev = { x: 0, y: midY + 8 };
-  for (const pt of pts) {
-    const cx = (prev.x + pt.x) / 2;
-    d += `C ${cx} ${prev.y} ${cx} ${pt.y} ${pt.x} ${pt.y} `;
-    prev = pt;
-  }
-  d += `C ${(prev.x + total) / 2} ${prev.y} ${(prev.x + total) / 2} ${midY} ${total} ${midY}`;
+  // Curve drawn in a unit box (100 wide per company, 100 tall); the SVG stretches to the stage.
+  const wave = useMemo(() => {
+    const midY = (WAVE_HI + WAVE_LO) / 2;
+    return [
+      { x: 0, y: midY + 8 },
+      ...companies.map((_, i) => ({ x: i * 100 + 50, y: i % 2 === 0 ? WAVE_LO : WAVE_HI })),
+      { x: total, y: midY },
+    ];
+  }, [companies, total]);
+  const ready = companies.length > 0;
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !ready) return;
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setStop((s) => s ?? 0);
+        seen.disconnect();
+      },
+      { threshold: 0.45 },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [ready]);
+  if (!isLoading && companies.length === 0) return null;
+  const d = wave.slice(1).reduce((path, p, i) => {
+    const cx = (wave[i].x + p.x) / 2;
+    return `${path} C ${cx} ${wave[i].y} ${cx} ${p.y} ${p.x} ${p.y}`;
+  }, `M 0 ${wave[0].y}`);
   const initials = (name: string) =>
     name
       .split(/\s+/)
@@ -236,8 +255,21 @@ function ExperienceList() {
       .map((w) => w[0])
       .join("")
       .slice(0, 2);
-  const nudge = (dir: 1 | -1) =>
-    scroller.current?.scrollBy({ left: dir * (scroller.current.clientWidth / 2), behavior: "smooth" });
+  const goTo = (i: number) => {
+    const next = Math.min(n - 1, Math.max(0, i));
+    setStop(next);
+    const el = scroller.current;
+    if (!el) return;
+    const col = el.scrollWidth / n;
+    el.scrollTo({ left: (next + 0.5) * col - el.clientWidth / 2, behavior: "smooth" });
+  };
+  /** When the row is wider than the screen, the tuk-tuk keeps up with whoever is in the middle. */
+  const follow = () => {
+    const el = scroller.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const share = el.scrollLeft / (el.scrollWidth - el.clientWidth);
+    setStop(Math.round(share * (n - 1)));
+  };
   return (
     <section className="blade border-t-0 !px-0" aria-labelledby="experience-heading">
       <div className="gutter">
@@ -252,17 +284,19 @@ function ExperienceList() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => nudge(-1)}
-                  aria-label="Scroll back"
-                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent"
+                  onClick={() => goTo((stop ?? 0) - 1)}
+                  disabled={(stop ?? 0) === 0}
+                  aria-label="Previous company"
+                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => nudge(1)}
-                  aria-label="Scroll forward"
-                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent"
+                  onClick={() => goTo((stop ?? -1) + 1)}
+                  disabled={stop === n - 1}
+                  aria-label="Next company"
+                  className="flex size-11 items-center justify-center rounded-full border border-line-2 text-fg-2 transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ChevronRight className="size-5" />
                 </button>
@@ -276,6 +310,7 @@ function ExperienceList() {
       </div>
       <div
         ref={scroller}
+        onScroll={follow}
         className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full snap-x snap-mandatory overflow-x-auto md:snap-none overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
@@ -314,6 +349,7 @@ function ExperienceList() {
               vectorEffect="non-scaling-stroke"
             />
           </svg>
+          {ready && <WaveRide points={wave} total={total} stop={stop} onArrive={setParked} />}
           {companies.map((c, i) => {
             const low = i % 2 === 0;
             const y = low ? WAVE_LO : WAVE_HI;
@@ -323,6 +359,7 @@ function ExperienceList() {
                 key={c.key}
                 className="absolute inset-y-0 snap-center"
                 style={{ left: `${(i / n) * 100}%`, width: `${100 / n}%` }}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setStop(i)}
               >
                 <Link
                   to={`/experience/${c.slug}`}
@@ -334,7 +371,12 @@ function ExperienceList() {
                     aria-hidden
                     className="absolute inset-0 rounded-full bg-accent/40 blur-2xl transition-opacity duration-300 group-hover/node:bg-accent/70"
                   />
-                  <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-5 shadow-[0_0_0_6px_rgb(255_255_255/0.08)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/node:scale-110">
+                  <span
+                    className={cn(
+                      "relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-5 shadow-[0_0_0_6px_rgb(255_255_255/0.08)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.8,0.5,1)] group-hover/node:scale-110",
+                      parked === i && stop === i && "-translate-y-2 scale-105",
+                    )}
+                  >
                     {c.logo ? (
                       <img src={c.logo} alt="" loading="lazy" className="size-full object-contain" />
                     ) : (
@@ -380,101 +422,26 @@ function ExperienceList() {
   );
 }
 
-/** Full-bleed stage photo with the story overlaid; a lit poster when there's no photo yet. */
-function StageCard({ event, tabIndex }: { event: Event; tabIndex?: number }) {
-  const cover = event.image || event.images?.[0];
-  return (
-    <Link
-      to={eventPath(event)}
-      tabIndex={tabIndex}
-      className="group/stage relative block aspect-[4/5] overflow-hidden rounded-[24px] bg-[rgb(17_17_19)] sm:aspect-[5/6]"
-    >
-      {cover ? (
-        <img
-          src={resizedUrl(cover, 960)}
-          alt={eventPhotoAlt(event, cover)}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover/stage:scale-[1.05]"
-        />
-      ) : (
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,rgb(255_95_0/0.45),transparent_55%),radial-gradient(ellipse_at_0%_100%,rgb(255_95_0/0.15),transparent_60%)]"
-        />
-      )}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/0 transition-opacity duration-500 group-hover/stage:opacity-95"
-      />
-      <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-        {event.role ? (
-          <span className="label inline-flex h-7 items-center gap-2 rounded-full bg-black/55 px-3 text-white backdrop-blur-md">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-            {event.role}
-          </span>
-        ) : (
-          <span />
-        )}
-        <span
-          aria-hidden
-          className="flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors duration-300 group-hover/stage:bg-accent"
-        >
-          <ArrowUpRight className="size-[1.125rem] transition-transform duration-200 ease-out group-hover/stage:-translate-y-0.5 group-hover/stage:translate-x-0.5" />
-        </span>
-      </div>
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 text-white md:p-6">
-        <span className="font-mono text-meta text-white/70">
-          {[monthYear(event.date), event.location].filter(Boolean).join(" · ")}
-        </span>
-        <h3 className="line-clamp-2 text-h4 font-medium leading-snug md:text-h3">{event.title}</h3>
-        {event.organizer && <span className="text-sm text-white/70">{event.organizer}</span>}
-      </div>
-    </Link>
-  );
+function Speaking() {
+  const { data = [] } = useEvents();
+  const events = useMemo(() => mainStageEvents(data), [data]);
+  return events.length ? <HouseLights events={events} /> : null;
 }
 
-function Speaking() {
-  // Every event, newest first (sorted by the service), looping in one strip.
-  const { data: events = [] } = useEvents();
-  if (events.length === 0) return null;
-  return (
-    <section className="section screen theme-light border-t-0" aria-labelledby="speaking-heading">
-      <div className="wrap">
-        <Reveal>
-          <SectionHeader
-            counted
-            id="speaking-heading"
-            label="Speaking & hosting"
-            title="Every stage,"
-            soft="a new story"
-            action={<Button to="/events">All events</Button>}
-          />
-        </Reveal>
-      </div>
-      <Reveal>
-        <DriftRow
-          label="Events"
-          items={events}
-          keyOf={(e) => e.id}
-          itemClassName="w-[clamp(260px,30vw,400px)] pr-4 md:pr-6"
-          render={(e, copy) => <StageCard event={e} tabIndex={copy ? -1 : undefined} />}
-        />
-      </Reveal>
-    </section>
-  );
-}
+const MIN_CMS_TOOLS = 8;
 
 function Capabilities() {
-  const { data: skillSets = [] } = useSkills();
+  const { data: skillSets, isLoading } = useSkills();
   // Logos come from the CMS (skills with an icon and "In tools strip" on).
   const tools = useMemo(() => {
     const seen = new Set<string>();
-    return skillSets
-      .flatMap((g) => g.skills ?? [])
+    const fromCms = (skillSets ?? [])
+      .flatMap((g) => (g.skills ?? []).map((s) => ({ ...s, group: g.category })))
       .filter((s) => s.showInTools && s.icon && !seen.has(s.name) && seen.add(s.name))
-      .map((s) => ({ id: s.name, src: s.icon!, label: s.name }))
+      .map((s) => ({ id: s.name, src: s.icon!, label: s.name, group: s.group }))
       .sort((a, b) => a.label.localeCompare(b.label));
+    // A toolbox with one or two things in it looks broken; use the bundled set until the CMS has a real one.
+    return fromCms.length >= MIN_CMS_TOOLS ? fromCms : BUNDLED_TOOLS;
   }, [skillSets]);
   return (
     <section
@@ -493,7 +460,7 @@ function Capabilities() {
         </Reveal>
       </div>
       <Reveal>
-        <ToolsMarquee tools={tools} />
+        {isLoading ? <div className="h-[calc(clamp(20rem,48svh,34rem)+4rem)]" /> : <Toolbox tools={tools} />}
       </Reveal>
     </section>
   );
