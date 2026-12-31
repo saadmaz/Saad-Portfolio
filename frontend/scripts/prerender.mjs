@@ -50,6 +50,7 @@ import { isCompanyPageIndexable, isEventIndexable, isProjectIndexable } from "..
 import { PROJECT_GROUPS, projectGroupOf, projectsFaq } from "../src/lib/projectGroups.js";
 import { authorFaq, authorTopics } from "../src/lib/authorFaq.js";
 import { sameOrg } from "../src/lib/orgName.js";
+import { companyLogo } from "../src/lib/companyLogos.js";
 import { experienceFaq, venturesFrom } from "../src/lib/ventures.js";
 import {
   isSchoolPageIndexable,
@@ -1627,6 +1628,12 @@ function prerenderPosts(shell, posts, data, { noIndex = false } = {}) {
   }
 }
 
+/** The logo the site shows for a company, as a full URL for structured data. */
+function absoluteLogo(name, doc) {
+  const logo = companyLogo(name, doc.company_logo || doc.companyLogo);
+  return logo ? new URL(logo, BASE_URL).href : "";
+}
+
 /** Companies as the venture helper reads them (same mapping as ExperiencePage.tsx). */
 function experienceData(data) {
   const inputs = experienceCompanies(data.experience).map((c) => {
@@ -1637,7 +1644,7 @@ function experienceData(data) {
       period: expPeriod(first),
       summary: stripHtml(first.description || first.roles?.[0]?.description || ""),
       url: first.company_url || first.companyUrl || "",
-      logo: first.company_logo || first.companyLogo || "",
+      logo: absoluteLogo(c.name, first),
       path: `/experience/${c.slug}`,
       ids: c.docs.map((d) => String(d.id)),
       current: !!(first.is_current ?? first.isCurrent ?? first.roles?.some((r) => r.role_is_current)),
@@ -2044,7 +2051,9 @@ function prerenderExperience(shell, experience, projects = []) {
       .filter(Boolean)
       .join("\n");
     const url = first.company_url || first.companyUrl;
-    const logo = first.company_logo || first.companyLogo;
+    const logo = absoluteLogo(c.name, first);
+    // The share card fetches its logo while building, before our own files are online.
+    const cardLogo = first.company_logo || first.companyLogo;
     writeRoute(
       routePath,
       injectContent(shell, {
@@ -2101,7 +2110,7 @@ function prerenderExperience(shell, experience, projects = []) {
         ],
         bodyHtml,
         noIndex: isCompanyIndexable(c, projects) ? false : "follow",
-        og: { eyebrow: "Experience", title: c.name, meta: joinMeta(role, expPeriod(first)), logo },
+        og: { eyebrow: "Experience", title: c.name, meta: joinMeta(role, expPeriod(first)), logo: cardLogo },
       }),
     );
   }
