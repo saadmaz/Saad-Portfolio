@@ -9,6 +9,7 @@ import { Button, FilterPill, Media, Reveal, SectionHeader, Skeleton } from "@/co
 import { SceneHero } from "@/components/heroes/SceneHero";
 import { Envelope } from "@/components/heroes/Envelope";
 import { BlogCard } from "@/components/article/BlogCard";
+import { InboxSignup } from "@/components/InboxSignup";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { useNewsletters } from "@/hooks/useContent";
 import { useBlogPosts } from "@/hooks/useBlog";
@@ -371,17 +372,7 @@ const NewslettersPage = () => {
         </>
       )}
 
-      <section
-        className="section screen theme-orange relative overflow-hidden"
-        aria-labelledby="subscribe-cta"
-      >
-        <div className="wrap flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
-          <h2 id="subscribe-cta" className="max-w-[35rem] text-display-m font-medium">
-            Don’t miss <span className="font-light text-fg-2">the next one.</span>
-          </h2>
-          <SubscribeForm compact onAccent source="newsletters-cta" className="w-full md:max-w-[28.75rem]" />
-        </div>
-      </section>
+      <InboxSignup source="newsletters-cta" />
     </Layout>
   );
 };
