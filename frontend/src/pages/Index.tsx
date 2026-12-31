@@ -377,7 +377,7 @@ function ExperienceList() {
                   />
                   <span
                     className={cn(
-                      "relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-5 shadow-[0_0_0_6px_rgb(255_255_255/0.08)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.8,0.5,1)] group-hover/node:scale-110",
+                      "relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-3 shadow-[0_0_0_6px_rgb(255_255_255/0.08)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.8,0.5,1)] group-hover/node:scale-110",
                       parked === i && stop === i && "-translate-y-2 scale-105",
                     )}
                   >
