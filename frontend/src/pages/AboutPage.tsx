@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
-import { Button, CountUp, Eyebrow, PageHero, Reveal, RisingWords, SectionHeader } from "@/components/ui";
+import { Button, CountUp, Eyebrow, Reveal, SectionHeader } from "@/components/ui";
 import { Mark } from "@/components/cards";
+import { AboutHero } from "@/components/heroes/AboutHero";
 import { Gallery } from "@/components/Gallery";
-import { SocialLinks } from "@/components/brand/SocialLinks";
 import {
   useAboutSettings,
   useAwards,
@@ -36,7 +36,6 @@ import { schoolNameOf, schoolSlugOf } from "@/lib/schools";
 import { PAGE_SEO, BASE_URL } from "@/lib/seo-content";
 import { cn } from "@/lib/utils";
 import type { Education } from "@/types";
-import portrait from "@/assets/about-portrait.webp";
 
 const sortKey = (date?: string | number) => {
   const t = typeof date === "number" ? new Date(date, 0, 1).getTime() : Date.parse(date ?? "");
@@ -218,78 +217,7 @@ const AboutPage = () => {
       />
 
       {/* 1 · Hello */}
-      <PageHero ambient band={<span className="truncate">Saad Mazhar · About</span>}>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_min(25rem,52svh)] lg:gap-16">
-          <div className="flex flex-col gap-[clamp(8px,1.8svh,28px)]">
-            <div className="flex animate-rise items-center gap-4">
-              <div className="relative aspect-[4/5] w-10 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-lg border border-accent/40 bg-[radial-gradient(ellipse_at_50%_22%,rgb(255_95_0/0.5),transparent_62%),rgb(var(--surface-2))] sm:w-14 lg:hidden">
-                <img
-                  src={portrait}
-                  alt=""
-                  className="absolute inset-0 size-full object-cover object-[50%_100%]"
-                />
-              </div>
-              <Eyebrow>About</Eyebrow>
-            </div>
-            <h1 className="text-[clamp(3.25rem,min(8.6vw,13.5svh),8.5rem)] font-medium leading-[0.92] tracking-[-0.05em]">
-              <RisingWords text="Hey, I’m" /> <RisingWords text="Saad!" from={2} className="text-accent" />
-            </h1>
-            <p className="max-w-[37.5rem] animate-rise text-[min(1.5rem,3.3svh)] font-light leading-snug [animation-delay:300ms]">
-              I have a habit of turning <span className="text-accent">“wouldn’t it be cool if…”</span> into
-              actual projects.
-            </p>
-            <div className="flex max-w-[37.5rem] animate-rise flex-col gap-[clamp(8px,1.6svh,16px)] text-[clamp(0.9375rem,2.3svh,1.1875rem)] leading-[1.55] text-fg-2 [animation-delay:400ms]">
-              <p className="hidden sm:block">
-                Sometimes it’s a startup, sometimes it’s a random app idea, sometimes it’s 2 AM and I’m
-                wondering if I can build something that probably doesn’t need to exist (yet).
-              </p>
-              <p>
-                I’m a developer, entrepreneur and Computer Science undergraduate from Colombo, Sri Lanka. I
-                enjoy building products, exploring AI, figuring out how businesses work and bringing
-                interesting ideas to life.
-              </p>
-              <p className="hidden font-medium text-fg sm:block">
-                A little bit of everything, and a lot of curiosity.
-              </p>
-            </div>
-            <div className="flex animate-rise flex-wrap items-center gap-4 [animation-delay:500ms]">
-              <Button to="/contact" size="lg">
-                Say hello
-              </Button>
-              <SocialLinks />
-            </div>
-          </div>
-          <div className="relative hidden aspect-[4/5] w-full animate-rise [animation-delay:300ms] lg:block">
-            <div
-              aria-hidden
-              className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgb(255_95_0/0.45),transparent_70%)] blur-3xl"
-            />
-            <div
-              aria-hidden
-              className="absolute -inset-3 rounded-t-[999px] rounded-b-[2.25rem] border border-dashed border-accent/25"
-            />
-            <div className="relative size-full overflow-hidden rounded-t-[999px] rounded-b-[2rem] border border-accent/40 bg-[radial-gradient(ellipse_at_50%_22%,rgb(255_95_0/0.5),transparent_62%),linear-gradient(to_bottom,rgb(var(--surface-2)),rgb(var(--bg)))] shadow-[0_40px_90px_-40px_rgb(255_95_0/0.6),inset_0_1px_0_rgb(255_255_255/0.12)]">
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.07)_50%,transparent_65%)]"
-              />
-              <img
-                src={portrait}
-                alt="Saad Mazhar"
-                className="absolute inset-0 size-full object-cover object-[50%_100%] scale-[1.12] origin-bottom"
-              />
-            </div>
-            <div className="absolute -right-[4%] top-[7%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-duration:7s] lg:inline-flex">
-              <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
-              Developer & entrepreneur
-            </div>
-            <div className="absolute -left-[10%] bottom-[16%] hidden animate-float items-center gap-2.5 rounded-full border border-line-2 bg-surface/70 px-3.5 py-2 font-mono text-meta text-fg-2 backdrop-blur-md [animation-delay:1.5s] [animation-duration:8s] lg:inline-flex">
-              <span className="size-2 rounded-full bg-accent" />
-              CS undergraduate · Colombo
-            </div>
-          </div>
-        </div>
-      </PageHero>
+      <AboutHero />
 
       {/* 2 · What I'm into */}
       <section className="blade theme-light" aria-labelledby="into">
