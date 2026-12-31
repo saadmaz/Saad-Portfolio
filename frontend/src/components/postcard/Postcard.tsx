@@ -82,20 +82,21 @@ export function Postcard({
   time,
   cardRef,
   street,
-  onExpect,
 }: {
   time: string;
   cardRef: RefObject<HTMLDivElement>;
   street: RefObject<Street>;
-  /** The visitor is reaching for "Post it", or has let go. */
-  onExpect: (expecting: boolean) => void;
 }) {
   const tilted = useRef<HTMLDivElement>(null);
   const typing = useRef(0);
   const flying = useRef(false);
   const [message, setMessage] = useState("");
   const [ghost, setGhost] = useState("");
-  const [picture, setPicture] = useState(false);
+  // Half turns so far; odd shows the picture. Only ever counts up, so the card always turns the same way.
+  const [turns, setTurns] = useState(0);
+  const picture = turns % 2 !== 0;
+  const turnOver = () => setTurns((n) => n + 1);
+  const showWriting = () => setTurns((n) => (n % 2 ? n + 1 : n));
   const [posted, setPosted] = useState(0);
   const [sent, setSent] = useState(false);
 
@@ -105,7 +106,7 @@ export function Postcard({
     if (!el) return;
     const line = OPENERS[0].text;
     if (calm()) return setGhost(line);
-    setPicture(true);
+    setTurns(-1);
     let turn = 0;
     let timer = 0;
     const seen = new IntersectionObserver(
@@ -113,7 +114,7 @@ export function Postcard({
         if (!entries.some((e) => e.isIntersecting)) return;
         seen.disconnect();
         turn = window.setTimeout(() => {
-          setPicture(false);
+          setTurns((n) => (n % 2 ? n + 1 : n));
           let n = -18; // let it finish turning
           timer = window.setInterval(() => {
             setGhost(line.slice(0, Math.max(0, ++n)));
@@ -133,7 +134,7 @@ export function Postcard({
   }, [cardRef]);
 
   const write = (text: string) => {
-    setPicture(false);
+    showWriting();
     window.clearInterval(typing.current);
     if (calm()) return setMessage(text);
     let n = 0;
@@ -185,7 +186,6 @@ export function Postcard({
       )
       .finished.catch(() => {});
     street.current?.receive();
-    onExpect(false);
     window.location.href = link;
     // A fresh card, with the words still on it in case no email app opened.
     card.getAnimations().forEach((a) => a.cancel());
@@ -208,14 +208,19 @@ export function Postcard({
           onPointerLeave={() => tilted.current && (tilted.current.style.transform = "")}
           className="transition-transform duration-500 ease-out [transform-style:preserve-3d]"
         >
+          {/* Pointer shortcut only: "Turn it over" below does the same for keyboards. */}
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
           <div
-            className="relative transition-transform duration-1000 ease-[cubic-bezier(0.5,0,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
-            style={{ transform: picture ? "rotate(-1.6deg) rotateY(180deg)" : "rotate(1.6deg)" }}
+            onClick={(e) => {
+              if (!(e.target as Element).closest("a, textarea, label")) turnOver();
+            }}
+            className="relative cursor-pointer transition-transform duration-1000 ease-[cubic-bezier(0.5,0,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
+            style={{ transform: `rotate(${picture ? -1.6 : 1.6}deg) rotateY(${turns * 180}deg)` }}
           >
             <div
               className={cn(
                 face,
-                "relative bg-[rgb(253_252_248)] p-5 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] sm:grid sm:min-h-[clamp(18rem,40svh,25rem)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-7",
+                "relative bg-[rgb(253_252_248)] p-5 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] sm:grid sm:min-h-[clamp(18rem,44svh,27rem)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-7",
               )}
             >
               <div className="flex flex-col sm:border-r sm:border-black/15 sm:pr-7">
@@ -228,7 +233,7 @@ export function Postcard({
                 <textarea
                   id="postcard-message"
                   value={message}
-                  onFocus={() => setPicture(false)}
+                  onFocus={showWriting}
                   onChange={(e) => {
                     window.clearInterval(typing.current);
                     setMessage(e.target.value);
@@ -269,13 +274,7 @@ export function Postcard({
                 <a
                   href={mailLink(CONTACT.email, message)}
                   onClick={post}
-                  onPointerEnter={() => onExpect(true)}
-                  onPointerLeave={() => flying.current || onExpect(false)}
-                  onFocus={() => {
-                    setPicture(false);
-                    onExpect(true);
-                  }}
-                  onBlur={() => flying.current || onExpect(false)}
+                  onFocus={showWriting}
                   className="group mt-5 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-[background-color,transform] hover:bg-[rgb(200_70_0)] active:scale-95"
                 >
                   Post it
@@ -315,7 +314,7 @@ export function Postcard({
         ))}
         <button
           type="button"
-          onClick={() => setPicture((p) => !p)}
+          onClick={turnOver}
           className="group inline-flex min-h-9 items-center gap-1.5 px-2 text-[0.8125rem] font-medium text-fg"
         >
           <RotateCw
