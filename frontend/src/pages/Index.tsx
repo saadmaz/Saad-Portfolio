@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";
@@ -574,11 +574,11 @@ function CopyEmail() {
       .catch(() => {});
   };
   return (
-    <div className="flex items-center gap-3">
+    <div className="relative">
       <a
         href={`mailto:${CONTACT.email}`}
         onClick={copy}
-        className="group relative w-fit break-all text-h2 font-medium text-fg"
+        className="group relative block w-fit whitespace-nowrap text-[1.75rem] font-medium leading-tight tracking-[-0.03em] text-fg"
         title="Click to email (address is copied too)"
       >
         {CONTACT.email}
@@ -590,7 +590,7 @@ function CopyEmail() {
       <span
         role="status"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-[0.75rem] text-white transition-all duration-300",
+          "absolute -top-8 left-0 inline-flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-[0.75rem] text-white transition-all duration-300",
           copied ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
         )}
       >
@@ -603,91 +603,81 @@ function CopyEmail() {
 
 /** The time in Colombo. Client-only, so the build's own drawing of the page doesn't freeze one in. */
 function useColomboTime() {
-  const [now, setNow] = useState<Date | null>(null);
+  const [time, setTime] = useState("");
   useEffect(() => {
-    setNow(new Date());
-    const t = window.setInterval(() => setNow(new Date()), 30_000);
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Colombo",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const t = window.setInterval(tick, 30_000);
     return () => window.clearInterval(t);
   }, []);
-  const fmt = (o: Intl.DateTimeFormatOptions) =>
-    now ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", ...o }).format(now) : "";
-  const hour = now ? Number(fmt({ hour: "numeric", hourCycle: "h23" })) : 12;
-  return {
-    clock: fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
-    label: fmt({ hour: "numeric", minute: "2-digit", hour12: true }),
-    awake: hour >= 8 && hour < 23,
-  };
+  return time;
 }
 
 /**
- * Contact as a street corner: a headline whose second line cycles and a copy-on-click email over a courier
- * and a pillar box, beside the postcard that goes into it. The rule under them is the pavement.
+ * Contact as one long line across the page, whose ending cycles, over three ways in: the details, a postcard
+ * to write on, and the pillar box it is posted into, standing on the section's bottom edge.
  */
 function ContactCTA() {
-  const colombo = useColomboTime();
+  const time = useColomboTime();
   const card = useRef<HTMLDivElement>(null);
   const street = useRef<Street>(null);
-  const [expecting, setExpecting] = useState(false);
   const cardPlace = useCallback(() => card.current?.getBoundingClientRect(), []);
   return (
     <section
-      className="section screen theme-orange overflow-hidden border-t-0 lg:!pb-6"
+      className="section screen theme-orange overflow-hidden border-b-[3px] border-t-0 border-b-[rgb(17_17_19)] !pb-0"
       aria-labelledby="contact-heading"
     >
-      <Reveal className="wrap contact-stagger">
-        <div className="grid gap-x-[clamp(2rem,4vw,4.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-          <div>
-            <Eyebrow counted>Contact</Eyebrow>
-            <h2
-              id="contact-heading"
-              // The rotating word would otherwise read as every option in a row.
-              aria-label="Let’s build what’s next"
-              className="mt-[clamp(14px,2.4svh,28px)] text-[clamp(3rem,13.4vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:text-[clamp(3rem,min(5.9vw,12svh),5.6rem)]"
+      <Reveal className="wrap contact-stagger flex flex-1 flex-col">
+        <Eyebrow counted>Contact</Eyebrow>
+        <h2
+          id="contact-heading"
+          // The rotating word would otherwise read as every option in a row.
+          aria-label="Let’s build what’s next"
+          className="mt-[clamp(14px,2.4svh,28px)] flex flex-col gap-x-[0.24em] text-[clamp(2.75rem,12.6vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:flex-row lg:text-[clamp(3rem,min(6.4vw,14svh),6.4rem)]"
+        >
+          <span className="rise block whitespace-nowrap">Let’s build</span>
+          <span className="rise block whitespace-nowrap" style={{ animationDelay: "110ms" }}>
+            <RotatingWord />
+          </span>
+        </h2>
+
+        <div className="mt-8 grid flex-1 gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-10 md:grid-cols-[minmax(0,1fr)_auto] lg:mt-[clamp(16px,3svh,40px)] xl:grid-cols-[17.5rem_minmax(0,1fr)_auto]">
+          <div
+            className="rise flex flex-col items-start gap-5 md:col-span-2 xl:col-span-1 xl:self-center"
+            style={{ animationDelay: "220ms" }}
+          >
+            <p className="max-w-[26rem] text-body-l text-fg">
+              Rough ideas welcome. Fill in the card and post it, or reach me directly.
+            </p>
+            <CopyEmail />
+            <a
+              href={CONTACT.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex h-12 items-center gap-2.5 rounded-full border-2 border-fg px-6 text-[0.9375rem] font-medium text-fg transition-colors hover:bg-fg hover:text-white"
             >
-              <span className="rise block">Let’s build</span>
-              <span className="rise block whitespace-nowrap" style={{ animationDelay: "110ms" }}>
-                <RotatingWord />
-              </span>
-            </h2>
-            <div className="rise mt-[clamp(18px,3.2svh,34px)]" style={{ animationDelay: "220ms" }}>
-              <CopyEmail />
-              <p className="mt-3 text-body text-fg-2">
-                Rough ideas welcome. Rather talk?{" "}
-                <a
-                  href={CONTACT.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-fg underline decoration-1 underline-offset-4 hover:decoration-2"
-                >
-                  Book a quick chat
-                </a>
-              </p>
-            </div>
+              Book a quick chat
+              <ArrowUpRight
+                aria-hidden
+                className="size-[1.125rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
           </div>
           <div
-            className="rise relative z-10 mx-auto mt-10 w-full max-w-[40rem] lg:row-span-2 lg:mt-0 lg:max-w-none lg:self-center"
+            className="rise relative z-10 w-full self-center md:pb-10 xl:pb-6"
             style={{ animationDelay: "300ms" }}
           >
-            <Postcard time={colombo.clock} cardRef={card} street={street} onExpect={setExpecting} />
+            <Postcard time={time} cardRef={card} street={street} />
           </div>
-          <div className="mt-6 h-[13rem] self-end lg:mt-[clamp(8px,2svh,24px)] lg:h-[clamp(11rem,33svh,24rem)]">
-            <PostStreet ref={street} expecting={expecting} source={cardPlace} />
+          <div className="mx-auto h-[17rem] self-end md:h-[clamp(20rem,62svh,36rem)]">
+            <PostStreet ref={street} source={cardPlace} />
           </div>
-        </div>
-
-        <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-5 pt-[calc(clamp(14px,2.4svh,24px)+3px)] before:absolute before:left-1/2 before:top-0 before:h-[3px] before:w-screen before:-translate-x-1/2 before:bg-fg">
-          <SocialLinks />
-          <p className="flex items-center gap-2.5 font-mono text-meta text-fg-2">
-            <span className="relative flex size-2">
-              {colombo.awake && (
-                <span className="absolute inset-0 animate-ping rounded-full bg-[#1f7a3a] opacity-60" />
-              )}
-              <span
-                className={cn("relative size-2 rounded-full", colombo.awake ? "bg-[#1f7a3a]" : "bg-fg/40")}
-              />
-            </span>
-            Colombo, Sri Lanka{colombo.label && ` · ${colombo.label} local`}
-          </p>
         </div>
       </Reveal>
     </section>

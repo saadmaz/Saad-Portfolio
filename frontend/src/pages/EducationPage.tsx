@@ -7,6 +7,7 @@ import { Button, Empty, Reveal, SectionHeader, Skeleton, Tag } from "@/component
 import { SceneHero } from "@/components/heroes/SceneHero";
 import { BookShelf } from "@/components/heroes/BookShelf";
 import { Mark, Row } from "@/components/cards";
+import { FlashCards } from "@/components/FlashCards";
 import { useCourses, useEducation, useSkills } from "@/hooks/useContent";
 import { useScrollFill } from "@/hooks/useScrollFill";
 import { educationSkills, studyYears } from "@/lib/education";
@@ -69,7 +70,7 @@ function parseRoles(text = "") {
 
 /* ── Pieces ──────────────────────────────────────────────────────────────── */
 
-/** School crests are mostly drawn for white paper, so they sit on a light tile. */
+/** School crests are mostly drawn on white paper, so they fill a white tile edge to edge. */
 function LogoTile({ src, label }: { src?: string; label: string }) {
   const size = "size-[4.5rem] rounded-[18px] md:size-28 md:rounded-[26px]";
   if (!src) return <Mark label={label} className={cn(size, "text-[1rem] md:text-xl")} />;
@@ -77,7 +78,7 @@ function LogoTile({ src, label }: { src?: string; label: string }) {
     <span
       className={cn(
         size,
-        "flex shrink-0 items-center justify-center bg-[#F4F4F1] p-2 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)] ring-1 ring-white/10 md:p-3",
+        "flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)] ring-1 ring-black/10",
       )}
     >
       <img src={src} alt="" className="size-full object-contain" loading="lazy" />
@@ -452,26 +453,7 @@ const EducationPage = () => {
                 }
               />
             </Reveal>
-            <ul className="flex flex-wrap gap-2">
-              {learned.map((s) => (
-                <li key={s.name}>
-                  <Link
-                    to="/skills"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-line-2 bg-base pl-1.5 pr-4 text-sm transition-colors hover:border-accent hover:text-accent"
-                  >
-                    {s.icon ? (
-                      <span className="size-7 rounded-full bg-white p-1">
-                        <img src={s.icon} alt="" loading="lazy" className="size-full object-contain" />
-                      </span>
-                    ) : (
-                      <span className="ml-2 size-1.5 rounded-full bg-accent" aria-hidden />
-                    )}
-                    {s.name}
-                    {s.count > 1 && <span className="font-mono text-meta text-fg-3">×{s.count}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <FlashCards skills={learned} />
           </div>
         </section>
       )}

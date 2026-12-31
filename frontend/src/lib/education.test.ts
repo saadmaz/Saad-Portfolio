@@ -13,11 +13,11 @@ const edu = (p: Partial<Education>): Education => ({
 describe("educationSkills", () => {
   it("merges name variants, counts schools and borrows CMS logos", () => {
     const out = educationSkills(
-      [edu({ skills: ["React.js", "Python"] }), edu({ skills: ["React", "React"] })],
+      [edu({ skills: ["React.js", "Python"] }), edu({ school_name: "T", skills: ["React", "React"] })],
       [{ category: "Web", skills: [{ name: "React", level: "Expert", startYear: 2022, icon: "r.svg" }] }],
     );
-    expect(out[0]).toEqual({ name: "React", icon: "r.svg", count: 2 });
-    expect(out[1]).toEqual({ name: "Python", icon: undefined, count: 1 });
+    expect(out[0]).toEqual({ name: "React", icon: "r.svg", count: 2, schools: ["S", "T"] });
+    expect(out[1]).toEqual({ name: "Python", icon: undefined, count: 1, schools: ["S"] });
   });
 });
 
