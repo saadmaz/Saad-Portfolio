@@ -252,18 +252,19 @@ export function ProjectTile({ project, tabIndex }: { project: Project; tabIndex?
   const meta = [project.role || project.status, project.date && monthYear(project.date)].filter(Boolean);
   return (
     <Link to={`/projects/${project.slug}`} tabIndex={tabIndex} className="group flex flex-col">
-      <div className="relative aspect-square overflow-hidden rounded-[1.5rem] rounded-br-none bg-surface">
-        {img && (
-          <img
-            src={resizedUrl(img, 960)}
-            alt={project.altText || project.title}
-            decoding="async"
-            draggable={false}
-            // Slightly enlarged at rest: some screenshots carry a blank strip along the edge.
-            className="size-full scale-[1.04] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.08]"
-          />
-        )}
-        <span className="notch" aria-hidden />
+      <div className="relative aspect-square">
+        <div className="notched size-full overflow-hidden rounded-[1.5rem] rounded-br-none bg-surface">
+          {img && (
+            <img
+              src={resizedUrl(img, 960)}
+              alt={project.altText || project.title}
+              decoding="async"
+              draggable={false}
+              // Slightly enlarged at rest: some screenshots carry a blank strip along the edge.
+              className="size-full scale-[1.04] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.08]"
+            />
+          )}
+        </div>
         <span
           aria-hidden
           className="absolute bottom-0 right-0 flex size-[4.25rem] items-center justify-center rounded-full bg-fg text-base transition-colors duration-200 group-hover:bg-accent group-hover:text-white"
