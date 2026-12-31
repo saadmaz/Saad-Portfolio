@@ -10,7 +10,13 @@ import { Gallery } from "@/components/Gallery";
 import { Linkified } from "@/components/Linkified";
 import { useExperience, useSkills } from "@/hooks/useContent";
 import { useProjects } from "@/hooks/useProjects";
-import { companyPeriod, companyProjects, normalizeExperience, type Company } from "@/lib/experience";
+import {
+  companyPeriod,
+  companyProjects,
+  normalizeExperience,
+  splitName,
+  type Company,
+} from "@/lib/experience";
 import { BASE_URL, PERSON_REF, fitDescription } from "@/lib/seo-content";
 import { isCompanyPageIndexable } from "@/lib/indexing";
 import { resizedUrl } from "@/lib/images";
@@ -219,6 +225,7 @@ const ExperienceDetailPage = () => {
   if (!company) return <NotFound failed={isLoadingError} />;
 
   const url = `${BASE_URL}/experience/${company.slug}`;
+  const heading = splitName(company.name);
   const period = companyPeriod(company);
   const current = company.roles.some((r) => r.isCurrent);
   const lead = company.roles[0];
@@ -353,7 +360,10 @@ const ExperienceDetailPage = () => {
                   </span>
                 )}
               </span>
-              <h1 className="min-w-0 text-display-l font-medium [overflow-wrap:anywhere]">{company.name}</h1>
+              <div className="min-w-0">
+                <h1 className="text-display-l font-medium [overflow-wrap:anywhere]">{heading.short}</h1>
+                {heading.full && <p className="mt-2 text-body-l text-fg-2 md:mt-3">{heading.full}</p>}
+              </div>
             </div>
             {lead && (
               <p className="animate-rise text-h3 font-light text-fg-2 [animation-delay:260ms] md:text-h2">

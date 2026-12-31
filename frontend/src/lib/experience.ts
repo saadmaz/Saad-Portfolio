@@ -139,6 +139,15 @@ export function normalizeExperience(docs: Experience[]): Company[] {
   });
 }
 
+/**
+ * "ICTA (Information and … Agency)" → the acronym and what it stands for.
+ * Names like "Stopwash (PVT) Ltd." have nothing to spell out and stay whole.
+ */
+export function splitName(name: string): { short: string; full?: string } {
+  const [, short, full] = /^(.+?)\s*\((\S+\s.+)\)$/.exec(name.trim()) ?? [];
+  return short && full ? { short, full } : { short: name };
+}
+
 /** When the first role with a known start began: "Oct 2025", or "". */
 export const companyStart = (c: Company): string =>
   [...c.roles].reverse().find((r) => r.startLabel)?.startLabel ?? "";
