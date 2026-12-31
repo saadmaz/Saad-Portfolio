@@ -452,6 +452,8 @@ export function Header() {
   const scrolled = useScrolled();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // The About page opens on solid orange, where the bare header would vanish: keep the pill, in black.
+  const onOrange = !scrolled && /^\/about\/?$/.test(pathname);
 
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
@@ -472,9 +474,10 @@ export function Header() {
         <div
           className={cn(
             "flex items-center justify-between rounded-full border pl-3 pr-2 transition-[width,max-width,margin,padding,background-color,border-color,box-shadow] duration-300 ease-out",
-            scrolled && !mobileOpen
+            (scrolled || onOrange) && !mobileOpen
               ? "mx-0 w-full max-w-[57.5rem] border-line-2 bg-surface/75 py-2 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.4)] backdrop-blur-xl"
               : "-ml-[0.8125rem] -mr-[0.5625rem] w-[calc(100%+22px)] max-w-[calc(theme(maxWidth.wrap)+22px)] border-transparent bg-transparent py-3 shadow-none lg:py-4",
+            onOrange && !mobileOpen && "border-transparent bg-base shadow-none",
           )}
         >
           <Wordmark />
