@@ -200,34 +200,26 @@
   }
   /* Homepage sections: one full viewport each from tablet up, content centred.
      Top padding clears the fixed header. */
-  /* Project card notch: a page-coloured corner cut out of the image, with
-     rounded fillets either side, that holds the round arrow button. Sized in rem
-     like the button, so both grow together on big screens; it overhangs the card
-     by a pixel so no sliver of image shows along the edge. */
-  .notch {
-    position: absolute;
-    right: -1px;
-    bottom: -1px;
-    width: calc(5.25rem + 1px);
-    height: calc(5.25rem + 1px);
-    background: rgb(var(--bg));
-    border-top-left-radius: 1.75rem;
-  }
-  .notch::before,
-  .notch::after {
-    content: "";
-    position: absolute;
-    width: 1.375rem;
-    height: 1.375rem;
-    background: radial-gradient(circle at 0 0, transparent calc(1.375rem - 0.5px), rgb(var(--bg)) 1.375rem);
-  }
-  .notch::before {
-    right: 1px;
-    bottom: 100%;
-  }
-  .notch::after {
-    right: 100%;
-    bottom: 1px;
+  /* Project card notch: the bottom-right corner is masked out of the image, with
+     rounded fillets either side, leaving room for the round arrow button. A real
+     mask, not a page-coloured cover, so no hairline of image shows at the edges.
+     Sized in rem like the button, so both grow together on big screens. */
+  .notched {
+    --s: 5.25rem; /* notch size */
+    --f: 1.375rem; /* outer fillets */
+    --r: 1.75rem; /* inner corner */
+    --solid: linear-gradient(#000, #000);
+    --disc: radial-gradient(circle, #000 calc(var(--f) - 0.5px), transparent var(--f));
+    mask:
+      var(--solid) 0 0 / 100% calc(100% - var(--s) - var(--f)),
+      var(--solid) 0 0 / calc(100% - var(--s) - var(--f)) 100%,
+      var(--solid) 0 0 / calc(100% - var(--f)) calc(100% - var(--s)),
+      var(--solid) 0 0 / calc(100% - var(--s)) calc(100% - var(--f)),
+      var(--disc) right 0 bottom var(--s) / calc(2 * var(--f)) calc(2 * var(--f)),
+      var(--disc) right var(--s) bottom 0 / calc(2 * var(--f)) calc(2 * var(--f)),
+      radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), #000 var(--r)) right
+        calc(var(--s) - var(--r)) bottom calc(var(--s) - var(--r)) / calc(var(--r) + 1px) calc(var(--r) + 1px);
+    mask-repeat: no-repeat;
   }
   .screen {
     @apply md:flex md:min-h-[100svh] md:flex-col md:justify-center md:pb-12 md:pt-[104px];
