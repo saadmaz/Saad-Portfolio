@@ -103,6 +103,9 @@
   --fg-2: 78 78 82;
   --fg-3: 112 112 116;
   --fg-inverse: 255 255 255;
+  /* Restated for light cards inside an orange band, where the accent is white. */
+  --accent: 255 95 0;
+  --accent-hover: 255 122 38;
   --ink: 0 0 0;
   color-scheme: light;
   background-color: rgb(var(--bg));
