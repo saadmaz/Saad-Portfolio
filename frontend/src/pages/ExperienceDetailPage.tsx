@@ -284,7 +284,7 @@ const ExperienceDetailPage = () => {
               "@type": "Organization",
               name: company.name,
               ...(company.url ? { url: company.url } : {}),
-              ...(company.logo ? { logo: company.logo } : {}),
+              ...(company.logo ? { logo: new URL(company.logo, BASE_URL).href } : {}),
             },
             ...(lead?.start ? { startDate: new Date(lead.start).toISOString().slice(0, 7) } : {}),
           },
@@ -296,7 +296,7 @@ const ExperienceDetailPage = () => {
                   "@type": "Organization",
                   name: company.name,
                   ...(company.url ? { url: company.url, sameAs: [company.url] } : {}),
-                  ...(company.logo ? { logo: company.logo } : {}),
+                  ...(company.logo ? { logo: new URL(company.logo, BASE_URL).href } : {}),
                   founder: PERSON_REF,
                   ...(linked.length
                     ? {

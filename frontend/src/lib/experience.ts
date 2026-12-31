@@ -2,6 +2,7 @@ import type { Experience, ExperienceMedia, Project } from "@/types";
 import { monthIndex, partsToLabel, range } from "@/lib/format";
 import { slugify } from "@/lib/article-core";
 import { sameOrg } from "@/lib/orgName";
+import { companyLogo } from "@/lib/companyLogos";
 
 export interface Role {
   title: string;
@@ -71,7 +72,7 @@ export function normalizeExperience(docs: Experience[]): Company[] {
         slug: companySlug(name),
         ids: [],
         name,
-        logo: d.company_logo ?? d.companyLogo,
+        logo: companyLogo(name, d.company_logo ?? d.companyLogo),
         illustration: d.journey_image || undefined,
         url: d.company_url || d.companyUrl,
         meta: [employmentType, d.location, locationType].filter(Boolean).join(" · "),
