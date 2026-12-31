@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { cn } from "@/lib/utils";
+import { iconOnWhite } from "@/lib/toolIcons";
 import { SEO } from "@/components/SEO";
 import { Button, Eyebrow, Reveal, SectionHeader, Skeleton } from "@/components/ui";
 import { ProjectTile } from "@/components/cards";
@@ -68,10 +69,10 @@ function Hero({
             alt=""
             aria-hidden
             fetchPriority="high"
-            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] short:right-[-27%] short:top-[6.75rem] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
+            className="pointer-events-none absolute right-[-17%] top-[2.75rem] aspect-square h-[min(52%,104vw)] short:right-[-27%] short:top-[6.75rem] w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_45%,transparent_82%)] sm:right-[-8%] sm:h-[min(70%,80vw)] sm:opacity-90 sm:[mask-image:linear-gradient(to_bottom,black_50%,transparent_92%)] sideways:!right-[-2%] sideways:!top-10 sideways:!h-full lg:static lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:w-full lg:max-w-full lg:self-end lg:origin-bottom lg:scale-[1.32] lg:object-contain lg:object-bottom lg:[mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]"
           />
           <div className="relative lg:col-start-1 lg:row-start-1 lg:self-center lg:pb-[clamp(16px,3svh,40px)]">
-            <span className="mb-[clamp(12px,2.6svh,24px)] hidden w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 sm:inline-flex [@media(max-height:719px)]:!hidden">
+            <span className="mb-[clamp(12px,2.6svh,24px)] hidden w-fit items-center gap-2.5 rounded-full border border-line-2 bg-surface px-3 py-2 font-mono text-meta text-fg-2 sm:inline-flex [@media(max-height:799px)]:!hidden">
               <span className="size-2 rounded-full bg-live shadow-[0_0_8px_rgb(74_222_128/0.6)]" />
               Currently building TankSudda & Stopwash
             </span>
@@ -446,7 +447,7 @@ function Capabilities() {
     const fromCms = (skillSets ?? [])
       .flatMap((g) => (g.skills ?? []).map((s) => ({ ...s, group: g.category })))
       .filter((s) => s.showInTools && s.icon && !seen.has(s.name) && seen.add(s.name))
-      .map((s) => ({ id: s.name, src: s.icon!, label: s.name, group: s.group }))
+      .map((s) => ({ id: s.name, src: iconOnWhite(s.name, s.icon!), label: s.name, group: s.group }))
       .sort((a, b) => a.label.localeCompare(b.label));
     // A toolbox with one or two things in it looks broken; use the bundled set until the CMS has a real one.
     return fromCms.length >= MIN_CMS_TOOLS ? fromCms : BUNDLED_TOOLS;

@@ -21,6 +21,7 @@ import { BASE_URL, PERSON_REF, fitDescription } from "@/lib/seo-content";
 import { isCompanyPageIndexable } from "@/lib/indexing";
 import { resizedUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
+import { iconOnWhite } from "@/lib/toolIcons";
 import { isInView } from "@/lib/inView";
 
 const MEDIA_ICON = { Document: FileText, Presentation, Link: Link2, Image: Link2 } as const;
@@ -538,7 +539,12 @@ const ExperienceDetailPage = () => {
                         <span className="group flex h-full min-h-[clamp(3.5rem,8svh,5.5rem)] items-center gap-4 px-5 py-3 text-[rgb(17_17_19)] transition-colors duration-300 hover:bg-[rgb(255_95_0)] md:px-7">
                           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)] md:size-12">
                             {icon ? (
-                              <img src={icon} alt="" className="size-6 object-contain" loading="lazy" />
+                              <img
+                                src={iconOnWhite(s, icon)}
+                                alt=""
+                                className="size-6 object-contain"
+                                loading="lazy"
+                              />
                             ) : (
                               <span className="size-2 rounded-full bg-[rgb(255_95_0)]" />
                             )}
