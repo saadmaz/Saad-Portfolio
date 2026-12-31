@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { EduSkill } from "@/lib/education";
 import { cn } from "@/lib/utils";
+import { iconOnWhite } from "@/lib/toolIcons";
 
 /** How each card in the hand is held; repeats when there are more. */
 const TILT = ["-rotate-3", "rotate-2", "-rotate-1", "rotate-3", "-rotate-2", "rotate-1", "-rotate-3"];
@@ -38,7 +39,12 @@ export function FlashCards({ skills }: { skills: EduSkill[] }) {
                 <span className="font-mono text-meta">{String(i + 1).padStart(2, "0")}</span>
                 {s.icon && (
                   <span className="size-10 rounded-[10px] bg-white p-1.5 lg:mr-6">
-                    <img src={s.icon} alt="" loading="lazy" className="size-full object-contain" />
+                    <img
+                      src={iconOnWhite(s.name, s.icon)}
+                      alt=""
+                      loading="lazy"
+                      className="size-full object-contain"
+                    />
                   </span>
                 )}
               </span>

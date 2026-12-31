@@ -33,6 +33,7 @@ import { skillKey, skillUsage, type SkillUsage } from "@/lib/skillUsage";
 import { skillLink } from "@/lib/skill-links.js";
 import { PAGE_SEO, BASE_URL } from "@/lib/seo-content";
 import { cn, tint } from "@/lib/utils";
+import { iconOnWhite } from "@/lib/toolIcons";
 import type { Skill } from "@/types";
 
 /** Levels as colours: orange for daily drivers down to slate for what I'm learning. */
@@ -50,9 +51,14 @@ const yearsOf = (s: Skill) => (s.startYear > 1990 ? Math.max(1, NOW - s.startYea
 type Item = Skill & { category: string };
 
 /** Logo in a tile, or its initials when there's no logo yet. */
-function Logo({ skill, className }: { skill: Skill; className?: string }) {
+function Logo({ skill, className, onWhite }: { skill: Skill; className?: string; onWhite?: boolean }) {
   return skill.icon ? (
-    <img src={skill.icon} alt="" loading="lazy" className={cn("object-contain", className)} />
+    <img
+      src={onWhite ? iconOnWhite(skill.name, skill.icon) : skill.icon}
+      alt=""
+      loading="lazy"
+      className={cn("object-contain", className)}
+    />
   ) : (
     <span className={cn("flex items-center justify-center font-mono font-medium uppercase", className)}>
       {skill.name.slice(0, 2)}
@@ -466,7 +472,7 @@ const SkillsPage = () => {
                         className="flex w-full flex-col items-start gap-6 rounded-[22px] bg-[rgb(17_17_19)] p-5 text-left text-white shadow-[0_24px_50px_-24px_rgb(0_0_0/0.6)] md:p-6"
                       >
                         <span className="flex size-14 items-center justify-center rounded-2xl bg-white p-2.5 text-[rgb(17_17_19)]">
-                          <Logo skill={s} className="size-full" />
+                          <Logo skill={s} onWhite className="size-full" />
                         </span>
                         <span className="flex w-full flex-col gap-1">
                           <span className="truncate text-h4 font-medium">{s.name}</span>
