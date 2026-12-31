@@ -22,7 +22,7 @@ import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel"
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useCertificates, useEvents, useExperience, useSkills } from "@/hooks/useContent";
-import { normalizeExperience, companyPeriod, companyStart } from "@/lib/experience";
+import { normalizeExperience, companyPeriod, companyStart, splitName } from "@/lib/experience";
 import { articleTypeLabel, featuredPosts } from "@/lib/article-core";
 import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
@@ -216,7 +216,7 @@ const WAVE_TEXT_H = 150;
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
-  const companies = useMemo(() => normalizeExperience(data).slice(0, 6), [data]);
+  const companies = useMemo(() => normalizeExperience(data), [data]);
   const scroller = useRef<HTMLDivElement>(null);
   // Where the car is heading (null until the section is seen), and where it has pulled up.
   const [stop, setStop] = useState<number | null>(null);
@@ -319,7 +319,7 @@ function ExperienceList() {
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
         <div
-          className="relative h-[clamp(400px,50svh,470px)] md:h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:250px]"
+          className="relative h-[clamp(400px,50svh,470px)] md:h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:215px]"
           style={{ width: `max(100%, ${n} * var(--col))` }}
         >
           <svg
@@ -360,7 +360,7 @@ function ExperienceList() {
             const current = c.roles.some((r) => r.isCurrent);
             const start = companyStart(c);
             // The badge already says "Current", so only the start date goes beside it.
-            const when = current ? start && `Since ${start}` : companyPeriod(c);
+            const when = current ? start && `${start} –` : companyPeriod(c);
             return (
               <div
                 key={c.key}
@@ -398,7 +398,7 @@ function ExperienceList() {
                 />
                 {/* Every label hangs from the same baseline under its node. */}
                 <div
-                  className="absolute inset-x-4 bottom-0 flex flex-col items-center justify-start gap-1.5 text-center [&>*]:shrink-0"
+                  className="absolute inset-x-4 bottom-0 flex flex-col items-center justify-start gap-1.5 md:inset-x-1 text-center [&>*]:shrink-0"
                   style={{ height: WAVE_TEXT_H }}
                 >
                   {/* Always one line, kept even without dates, so the names line up. */}
@@ -413,7 +413,7 @@ function ExperienceList() {
                   </div>
                   <h3 className="line-clamp-2 text-[1.3rem] font-medium leading-tight tracking-[-0.025em]">
                     <Link to={`/experience/${c.slug}`} className="transition-colors hover:text-accent">
-                      {c.name}
+                      {splitName(c.name).short}
                     </Link>
                   </h3>
                   <p className="line-clamp-1 text-sm text-fg-2">{c.roles[0]?.title}</p>
