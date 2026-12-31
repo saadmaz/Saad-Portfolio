@@ -6,6 +6,7 @@ import { Mark } from "@/components/cards";
 import { monthYear } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { certificatePath } from "@/lib/paths";
+import { isInView } from "@/lib/inView";
 
 const time = (c: Certificate) => {
   const t = new Date(c.issue_date).getTime();
@@ -21,8 +22,8 @@ export function CertificationsShowcase({ certs }: { certs: Certificate[] }) {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
+      (entries) => {
+        if (isInView(entries)) {
           setInView(true);
           io.disconnect();
         }

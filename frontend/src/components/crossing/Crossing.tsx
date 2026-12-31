@@ -4,6 +4,7 @@ import { Reveal } from "@/components/ui";
 import sheetUrl from "@/assets/crowd-ink.webp";
 import visitor from "@/assets/crowd-visitor.webp";
 import { cn } from "@/lib/utils";
+import { isInView } from "@/lib/inView";
 import { Crowd } from "./crowd";
 
 /**
@@ -33,8 +34,8 @@ export function Crossing() {
     size.observe(el);
     // Prepare the drawings a couple of screens ahead, in the background, but only walk when in view.
     const near = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        if (!isInView(entries)) return;
         near.disconnect();
         c.load(sheetUrl);
       },
@@ -42,8 +43,8 @@ export function Crossing() {
     );
     near.observe(el);
     const seen = new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
+      (entries) => {
+        visible = isInView(entries);
         sync();
       },
       { rootMargin: "50px" },

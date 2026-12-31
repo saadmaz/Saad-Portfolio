@@ -27,6 +27,7 @@ import { articleTypeLabel, featuredPosts } from "@/lib/article-core";
 import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
 import { PAGE_SEO, BASE_URL, homeSchemas } from "@/lib/seo-content";
+import { isInView } from "@/lib/inView";
 import portrait from "@/assets/hero-side.webp";
 import portraitSmall from "@/assets/hero-side-720.webp";
 
@@ -236,8 +237,8 @@ function ExperienceList() {
     const el = scroller.current;
     if (!el || !ready) return;
     const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        if (!isInView(entries)) return;
         setStop((s) => s ?? 0);
         seen.disconnect();
       },
