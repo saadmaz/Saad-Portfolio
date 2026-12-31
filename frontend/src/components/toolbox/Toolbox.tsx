@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { tidyLayout } from "@/lib/tidyLayout";
+import { isInView } from "@/lib/inView";
 import type { Pile } from "./pile";
 import { ToolboxArt } from "./ToolboxArt";
 
@@ -83,8 +84,8 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        if (!isInView(entries)) return;
         seen.disconnect();
         setMode((m) => (m === "waiting" ? "loose" : m));
       },

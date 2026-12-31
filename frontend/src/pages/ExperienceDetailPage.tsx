@@ -15,6 +15,7 @@ import { BASE_URL, PERSON_REF, fitDescription } from "@/lib/seo-content";
 import { isCompanyPageIndexable } from "@/lib/indexing";
 import { resizedUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
+import { isInView } from "@/lib/inView";
 
 const MEDIA_ICON = { Document: FileText, Presentation, Link: Link2, Image: Link2 } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -37,8 +38,8 @@ function useInView<T extends Element>() {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
+      (entries) => {
+        if (isInView(entries)) {
           setInView(true);
           io.disconnect();
         }

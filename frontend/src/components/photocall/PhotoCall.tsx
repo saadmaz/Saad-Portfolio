@@ -9,6 +9,7 @@ import { monthYear } from "@/lib/format";
 import { resizedUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import type { StagePhoto } from "@/lib/stagePhotos";
+import { isInView } from "@/lib/inView";
 
 /** How long each photo stays up before the photographer takes the next one by himself. */
 const HOLD = 4500;
@@ -88,17 +89,17 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
     const el = stage.current;
     if (!el) return;
     const soon = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        if (!isInView(entries)) return;
         setNear(true);
         soon.disconnect();
       },
       { rootMargin: "1200px" },
     );
     const seen = new IntersectionObserver(
-      ([e]) => {
-        setVisible(e.isIntersecting);
-        if (e.isIntersecting) setShots((s) => s || 1);
+      (entries) => {
+        setVisible(isInView(entries));
+        if (isInView(entries)) setShots((s) => s || 1);
       },
       { threshold: 0.35 },
     );
