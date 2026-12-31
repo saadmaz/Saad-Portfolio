@@ -22,7 +22,7 @@ import { BlogCarousel, CarouselArrows } from "@/components/article/BlogCarousel"
 import { useAfterFirstPaint } from "@/hooks/useAfterFirstPaint";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useCertificates, useEvents, useExperience, useSkills } from "@/hooks/useContent";
-import { normalizeExperience, companyPeriod } from "@/lib/experience";
+import { normalizeExperience, companyPeriod, companyStart } from "@/lib/experience";
 import { articleTypeLabel, featuredPosts } from "@/lib/article-core";
 import { CONTACT } from "@/lib/site";
 import { SocialLinks } from "@/components/brand/SocialLinks";
@@ -358,6 +358,9 @@ function ExperienceList() {
             const low = i % 2 === 1;
             const y = low ? WAVE_LO : WAVE_HI;
             const current = c.roles.some((r) => r.isCurrent);
+            const start = companyStart(c);
+            // The badge already says "Current", so only the start date goes beside it.
+            const when = current ? start && `Since ${start}` : companyPeriod(c);
             return (
               <div
                 key={c.key}
@@ -398,8 +401,9 @@ function ExperienceList() {
                   className="absolute inset-x-4 bottom-0 flex flex-col items-center justify-start gap-1.5 text-center [&>*]:shrink-0"
                   style={{ height: WAVE_TEXT_H }}
                 >
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <span className="font-mono text-meta text-fg-3">{companyPeriod(c)}</span>
+                  {/* Always one line, kept even without dates, so the names line up. */}
+                  <div className="flex h-6 items-center justify-center gap-2 whitespace-nowrap">
+                    {when && <span className="font-mono text-meta text-fg-3">{when}</span>}
                     {current && (
                       <span className="label inline-flex h-6 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 text-accent">
                         <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />

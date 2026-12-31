@@ -139,10 +139,14 @@ export function normalizeExperience(docs: Experience[]): Company[] {
   });
 }
 
+/** When the first role with a known start began: "Oct 2025", or "". */
+export const companyStart = (c: Company): string =>
+  [...c.roles].reverse().find((r) => r.startLabel)?.startLabel ?? "";
+
 /** The earliest-to-latest span across all of a company's roles. */
 export function companyPeriod(c: Company): string {
   const current = c.roles.some((r) => r.isCurrent);
-  const first = [...c.roles].reverse().find((r) => r.startLabel)?.startLabel ?? "";
+  const first = companyStart(c);
   const last = c.roles.find((r) => r.endLabel)?.endLabel;
   return range(first, last, current);
 }
