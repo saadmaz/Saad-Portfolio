@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { resizedImage, responsiveImage } from "@/lib/images";
+import { isInView } from "@/lib/inView";
 import type { ImageAsset } from "@/types";
 
 export { Button } from "./Button";
@@ -141,8 +142,8 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (isInView(entries)) {
           setInView(true);
           io.disconnect();
         }
