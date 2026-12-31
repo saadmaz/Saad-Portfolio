@@ -162,6 +162,9 @@ export default {
     // Short phones (SE, mini, small Androids): one-screen blades drop secondary content here.
     // A variant, not a raw screen, so the max-* breakpoint variants keep working.
     ({ addVariant }) => addVariant("short", "@media (max-width: 639px) and (max-height: 760px)"),
+    // A phone held sideways: wide, but barely taller than the header.
+    ({ addVariant }) =>
+      addVariant("sideways", "@media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px)"),
     // Landscape screens with room for the About hero's single-composition layout.
     ({ addVariant }) => addVariant("poster", "@media (min-width: 1100px) and (min-aspect-ratio: 3/2)"),
   ],
