@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Experience, Project } from "@/types";
-import { companyPeriod, companyProjects, companySlug, normalizeExperience } from "./experience";
+import { companyPeriod, companyProjects, companySlug, normalizeExperience, splitName } from "./experience";
 import { range } from "./format";
 
 const doc = (over: Partial<Experience>): Experience => ({ id: "x", ...over }) as Experience;
@@ -66,5 +66,18 @@ describe("companySlug", () => {
   it("never returns an empty segment", () => {
     expect(companySlug("Saad & Co.")).toBe("saad-and-co");
     expect(companySlug("")).toBe("company");
+  });
+});
+
+describe("splitName", () => {
+  it("separates an acronym from what it stands for", () => {
+    expect(splitName("ICTA (Information and Communication Technology Agency of Sri Lanka)")).toEqual({
+      short: "ICTA",
+      full: "Information and Communication Technology Agency of Sri Lanka",
+    });
+  });
+  it("leaves ordinary names whole", () => {
+    for (const name of ["Stopwash (PVT) Ltd.", "Polish Station (PVT)", "Spectrify AI"])
+      expect(splitName(name)).toEqual({ short: name });
   });
 });
