@@ -19,6 +19,41 @@ const truncate = (s, n) => {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), n - 20)).replace(/[\s,.;:-]+$/, "")}…`;
 };
 
+/**
+ * Repositories visitors can't open (private or removed): GitHub answers 404 for them, so the site
+ * must not link to them. Delete a name here once its repository is public.
+ */
+const CLOSED_REPOS = new Set(
+  [
+    "saadmaz/IIT-L5-Year2",
+    "saadmaz/Leo",
+    "saadmaz/Polish-Station-OS",
+    "saadmaz/Polish-Station-Website",
+    "saadmaz/Stopwash-OS",
+    "saadmaz/Stopwash-OS-HTML",
+    "saadmaz/Stopwash-Website",
+    "saadmaz/STTPS-ERP",
+    "saadmaz/STTPS-Maintenance",
+    "saadmaz/STTPS-Website",
+    "saadmaz/Tank-Sudda-OS",
+    "saadmaz/Tank-Sudda-Website-TypeScript",
+    "saadmaz/Team-Sudda-Website",
+    "mohomedrishad/sparX",
+  ].map((r) => r.toLowerCase()),
+);
+const isClosedRepo = (url) => {
+  const m = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i.exec(clean(url));
+  return Boolean(m && CLOSED_REPOS.has(m[1].toLowerCase().replace(/\.git$/, "")));
+};
+
+/** The project without its links into repositories visitors can't open. */
+export function withOpenLinks(p) {
+  const out = { ...p };
+  for (const k of ["githubUrl", "github"]) if (isClosedRepo(out[k])) delete out[k];
+  if (out.resources) out.resources = out.resources.filter((r) => !isClosedRepo(r?.url));
+  return out;
+}
+
 /** "2025-03" / "2025-03-14" / "2025" → { y, m } (m is 0-based, or null). */
 function parseYm(value) {
   const m = /^(\d{4})(?:-(\d{1,2}))?/.exec(clean(value));
@@ -162,10 +197,9 @@ export function projectSchema(p, { baseUrl, author, related = [] }) {
       })),
     citation: (p.resources ?? []).filter((r) => clean(r?.url)).map((r) => clean(r.url)),
     isPartOf: { "@type": "CollectionPage", "@id": `${baseUrl}/projects`, name: "Projects" },
-    isRelatedTo: undefined,
   };
   if (related.length)
-    schema.isRelatedTo = related.map((r) => ({
+    schema.mentions = related.map((r) => ({
       "@type": "CreativeWork",
       name: r.title,
       url: `${baseUrl}/projects/${r.slug}`,

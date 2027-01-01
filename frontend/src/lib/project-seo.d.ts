@@ -7,6 +7,7 @@ export interface GalleryItem {
   caption: string;
 }
 
+export function withOpenLinks<T extends Partial<Project>>(p: T): T;
 export function toDate(value: unknown): Date | null;
 export function projectSeoTitle(p: Project): string;
 export function projectSeoDescription(p: Project): string;

@@ -10,6 +10,7 @@ import {
   projectTimeline,
   projectVideos,
   relatedProjects,
+  withOpenLinks,
 } from "./project-seo.js";
 
 const base = (over: Partial<Project> = {}): Project =>
@@ -117,7 +118,7 @@ describe("structured data", () => {
     expect(s.contributor).toEqual([{ "@type": "Person", name: "Ayesha" }]);
     expect(s.citation).toEqual(["https://docs.x"]);
     expect(s.sameAs).toEqual(["https://tanksudda.lk"]);
-    expect(s.isRelatedTo).toEqual([
+    expect(s.mentions).toEqual([
       { "@type": "CreativeWork", name: "Stopwash", url: `${BASE}/projects/stopwash` },
     ]);
     expect(Object.values(s).some((v) => v === undefined)).toBe(false);
@@ -132,5 +133,23 @@ describe("structured data", () => {
     ];
     const p = base({ related_project_ids: ["2", "3", "9", "1"] });
     expect(relatedProjects(p, all).map((x) => x.slug)).toEqual(["b"]);
+  });
+});
+
+describe("withOpenLinks", () => {
+  it("drops links into closed repositories and keeps public ones", () => {
+    const p = withOpenLinks(
+      base({
+        githubUrl: "https://github.com/saadmaz/STTPS-ERP",
+        resources: [
+          { label: "Docs", url: "https://github.com/saadmaz/STTPS-ERP/blob/develop/docs/PRD.md" },
+          { label: "Site", url: "https://sttps.co" },
+        ],
+      }),
+    );
+    expect(p.githubUrl).toBeUndefined();
+    expect(p.resources).toEqual([{ label: "Site", url: "https://sttps.co" }]);
+    const open = base({ githubUrl: "https://github.com/saadmaz/STTPS-ERP-public" });
+    expect(withOpenLinks(open).githubUrl).toBe(open.githubUrl);
   });
 });
