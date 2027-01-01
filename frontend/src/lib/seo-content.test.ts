@@ -33,9 +33,20 @@ describe("eventDescriptionOf", () => {
 describe("pageTitle", () => {
   it("adds the name when it fits and drops it when it would overflow", () => {
     expect(pageTitle("Work Experience")).toBe("Work Experience - Saad Mazhar");
-    const long = "Staynex Sri Lanka – The Future of Travel, AI & Entrepreneurship";
+    const long = "How a small studio moved its bookings online in a week";
     expect(pageTitle(long)).toBe(long);
     expect(pageTitle("x".repeat(TITLE_MAX - " - Saad Mazhar".length))).toHaveLength(TITLE_MAX);
+  });
+
+  it("ends a title that is too long on its own before its last phrase", () => {
+    expect(pageTitle("Polish Station OS: POS and operations system for a detailing studio")).toBe(
+      "Polish Station OS: POS and operations system",
+    );
+    expect(pageTitle("VEYRA: multi-tenant PropTech platform for residential communities")).toBe(
+      "VEYRA: multi-tenant PropTech platform - Saad Mazhar",
+    );
+    const unbroken = "Annual General Meeting of the Interact Club of Isipathana College 2020/21";
+    expect(pageTitle(unbroken)).toBe(unbroken);
   });
 });
 
