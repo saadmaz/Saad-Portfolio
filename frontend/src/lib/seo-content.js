@@ -31,10 +31,19 @@ export const TITLE_MAX = 60;
 /**
  * The <title> for a page: "<title> - Saad Mazhar", or the bare title when the
  * suffix would push it past TITLE_MAX (so the words that matter aren't cut off).
+ * A title too long on its own ends before its last phrase ("… for a detailing studio").
  */
 export function pageTitle(title) {
-  const full = `${title} - ${SITE_NAME}`;
-  return full.length <= TITLE_MAX ? full : title;
+  const short = title.length > TITLE_MAX ? withoutLastPhrase(title) : title;
+  const full = `${short} - ${SITE_NAME}`;
+  return full.length <= TITLE_MAX ? full : short;
+}
+
+/** The longest start of a title that fits and ends before a joining word or a dash; the title itself if none does. */
+function withoutLastPhrase(title) {
+  const ends = [...title.matchAll(/ (?:for|in|with|into|from|[–—-]) /g)].map((m) => m.index);
+  const end = ends.filter((i) => i <= TITLE_MAX).pop();
+  return end ? title.slice(0, end) : title;
 }
 
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
