@@ -13,7 +13,7 @@ const useConsent = () => useSyncExternalStore<Consent | null>(subscribeToConsent
 
 const button = "min-h-11 cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold transition-colors";
 const outline = `${button} border border-fg-3 text-fg hover:border-fg`;
-const filled = `${button} border border-fg bg-fg text-bg hover:opacity-85`;
+const filled = `${button} border border-fg bg-fg text-fg-inverse hover:opacity-85`;
 
 function Choices() {
   return (
