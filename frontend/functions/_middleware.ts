@@ -34,6 +34,15 @@ const FIXED_REDIRECTS: Record<string, string> = {
   "/app-icon.svg": "/apple-touch-icon.png",
   "/blog/ai-for-customer-success-how-smart-companies-turn-support-into-a-retention-engine": "/blog",
   "/blog/yc-partner-in-your-pocket-claude-problem-validation": "/blog",
+  // Certificate files saved under an older name in the CMS. Keys and targets are as a browser sends them.
+  "/Certificates/18%20-%20CertificateOfCompletion_Leadership%20Transitions.pdf":
+    "/Certificates/18%20-%20CertificateOfCompletion_Leadership%20Transitions%20Becoming%20a%20Leader%20of%20Leaders.pdf",
+  "/Certificates/19%20-%20CertificateOfCompletion_Advanced%20SQL%20Project.pdf":
+    "/Certificates/19%20-%20CertificateOfCompletion_Advanced%20SQL%20Project%20Design%20and%20Manage%20a%20Database.pdf",
+  "/Certificates/31%20-%20CertificateOfCompletion_Create%20LinkedIn%20Posts%20that%20Stand%20Out%20with%20Jam%C3%A9%20Jackson.pdf":
+    "/Certificates/31%20-%20CertificateOfCompletion_Create%20LinkedIn%20Posts%20that%20Stand%20Out%20with%20Jame%20Jackson.pdf",
+  "/certificates/intro-career-skills-data-analytics.pdf":
+    "/Certificates/28%20-%20CertificateOfCompletion_Introduction%20to%20Career%20Skills%20in%20Data%20Analytics.pdf",
 };
 
 type RedirectMap = Record<string, { to: string; statusCode?: number }>;
