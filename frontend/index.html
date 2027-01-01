@@ -102,6 +102,8 @@
   </head>
 
   <body>
+    <!-- Cloudflare otherwise swaps mail links for a /cdn-cgi/ address that answers 404 to crawlers. -->
+    <!--email_off-->
     <div id="root"></div>
     <!--
       No page-specific heading here on purpose: the build's prerender step
@@ -119,5 +121,6 @@
       </nav>
     </noscript>
     <script type="module" src="/src/app/main.tsx"></script>
+    <!--/email_off-->
   </body>
 </html>

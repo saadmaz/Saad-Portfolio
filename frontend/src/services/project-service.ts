@@ -6,6 +6,7 @@
  */
 
 import { COLLECTIONS, fetchCollection, fetchFirstWhere, fetchOrdered, where } from "@/lib/firestore";
+import { withOpenLinks } from "@/lib/project-seo";
 import type { Project } from "@/types";
 
 /**
@@ -18,7 +19,7 @@ export const ProjectService = {
   /** All published projects, ordered by order_index ascending. */
   async getAll(): Promise<Project[]> {
     const projects = await fetchOrdered<Project>(COLLECTIONS.projects, "order_index");
-    return projects.filter(isPublished);
+    return projects.filter(isPublished).map(withOpenLinks);
   },
 
   /**
@@ -28,12 +29,12 @@ export const ProjectService = {
    */
   async getFeatured(): Promise<Project[]> {
     const projects = await fetchCollection<Project>(COLLECTIONS.projects, where("featured", "==", true));
-    return projects.filter(isPublished);
+    return projects.filter(isPublished).map(withOpenLinks);
   },
 
   /** One published project by slug, or `null`. */
   async getBySlug(slug: string): Promise<Project | null> {
     const project = await fetchFirstWhere<Project>(COLLECTIONS.projects, "slug", slug);
-    return project && isPublished(project) ? project : null;
+    return project && isPublished(project) ? withOpenLinks(project) : null;
   },
 };

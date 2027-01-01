@@ -76,6 +76,7 @@ import {
   projectTimeline,
   projectVideos,
   projectsListSchema,
+  withOpenLinks,
   relatedProjects,
   toDate,
 } from "../src/lib/project-seo.js";
@@ -738,6 +739,7 @@ async function loadData() {
     // blog posts must be explicitly published (matches BlogService.getPublished()).
     projects: projects
       .filter((p) => p.slug && p.published !== false)
+      .map(withOpenLinks)
       .sort((a, b) => (a.order_index ?? 999) - (b.order_index ?? 999)),
     // Unlisted posts are live but only reachable by direct link: they get a
     // (noindex) page so shared links preview properly, and nothing else.
@@ -1236,8 +1238,7 @@ function staticBody(routePath, data) {
     case "/contact":
       return [
         ...CONTACT_INTRO.map((p) => `<p>${escape(p)}</p>`),
-        // email_off: Cloudflare otherwise swaps the address for a /cdn-cgi/ link that 404s for crawlers.
-        `<p>Email: <!--email_off--><a href="mailto:hello@saadmaz.com">hello@saadmaz.com</a><!--/email_off--> · <a href="https://calendly.com/saadmaz/30min">Book a free 30-minute call</a></p>`,
+        `<p>Email: <a href="mailto:hello@saadmaz.com">hello@saadmaz.com</a> · <a href="https://calendly.com/saadmaz/30min">Book a free 30-minute call</a></p>`,
         `<p>Based in Colombo, Sri Lanka. Happy to work with people everywhere. I aim to reply within one working day.</p>`,
         section(
           "What can we work on?",
@@ -1667,11 +1668,10 @@ function experienceSchemas(data) {
         "@type": "ListItem",
         position: i + 1,
         item: {
-          "@type": "OrganizationRole",
-          roleName: c.role || undefined,
-          member: PERSON_REF,
-          memberOf: { "@type": "Organization", name: c.name, ...(c.url ? { url: c.url } : {}) },
-          url: `${BASE_URL}${c.path}`,
+          "@type": "Organization",
+          name: c.name,
+          url: c.url || `${BASE_URL}${c.path}`,
+          member: { "@type": "OrganizationRole", roleName: c.role || undefined, member: PERSON_REF },
         },
       })),
     },
@@ -2073,17 +2073,17 @@ function prerenderExperience(shell, experience, projects = []) {
         schemas: [
           {
             "@context": "https://schema.org",
-            "@type": "OrganizationRole",
-            roleName: role || undefined,
-            member: author,
-            memberOf: {
-              "@type": "Organization",
-              name: c.name,
-              ...(url ? { url } : {}),
-              ...(logo ? { logo } : {}),
+            "@type": "Organization",
+            name: c.name,
+            ...(url ? { url } : {}),
+            ...(logo ? { logo } : {}),
+            member: {
+              "@type": "OrganizationRole",
+              roleName: role || undefined,
+              member: author,
+              startDate: roleDate(first.start_year, first.start_month),
+              ...(first.is_current ? {} : { endDate: roleDate(first.end_year, first.end_month) }),
             },
-            startDate: roleDate(first.start_year, first.start_month),
-            ...(first.is_current ? {} : { endDate: roleDate(first.end_year, first.end_month) }),
           },
           // Companies he (co-)founded: say so directly, the fact "who founded X" answers look for.
           ...(/founder/i.test(role)

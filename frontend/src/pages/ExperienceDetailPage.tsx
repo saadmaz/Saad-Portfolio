@@ -285,16 +285,16 @@ const ExperienceDetailPage = () => {
         structuredData={[
           {
             "@context": "https://schema.org",
-            "@type": "OrganizationRole",
-            roleName: lead?.title || undefined,
-            member: PERSON_REF,
-            memberOf: {
-              "@type": "Organization",
-              name: company.name,
-              ...(company.url ? { url: company.url } : {}),
-              ...(company.logo ? { logo: new URL(company.logo, BASE_URL).href } : {}),
+            "@type": "Organization",
+            name: company.name,
+            ...(company.url ? { url: company.url } : {}),
+            ...(company.logo ? { logo: new URL(company.logo, BASE_URL).href } : {}),
+            member: {
+              "@type": "OrganizationRole",
+              roleName: lead?.title || undefined,
+              member: PERSON_REF,
+              ...(lead?.start ? { startDate: new Date(lead.start).toISOString().slice(0, 7) } : {}),
             },
-            ...(lead?.start ? { startDate: new Date(lead.start).toISOString().slice(0, 7) } : {}),
           },
           // Companies he (co-)founded: say so directly, as the prerendered copy does.
           ...(/founder/i.test(lead?.title ?? "")
