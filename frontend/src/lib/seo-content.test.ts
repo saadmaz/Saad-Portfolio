@@ -40,7 +40,7 @@ describe("pageTitle", () => {
 
   it("ends a title that is too long on its own before its last phrase", () => {
     expect(pageTitle("Polish Station OS: POS and operations system for a detailing studio")).toBe(
-      "Polish Station OS: POS and operations system",
+      "Polish Station OS: POS and operations system - Saad Mazhar",
     );
     expect(pageTitle("VEYRA: multi-tenant PropTech platform for residential communities")).toBe(
       "VEYRA: multi-tenant PropTech platform - Saad Mazhar",
