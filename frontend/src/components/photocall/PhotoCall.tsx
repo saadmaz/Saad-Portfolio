@@ -48,6 +48,28 @@ function Flash() {
   );
 }
 
+/** What the print on top shows: under the picture on wide screens, beside the photographer on small ones. */
+function Caption({ event }: { event: StagePhoto["event"] }) {
+  return (
+    <div aria-live="polite">
+      <h3 className="line-clamp-2 text-[1.125rem] font-medium leading-snug tracking-[-0.02em] md:text-h4 lg:line-clamp-1">
+        <Link to={eventPath(event)} className="transition-colors hover:text-[rgb(214_74_0)]">
+          {event.title}
+          <ArrowUpRight aria-hidden className="ml-1 inline size-4" />
+        </Link>
+      </h3>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-3 font-mono text-meta text-fg-3">
+        <span className="text-[rgb(194_65_0)]">
+          {[event.role, event.attendees && `${event.attendees} people`].filter(Boolean).join(" · ")}
+        </span>
+        <span className="line-clamp-1">
+          {[monthYear(event.date), event.location].filter(Boolean).join(" · ")}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 function Hint({ at, of, className }: { at: number; of: number; className?: string }) {
   return (
     <p className={cn("text-sm text-fg-3", className)}>
@@ -120,13 +142,11 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
   }, [visible, resting, taken, n, shots, index, shoot]);
 
   return (
-    <section
-      className="section screen theme-light overflow-hidden border-t-0 lg:!pb-5"
-      aria-labelledby="speaking-heading"
-    >
-      <div className="wrap">
+    <section className="onescreen theme-light lg:!pb-5" aria-labelledby="speaking-heading">
+      <div className="wrap flex flex-1 flex-col">
         <Reveal>
           <SectionHeader
+            fit
             counted
             id="speaking-heading"
             label="Speaking & hosting"
@@ -155,134 +175,121 @@ export function PhotoCall({ photos }: { photos: StagePhoto[] }) {
             }
           />
         </Reveal>
-        <div
-          ref={stage}
-          onPointerEnter={(e) => e.pointerType === "mouse" && setResting(true)}
-          onPointerLeave={() => setResting(false)}
-          onFocus={() => setResting(true)}
-          onBlur={() => setResting(false)}
-          className="relative [--print:min(78vw,25rem)] md:[--print:min(66vw,38rem)] lg:h-[clamp(20rem,58svh,48rem)] lg:[--print:min(46vw,60svh,46rem)]"
-        >
-          <ol className="relative mx-auto h-[calc(var(--print)*0.65+7.25rem)] w-[var(--print)] lg:absolute lg:left-[59%] lg:top-1/2 lg:mx-0 lg:h-[calc(var(--print)*0.82)] lg:-translate-x-1/2 lg:-translate-y-[53%]">
-            {photos.map(({ id, src, event }, i) => {
-              const place = (i - index + n) % n;
-              const top = place === 0;
-              const last = place === n - 1 && n > 2;
-              // The pile holds the next few; the rest wait their turn.
-              if (place >= PILE.length && !last) return null;
-              const spot = last ? ASIDE : PILE[place];
-              return (
-                <li
-                  key={id}
-                  className={cn(
-                    "absolute inset-x-0 top-0",
-                    // The top print comes out of the camera; only the others slide over.
-                    !top && "transition-transform duration-700 ease-[cubic-bezier(0.2,0.9,0.3,1)]",
-                  )}
-                  style={{
-                    zIndex: n - place,
-                    transform: `translate(${spot.x}%, ${spot.y}%) rotate(${spot.turn}deg) scale(${spot.size})`,
-                  }}
-                >
-                  <div
+        <div className="stage">
+          <div
+            ref={stage}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setResting(true)}
+            onPointerLeave={() => setResting(false)}
+            onFocus={() => setResting(true)}
+            onBlur={() => setResting(false)}
+            // Small screens stack the print over the photographer, so the print gives him 42% of the height.
+            className="relative h-full max-h-[48rem] [--print:min(78vw,72cqh,42rem)] lg:[--print:min(46vw,103cqh,46rem)]"
+          >
+            <ol className="relative mx-auto max-lg:top-[4cqh] h-[calc(var(--print)*0.65+1rem)] w-[var(--print)] lg:absolute lg:left-[59%] lg:top-1/2 lg:mx-0 lg:h-[calc(var(--print)*0.82)] lg:-translate-x-1/2 lg:-translate-y-[53%]">
+              {photos.map(({ id, src, event }, i) => {
+                const place = (i - index + n) % n;
+                const top = place === 0;
+                const last = place === n - 1 && n > 2;
+                // The pile holds the next few; the rest wait their turn.
+                if (place >= PILE.length && !last) return null;
+                const spot = last ? ASIDE : PILE[place];
+                return (
+                  <li
+                    key={id}
                     className={cn(
-                      "group/print relative rounded-[4px] border border-black/10 bg-white p-[3.2%] pb-0 shadow-[0_1px_2px_rgb(0_0_0/0.12),0_24px_48px_-20px_rgb(0_0_0/0.38)]",
-                      top && shots > 0 && "animate-print motion-reduce:animate-none",
+                      "absolute inset-x-0 top-0",
+                      // The top print comes out of the camera; only the others slide over.
+                      !top && "transition-transform duration-700 ease-[cubic-bezier(0.2,0.9,0.3,1)]",
                     )}
+                    style={{
+                      zIndex: n - place,
+                      transform: `translate(${spot.x}%, ${spot.y}%) rotate(${spot.turn}deg) scale(${spot.size})`,
+                    }}
                   >
                     <div
                       className={cn(
-                        "aspect-[3/2] overflow-hidden bg-[rgb(226_226_222)] bg-cover bg-[position:50%_30%]",
-                        top
-                          ? shots > 0 && "animate-develop motion-reduce:animate-none"
-                          : "contrast-[1.05] grayscale transition-[filter] duration-300 group-hover/print:grayscale-0",
+                        "group/print relative rounded-[4px] border border-black/10 bg-white p-[3.2%] pb-0 shadow-[0_1px_2px_rgb(0_0_0/0.12),0_24px_48px_-20px_rgb(0_0_0/0.38)]",
+                        top && shots > 0 && "animate-print motion-reduce:animate-none",
                       )}
-                      // A small copy, until the full one is here.
-                      style={near ? { backgroundImage: `url("${resizedUrl(src, 480)}")` } : undefined}
                     >
-                      {near && (
-                        <img
-                          src={resizedUrl(src, 960)}
-                          alt={top ? eventPhotoAlt(event, src) : ""}
-                          decoding="async"
-                          draggable={false}
-                          className="size-full object-cover object-[50%_30%]"
+                      <div
+                        className={cn(
+                          "aspect-[3/2] overflow-hidden bg-[rgb(226_226_222)] bg-cover bg-[position:50%_30%]",
+                          top
+                            ? shots > 0 && "animate-develop motion-reduce:animate-none"
+                            : "contrast-[1.05] grayscale transition-[filter] duration-300 group-hover/print:grayscale-0",
+                        )}
+                        // A small copy, until the full one is here.
+                        style={near ? { backgroundImage: `url("${resizedUrl(src, 480)}")` } : undefined}
+                      >
+                        {near && (
+                          <img
+                            src={resizedUrl(src, 960)}
+                            alt={top ? eventPhotoAlt(event, src) : ""}
+                            decoding="async"
+                            draggable={false}
+                            className="size-full object-cover object-[50%_30%]"
+                          />
+                        )}
+                      </div>
+                      <div className="flex h-4 flex-col justify-center lg:h-[clamp(5rem,11svh,6.25rem)]">
+                        {top && (
+                          <div className="hidden lg:block">
+                            <Caption event={event} />
+                          </div>
+                        )}
+                      </div>
+                      {!top && (
+                        <button
+                          type="button"
+                          onClick={() => pick(i)}
+                          aria-label={`Show photo ${i + 1}: ${event.title}`}
+                          className="absolute inset-0 cursor-pointer rounded-[4px]"
                         />
                       )}
                     </div>
-                    <div className="flex h-[5.75rem] flex-col justify-center md:h-[clamp(4.75rem,11svh,6.25rem)]">
-                      {top && (
-                        <div aria-live="polite">
-                          <h3 className="line-clamp-1 text-[1.125rem] font-medium leading-snug tracking-[-0.02em] md:text-h4">
-                            <Link
-                              to={eventPath(event)}
-                              className="transition-colors hover:text-[rgb(214_74_0)]"
-                            >
-                              {event.title}
-                              <ArrowUpRight aria-hidden className="ml-1 inline size-4" />
-                            </Link>
-                          </h3>
-                          <p className="mt-1 flex flex-wrap items-baseline gap-x-3 font-mono text-meta text-fg-3">
-                            <span className="text-[rgb(194_65_0)]">
-                              {[event.role, event.attendees && `${event.attendees} people`]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                            <span className="line-clamp-1">
-                              {[monthYear(event.date), event.location].filter(Boolean).join(" · ")}
-                            </span>
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    {!top && (
-                      <button
-                        type="button"
-                        onClick={() => pick(i)}
-                        aria-label={`Show photo ${i + 1}: ${event.title}`}
-                        className="absolute inset-0 cursor-pointer rounded-[4px]"
-                      />
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
 
-          <div className="relative z-10 mt-3 flex h-[14.5rem] items-end md:h-[20rem] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:h-[96%]">
-            <button
-              type="button"
-              onClick={() => pick(index + 1)}
-              aria-label="Take the next photo"
-              className="relative h-full shrink-0 cursor-pointer"
-            >
-              <img
-                key={shots}
-                src={photographer}
-                alt=""
-                width={568}
-                height={1000}
-                loading="lazy"
-                draggable={false}
-                className={cn(
-                  "h-full w-auto max-w-none origin-[50%_95%]",
-                  shots > 0 && "animate-kick motion-reduce:animate-none",
+            <div className="absolute bottom-0 left-0 z-10 flex h-[max(43%,calc(100%-var(--print)*0.65-2.5rem))] max-h-[20rem] items-end lg:h-[96%] lg:max-h-none">
+              <button
+                type="button"
+                onClick={() => pick(index + 1)}
+                aria-label="Take the next photo"
+                className="relative h-full shrink-0 cursor-pointer"
+              >
+                <img
+                  key={shots}
+                  src={photographer}
+                  alt=""
+                  width={568}
+                  height={1000}
+                  loading="lazy"
+                  draggable={false}
+                  className={cn(
+                    "h-full w-auto max-w-none origin-[50%_95%]",
+                    shots > 0 && "animate-kick motion-reduce:animate-none",
+                  )}
+                />
+                {shots > 0 && (
+                  <span
+                    key={`flash-${shots}`}
+                    aria-hidden
+                    className="pointer-events-none absolute left-[95%] top-[30%] size-[34%] -translate-x-1/2 -translate-y-1/2 animate-flash opacity-0 motion-reduce:animate-none"
+                  >
+                    <Flash />
+                  </span>
                 )}
-              />
-              {shots > 0 && (
-                <span
-                  key={`flash-${shots}`}
-                  aria-hidden
-                  className="pointer-events-none absolute left-[95%] top-[30%] size-[34%] -translate-x-1/2 -translate-y-1/2 animate-flash opacity-0 motion-reduce:animate-none"
-                >
-                  <Flash />
-                </span>
-              )}
-            </button>
-          </div>
+              </button>
+            </div>
 
-          {/* Beside the photographer until there is a row to spare underneath. */}
-          <Hint className="absolute bottom-6 right-0 w-[9.5rem] text-right lg:hidden" at={index + 1} of={n} />
+            <div className="absolute bottom-0 right-0 z-10 flex h-[38cqh] w-[calc(100%-26cqh)] max-w-[24rem] flex-col justify-center gap-3 lg:hidden">
+              {photos[index] && <Caption event={photos[index].event} />}
+              <Hint className="[@container_(max-height:23rem)]:hidden" at={index + 1} of={n} />
+            </div>
+          </div>
         </div>
       </div>
       <div className="wrap hidden pt-3 lg:block">

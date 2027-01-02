@@ -232,6 +232,16 @@
   .blade {
     @apply relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-[clamp(2rem,6svh,4.5rem)] pt-[clamp(5.5rem,13svh,8rem)];
   }
+  /* Homepage sections: exactly one screen on every device. The heading takes what it needs and a
+     .stage takes the rest. The floor is for phones held sideways and heavy zoom. */
+  .onescreen {
+    @apply relative flex min-h-[max(100svh,30rem)] flex-col overflow-hidden pb-[clamp(1.25rem,5svh,4.5rem)] pt-[clamp(5.75rem,13svh,8rem)];
+  }
+  /* Whatever height is left over. Contents size themselves against it in cqh. */
+  .stage {
+    @apply flex min-h-[13rem] flex-1 basis-0 flex-col justify-center;
+    container-type: size;
+  }
   .label {
     @apply font-mono text-label uppercase;
   }

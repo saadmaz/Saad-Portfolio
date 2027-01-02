@@ -31,7 +31,7 @@ const TEETH = [
 /** The site's own stamp; the perforations are bites of card colour along its edge. */
 function Stamp() {
   return (
-    <span className="relative block h-[5.625rem] w-[4.5rem] sm:h-[6.875rem] sm:w-[5.5rem]">
+    <span className="relative block aspect-[4/5] h-[4.25rem] md:h-[clamp(4.5rem,15svh,6.875rem)]">
       <svg viewBox="0 0 80 100" aria-hidden className="absolute inset-0 size-full overflow-visible">
         <rect width="80" height="100" fill="rgb(233 230 221)" />
         <rect x="7.500" y="7.500" width="65" height="85" fill="rgb(17 17 19)" />
@@ -40,8 +40,10 @@ function Stamp() {
         ))}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <LogoMark className="size-9 sm:size-11" />
-        <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-white/75">Sri Lanka</span>
+        <LogoMark className="size-7 md:size-[46%]" />
+        <span className="hidden font-mono text-[0.5rem] uppercase md:block tracking-[0.1em] text-white/75">
+          Sri Lanka
+        </span>
       </span>
     </span>
   );
@@ -72,7 +74,15 @@ function Postmark({ time }: { time: string }) {
   );
 }
 
-const face = "rounded-[6px] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]";
+/**
+ * Each side swaps in the moment the card is edge-on, 39% into the turn's easing. Safari doesn't reliably hide the
+ * back of a turned element, and would leave the picture showing mirrored over the writing side.
+ */
+const side = (up: boolean) =>
+  cn(
+    "rounded-[6px] transition-opacity delay-[390ms] duration-0 motion-reduce:delay-0",
+    !up && "pointer-events-none opacity-0",
+  );
 
 /**
  * The contact section's postcard. It arrives picture side up and turns over to be written on. "Post it" sends
@@ -104,7 +114,10 @@ export function Postcard({
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return;
-    const line = OPENERS[0].text;
+    // A short line on phones, where the card has room for about two.
+    const line = window.matchMedia("(max-width: 767px)").matches
+      ? "Hi Saad, I have an idea…"
+      : OPENERS[0].text;
     if (calm()) return setGhost(line);
     setTurns(-1);
     let turn = 0;
@@ -200,8 +213,11 @@ export function Postcard({
   };
 
   return (
-    <div className="w-full">
-      <div ref={cardRef} className="[perspective:1400px]">
+    <div className="flex w-full flex-1 flex-col">
+      <div
+        ref={cardRef}
+        className="[perspective:1400px] max-md:flex max-md:min-h-[10.5rem] max-md:flex-1 max-md:basis-0 max-md:flex-col max-md:justify-center max-md:[container-type:size]"
+      >
         <div
           ref={tilted}
           onPointerMove={tilt}
@@ -219,41 +235,44 @@ export function Postcard({
           >
             <div
               className={cn(
-                face,
-                "relative bg-[rgb(253_252_248)] p-5 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] sm:grid sm:min-h-[clamp(18rem,44svh,27rem)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-7",
+                side(!picture),
+                "relative bg-[rgb(253_252_248)] p-4 text-[rgb(17_17_19)] shadow-[0_2px_4px_rgb(60_18_0/0.25),0_40px_70px_-28px_rgb(60_18_0/0.7)] max-md:flex max-md:h-[min(100cqh,24rem)] max-md:flex-col md:grid md:min-h-[clamp(14rem,44svh,27rem)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:p-[clamp(1rem,3svh,1.75rem)]",
               )}
             >
-              <div className="flex flex-col sm:border-r sm:border-black/15 sm:pr-7">
+              <div className="flex flex-1 flex-col md:border-r md:border-black/15 md:pr-7">
                 <label
                   htmlFor="postcard-message"
-                  className="pr-24 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-black/60 sm:pr-0"
+                  className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-black/60 md:tracking-[0.14em]"
                 >
                   Write me a postcard
                 </label>
-                <textarea
-                  id="postcard-message"
-                  value={message}
-                  onFocus={showWriting}
-                  onChange={(e) => {
-                    window.clearInterval(typing.current);
-                    setMessage(e.target.value);
-                    setSent(false);
-                  }}
-                  maxLength={600}
-                  placeholder={ghost}
-                  // Ruled lines that scroll along with the writing.
-                  className="mt-[4.75rem] min-h-[10rem] w-full flex-1 resize-none bg-transparent bg-[linear-gradient(transparent_calc(2rem-1px),rgb(0_0_0/0.14)_calc(2rem-1px))] bg-[length:100%_2rem] bg-local font-mono text-[1rem] leading-8 tracking-[-0.02em] text-[rgb(17_17_19)] caret-[rgb(255_95_0)] outline-none [scrollbar-width:none] placeholder:text-black/55 focus-visible:ring-0 focus-visible:ring-offset-0 sm:mt-3"
-                />
+                {/* Always a whole number of lines, so no line of writing is ever cut in half. */}
+                <div className="relative mt-2 min-h-[3.5rem] flex-1 md:mt-3 md:min-h-[6rem]">
+                  <textarea
+                    id="postcard-message"
+                    value={message}
+                    onFocus={showWriting}
+                    onChange={(e) => {
+                      window.clearInterval(typing.current);
+                      setMessage(e.target.value);
+                      setSent(false);
+                    }}
+                    maxLength={600}
+                    placeholder={ghost}
+                    // Ruled lines that scroll along with the writing.
+                    className="absolute inset-x-0 top-0 h-full w-full resize-none pr-[6.25rem] [height:round(down,100%,2rem)] max-md:[height:round(down,100%,1.75rem)] max-md:leading-7 max-md:[--line:1.75rem] md:pr-0 [--line:2rem] bg-transparent bg-[linear-gradient(transparent_calc(var(--line)-1px),rgb(0_0_0/0.14)_calc(var(--line)-1px))] bg-[length:100%_var(--line)] bg-local font-mono text-[1rem] leading-8 tracking-[-0.02em] text-[rgb(17_17_19)] caret-[rgb(255_95_0)] outline-none [scrollbar-width:none] placeholder:text-black/55 focus-visible:ring-0 focus-visible:ring-offset-0 sm:mt-3"
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-col sm:pl-7">
-                <div className="absolute right-4 top-4 sm:static sm:self-end">
+              <div className="flex items-center justify-between gap-4 max-md:mt-3 md:flex-col md:items-stretch md:justify-start md:pl-7">
+                <div className="absolute right-3 top-3 md:static md:self-end">
                   <div className="relative">
                     <Stamp />
                     <span
                       key={posted}
                       className={cn(
-                        "pointer-events-none absolute -left-16 top-3 h-14 -rotate-[14deg] text-[rgb(17_17_19/0.72)] sm:-left-24 sm:top-4 sm:h-[4.5rem]",
+                        "pointer-events-none absolute -left-11 top-2 h-10 -rotate-[14deg] text-[rgb(17_17_19/0.72)] md:-left-24 md:top-4 md:h-[4.5rem]",
                         posted > 0 && "animate-postmark motion-reduce:animate-none",
                       )}
                     >
@@ -261,11 +280,11 @@ export function Postcard({
                     </span>
                   </div>
                 </div>
-                <address className="mt-5 flex flex-col not-italic sm:mt-auto">
+                <address className="flex min-w-0 flex-col not-italic md:mt-auto">
                   {["Saad Mazhar", "Colombo, Sri Lanka"].map((l) => (
                     <span
                       key={l}
-                      className="whitespace-nowrap border-b border-black/15 py-1.5 font-mono text-[0.8125rem] tracking-[-0.03em] xl:text-sm"
+                      className="whitespace-nowrap border-black/15 font-mono text-[0.8125rem] tracking-[-0.03em] md:border-b md:py-[clamp(0.25rem,0.8svh,0.375rem)] xl:text-sm"
                     >
                       {l}
                     </span>
@@ -275,7 +294,7 @@ export function Postcard({
                   href={mailLink(CONTACT.email, message)}
                   onClick={post}
                   onFocus={showWriting}
-                  className="group mt-5 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(17_17_19)] px-6 text-[0.9375rem] font-medium text-white transition-[background-color,transform] hover:bg-[rgb(200_70_0)] active:scale-95"
+                  className="group inline-flex h-11 shrink-0 items-center justify-center gap-2.5 rounded-full md:mt-[clamp(0.625rem,2svh,1.25rem)] bg-[rgb(17_17_19)] px-5 text-[0.9375rem] font-medium text-white md:px-6 transition-[background-color,transform] hover:bg-[rgb(200_70_0)] active:scale-95"
                 >
                   Post it
                   <ArrowUpRight
@@ -289,7 +308,7 @@ export function Postcard({
             <div
               aria-hidden
               className={cn(
-                face,
+                side(picture),
                 "absolute inset-0 bg-[rgb(253_252_248)] p-3 shadow-[0_40px_70px_-28px_rgb(60_18_0/0.7)] [transform:rotateY(180deg)]",
               )}
             >
@@ -301,32 +320,39 @@ export function Postcard({
         </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-2">
-        {OPENERS.map((o) => (
+      {/* Phones: this strip is as tall as the pillar box standing at its right. */}
+      <div className="relative mt-3 max-md:flex max-md:min-h-[var(--box)] max-md:items-center max-md:pr-[calc(var(--box)*0.5+0.75rem)] md:mt-[clamp(1rem,3svh,2rem)]">
+        <div className={cn("flex flex-wrap items-center gap-1.5 md:gap-2", sent && "invisible")}>
+          {OPENERS.map((o) => (
+            <button
+              key={o.topic}
+              title={o.topic}
+              type="button"
+              onClick={() => write(o.text)}
+              className="min-h-8 rounded-full border border-line-3 px-3 py-1 text-[0.8125rem] max-[359px]:px-2 max-[359px]:text-[0.75rem] md:min-h-9 md:px-3.5 text-fg transition-colors hover:border-fg hover:bg-fg hover:text-white"
+            >
+              {o.chip}
+            </button>
+          ))}
           <button
-            key={o.topic}
             type="button"
-            onClick={() => write(o.text)}
-            className="min-h-9 rounded-full border border-line-3 px-3.5 py-1.5 text-[0.8125rem] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-white"
+            onClick={turnOver}
+            className="group inline-flex min-h-8 items-center gap-1.5 px-2 text-[0.8125rem] font-medium text-fg"
           >
-            {o.topic}
+            <RotateCw
+              aria-hidden
+              className="size-3.5 transition-transform duration-500 group-hover:rotate-180"
+            />
+            Turn it over
           </button>
-        ))}
-        <button
-          type="button"
-          onClick={turnOver}
-          className="group inline-flex min-h-9 items-center gap-1.5 px-2 text-[0.8125rem] font-medium text-fg"
+        </div>
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-y-0 left-0 flex items-center pr-[calc(var(--box)*0.5+0.75rem)] text-sm text-fg md:pr-0"
         >
-          <RotateCw
-            aria-hidden
-            className="size-3.5 transition-transform duration-500 group-hover:rotate-180"
-          />
-          Turn it over
-        </button>
+          {sent && `Your email app should open with this in it. If not, write to ${CONTACT.email}.`}
+        </p>
       </div>
-      <p role="status" className="mt-3 min-h-[1.25rem] text-sm text-fg-2">
-        {sent && `Your email app should open with this in it. If not, write to ${CONTACT.email}.`}
-      </p>
     </div>
   );
 }

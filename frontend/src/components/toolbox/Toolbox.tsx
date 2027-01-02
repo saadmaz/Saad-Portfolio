@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { tidyLayout } from "@/lib/tidyLayout";
+import { fitShelf } from "@/lib/tidyLayout";
 import { isInView } from "@/lib/inView";
 import type { Pile } from "./pile";
 import { ToolboxArt } from "./ToolboxArt";
@@ -45,10 +45,11 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
   }, [tools]);
 
   const tile = size ? tileSize(size.w, size.h, sorted.length) : 0;
-  const shelf = useMemo(
-    () => (size ? tidyLayout(groups, size.w, tile, Math.max(8, tile * 0.14)) : null),
-    [size, groups, tile],
-  );
+  const shelf = useMemo(() => {
+    if (!size) return null;
+    return fitShelf(groups, size.w, size.h - 8, tile);
+  }, [size, groups, tile]);
+  const side = mode === "tidy" && shelf ? shelf.side : tile;
   // A small stage can't hold everyone at once, so an even spread goes in the pile and the rest wait on the shelf.
   const loose = useMemo(() => {
     const room = size ? Math.floor((size.w * size.h * 0.5) / (tile * tile)) : 0;
@@ -149,7 +150,7 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
   };
 
   return (
-    <div className="wrap">
+    <div className="wrap flex flex-1 flex-col">
       <p className="sr-only">
         Tools I work with:{" "}
         {groups
@@ -166,12 +167,8 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
       <div
         ref={stage}
         aria-hidden
-        className="relative h-[clamp(20rem,48svh,34rem)] select-none border-b-2 border-fg"
-        style={
-          mode === "tidy" && shelf
-            ? { height: `max(clamp(20rem, 48svh, 34rem), ${shelf.height + 16}px)` }
-            : undefined
-        }
+        className="relative min-h-[12rem] flex-1 basis-0 select-none [scrollbar-width:none] border-b-2 border-fg"
+        style={mode === "tidy" && shelf?.wide ? { overflowX: "auto", overflowY: "hidden" } : undefined}
         onPointerMove={(e) => held.current && pile.current?.move(local(e))}
         onPointerUp={(e) => letGo(e)}
         onPointerCancel={(e) => letGo(e, true)}
@@ -213,14 +210,14 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
                 stage.current?.setPointerCapture(e.pointerId);
               }}
               className={cn(
-                "absolute left-0 top-0 flex touch-pan-y flex-col items-center justify-center gap-[6%] rounded-[24%] border-2 border-fg bg-white opacity-0 hover:border-accent",
-                mode === "loose" && "cursor-grab will-change-transform active:cursor-grabbing",
+                "absolute left-0 top-0 flex flex-col items-center justify-center gap-[6%] rounded-[24%] border-2 border-fg bg-white opacity-0 hover:border-accent",
+                mode === "loose" && "cursor-grab touch-pan-y will-change-transform active:cursor-grabbing",
                 mode === "tidy" &&
                   "transition-transform duration-700 ease-[cubic-bezier(0.34,1.25,0.5,1)] motion-reduce:transition-none",
               )}
               style={{
-                width: tile,
-                height: tile,
+                width: side,
+                height: side,
                 transitionDelay: mode === "tidy" ? `${i * 14}ms` : undefined,
               }}
             >
@@ -230,9 +227,9 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className={cn("pointer-events-none object-contain", tile >= 72 ? "size-[46%]" : "size-[58%]")}
+                className={cn("pointer-events-none object-contain", side >= 72 ? "size-[46%]" : "size-[58%]")}
               />
-              {tile >= 72 && (
+              {side >= 72 && (
                 <span className="pointer-events-none max-w-[92%] truncate text-[0.6875rem] font-medium leading-none text-fg-2">
                   {t.label}
                 </span>
@@ -242,13 +239,20 @@ export function Toolbox({ tools }: { tools: Tool[] }) {
         </ul>
       </div>
       {canMove && (
-        <div className="mt-5 flex items-center justify-between gap-4">
+        <div className="mt-[clamp(0.625rem,2svh,1.25rem)] flex items-center justify-between gap-4">
           <p className="text-sm text-fg-3">
-            {mode === "tidy" ? "Everything in its place. For now." : "I use all of these. Go on, throw one."}
+            {mode === "tidy"
+              ? shelf?.wide
+                ? "All in its place. Swipe along the shelf."
+                : "Everything in its place. For now."
+              : "I use all of these. Go on, throw one."}
           </p>
           <button
             type="button"
-            onClick={() => setMode((m) => (m === "tidy" ? "loose" : "tidy"))}
+            onClick={() => {
+              if (stage.current) stage.current.scrollLeft = 0;
+              setMode((m) => (m === "tidy" ? "loose" : "tidy"));
+            }}
             className="h-11 shrink-0 rounded-full bg-fg px-6 text-sm font-medium text-fg-inverse transition-[background-color,transform] hover:bg-accent active:scale-95"
           >
             {mode === "tidy" ? "Tip it out" : "Tidy up"}

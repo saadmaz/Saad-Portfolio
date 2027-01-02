@@ -391,6 +391,7 @@ export function SectionHeader({
   title,
   soft,
   action,
+  fit,
 }: {
   /** Heading id, for the section's aria-labelledby. */
   id?: string;
@@ -400,14 +401,28 @@ export function SectionHeader({
   title: string;
   soft?: string;
   action?: ReactNode;
+  /** In a one-screen section: spacing follows the screen's height, and the title stays on one line. */
+  fit?: boolean;
 }) {
   return (
-    <div className="mb-12 flex flex-col gap-6 short:mb-6 short:gap-3 md:mb-12 md:flex-row md:items-end md:justify-between">
-      <div className="flex flex-col gap-6 short:gap-3 md:gap-7">
+    <div
+      className={cn(
+        "flex flex-col md:flex-row md:items-end md:justify-between",
+        fit
+          ? "mb-[clamp(0.875rem,3.2svh,3rem)] gap-[clamp(0.625rem,2svh,1.5rem)]"
+          : "mb-12 gap-6 short:mb-6 short:gap-3",
+      )}
+    >
+      <div
+        className={cn(
+          "flex flex-col",
+          fit ? "gap-[clamp(0.625rem,2svh,1.75rem)]" : "gap-6 short:gap-3 md:gap-7",
+        )}
+      >
         <Eyebrow index={index} counted={counted}>
           {label}
         </Eyebrow>
-        <h2 id={id} className="text-display-m font-medium">
+        <h2 id={id} className={cn("text-display-m font-medium", fit && "max-sm:text-[8vw]")}>
           {title} {soft && <span className="soft">{soft}</span>}
         </h2>
       </div>
