@@ -28,7 +28,7 @@ const ROWS: Row[] = [
 ];
 const RUSH = ROWS.length - 1;
 /** Visitor height and ground line, as a share of the stage height. */
-const VISITOR = 0.92;
+export const VISITOR = 0.86;
 const GROUND = 0.99;
 /** Ground covered by one step, in figure heights. */
 const STEP = 0.6;
@@ -142,7 +142,8 @@ export class Crowd {
 
   /** Pointing at the visitor slows the world around them. */
   point(p: { x: number; y: number } | null) {
-    this.slow = !!p && Math.abs(p.x - this.w / 2) < this.h * 0.16 && p.y > this.h * (GROUND - VISITOR);
+    return (this.slow =
+      !!p && Math.abs(p.x - this.w / 2) < this.h * 0.16 && p.y > this.h * (GROUND - VISITOR));
   }
 
   start() {
