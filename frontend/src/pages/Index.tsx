@@ -129,10 +129,10 @@ function Hero({
 function Statement() {
   // One idea, one accent: "what if?" gets a highlighter swipe that sweeps in on view.
   return (
-    <section className="section screen theme-orange border-t-0" aria-label="About">
+    <section className="onescreen theme-orange justify-center" aria-label="About">
       <Reveal className="wrap flex flex-col items-center text-center">
         <Eyebrow counted>About</Eyebrow>
-        <p className="mt-[clamp(20px,4svh,40px)] max-w-[65rem] text-balance text-[clamp(2rem,min(4.6vw,7svh),4.25rem)] font-medium leading-[1.1] tracking-[-0.04em] text-fg">
+        <p className="mt-[clamp(14px,3.4svh,40px)] max-w-[65rem] text-balance text-[clamp(1.5rem,min(8.2vw,5.4svh),2.5rem)] font-medium leading-[1.1] tracking-[-0.04em] text-fg md:text-[clamp(2rem,min(4.6vw,7svh),4.25rem)]">
           Hey, I’m Saad. I have a habit of turning random{" "}
           <span className="relative inline-block whitespace-nowrap px-[0.18em]">
             <span
@@ -143,12 +143,12 @@ function Statement() {
           </span>{" "}
           ideas into actual projects.
         </p>
-        <p className="mt-[clamp(18px,3.6svh,36px)] max-w-[38.75rem] text-pretty text-[clamp(1rem,min(1.5vw,2.6svh),1.25rem)] leading-[1.6] text-fg-2">
+        <p className="mt-[clamp(12px,2.8svh,36px)] max-w-[38.75rem] text-pretty text-[clamp(1rem,min(1.5vw,2.6svh),1.25rem)] leading-[1.6] text-fg-2">
           I’m into tech, business, AI and building things that probably started as a late-night idea. I’ve
           started businesses, built products, written plenty of code and chased more ideas than I can count.
           Always curious, always experimenting, and probably already thinking about the next thing.
         </p>
-        <div className="mt-[clamp(22px,4.4svh,48px)]">
+        <div className="mt-[clamp(16px,3.6svh,48px)]">
           <Button to="/about" size="lg">
             Get to know me a little more
           </Button>
@@ -173,14 +173,15 @@ function SelectedWork() {
     return [...lead, ...rest].filter((p) => p.cardImage || p.heroImage || p.image).slice(0, 10);
   }, [featured, all]);
   if (!isLoading && projects.length === 0) return null;
+  // Square pictures, as large as the stage allows once the lines under them (--text) have their room.
   const tile =
-    "w-[min(76vw,20rem)] sm:w-[clamp(15rem,min(40vw,calc(100svh-23.125rem)),25rem)] lg:w-[clamp(15rem,min(28vw,calc(100svh-23.125rem)),27rem)]";
+    "[--cap:76vw] sm:[--cap:56vw] lg:[--cap:28vw] [--text:4.25rem] [@container_(min-height:24rem)]:[--text:7.5rem] w-[min(var(--cap),27rem,calc(100cqh-var(--text)))]";
   return (
-    // White section; tiles stay square and are capped to what fits one screen.
-    <section className="section screen theme-light border-t-0" aria-labelledby="work-heading">
+    <section className="onescreen theme-light" aria-labelledby="work-heading">
       <div className="wrap">
         <Reveal>
           <SectionHeader
+            fit
             counted
             id="work-heading"
             label="Selected work"
@@ -191,13 +192,13 @@ function SelectedWork() {
         </Reveal>
       </div>
       {isLoading ? (
-        <div className="wrap flex gap-6 overflow-hidden">
+        <div className="wrap stage !flex-row !items-center !justify-start gap-6 overflow-hidden">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className={cn("aspect-square shrink-0 rounded-[1.5rem] bg-surface", tile)} />
           ))}
         </div>
       ) : (
-        <Reveal>
+        <Reveal className="stage">
           <DriftRow
             label="Selected projects"
             items={projects}
@@ -211,9 +212,10 @@ function SelectedWork() {
   );
 }
 
-const WAVE_HI = 20; // node height as % of the stage
-const WAVE_LO = 42;
-const WAVE_TEXT_H = 150;
+// Node heights as % of the road, which is the stage above the text.
+const WAVE_HI = 32;
+const WAVE_LO = 62;
+const WAVE_TEXT_H = "9.375rem";
 
 function ExperienceList() {
   const { data = [], isLoading } = useExperience();
@@ -276,10 +278,11 @@ function ExperienceList() {
     setStop(Math.round(share * (n - 1)));
   };
   return (
-    <section className="blade border-t-0 !px-0" aria-labelledby="experience-heading">
+    <section className="onescreen" aria-labelledby="experience-heading">
       <div className="gutter">
         <Reveal>
           <SectionHeader
+            fit
             counted
             id="experience-heading"
             label="Experience"
@@ -316,48 +319,50 @@ function ExperienceList() {
       <div
         ref={scroller}
         onScroll={follow}
-        className="mt-[clamp(0.5rem,2svh,1.5rem)] w-full snap-x snap-mandatory overflow-x-auto md:snap-none overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="stage w-full snap-x snap-mandatory overflow-x-auto md:snap-none overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {/* One screen wide: columns share the viewport equally and only scroll when they'd drop under the minimum. */}
         <div
-          className="relative h-[clamp(400px,50svh,470px)] md:h-[clamp(420px,56svh,620px)] [--col:300px] md:[--col:215px]"
+          className="relative h-full max-h-[38rem] shrink-0 [--col:300px] [--node:clamp(4.5rem,27cqh,6.5rem)] md:[--col:215px]"
           style={{ width: `max(100%, ${n} * var(--col))` }}
         >
-          <svg
-            aria-hidden
-            viewBox={`0 0 ${total} 100`}
-            preserveAspectRatio="none"
-            className="absolute inset-0 size-full overflow-visible"
-          >
-            <defs>
-              <linearGradient id="exp-wave" x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" stopColor="rgb(255 95 0)" stopOpacity="0.15" />
-                <stop offset="0.2" stopColor="rgb(255 95 0)" />
-                <stop offset="1" stopColor="rgb(255 122 38)" />
-              </linearGradient>
-            </defs>
-            <path
-              d={d}
-              fill="none"
-              stroke="rgb(255 95 0 / 0.16)"
-              strokeWidth="16"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              style={{ filter: "blur(10px)" }}
-            />
-            <path
-              d={d}
-              fill="none"
-              stroke="url(#exp-wave)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          {ready && <WaveRide points={wave} total={total} stop={stop} onArrive={setParked} />}
+          <div className="absolute inset-x-0 top-0" style={{ bottom: WAVE_TEXT_H }}>
+            <svg
+              aria-hidden
+              viewBox={`0 0 ${total} 100`}
+              preserveAspectRatio="none"
+              className="absolute inset-0 size-full overflow-visible"
+            >
+              <defs>
+                <linearGradient id="exp-wave" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stopColor="rgb(255 95 0)" stopOpacity="0.15" />
+                  <stop offset="0.2" stopColor="rgb(255 95 0)" />
+                  <stop offset="1" stopColor="rgb(255 122 38)" />
+                </linearGradient>
+              </defs>
+              <path
+                d={d}
+                fill="none"
+                stroke="rgb(255 95 0 / 0.16)"
+                strokeWidth="16"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                style={{ filter: "blur(10px)" }}
+              />
+              <path
+                d={d}
+                fill="none"
+                stroke="url(#exp-wave)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            {ready && <WaveRide points={wave} total={total} stop={stop} onArrive={setParked} />}
+          </div>
           {companies.map((c, i) => {
             const low = i % 2 === 1;
-            const y = low ? WAVE_LO : WAVE_HI;
+            const y = `calc((100% - ${WAVE_TEXT_H}) * ${(low ? WAVE_LO : WAVE_HI) / 100})`;
             const current = c.roles.some((r) => r.isCurrent);
             const start = companyStart(c);
             // The badge already says "Current", so only the start date goes beside it.
@@ -372,8 +377,8 @@ function ExperienceList() {
                 <Link
                   to={`/experience/${c.slug}`}
                   aria-label={c.name}
-                  className="group/node absolute left-1/2 block size-[104px] -translate-x-1/2 -translate-y-1/2"
-                  style={{ top: `${y}%` }}
+                  className="group/node absolute left-1/2 block size-[var(--node)] -translate-x-1/2 -translate-y-1/2"
+                  style={{ top: y }}
                 >
                   <span
                     aria-hidden
@@ -395,7 +400,7 @@ function ExperienceList() {
                 <span
                   aria-hidden
                   className="absolute left-1/2 w-px bg-gradient-to-b from-accent/50 to-transparent"
-                  style={{ top: `calc(${y}% + 56px)`, bottom: WAVE_TEXT_H + 6 }}
+                  style={{ top: `calc(${y} + var(--node) / 2 + 4px)`, bottom: `calc(${WAVE_TEXT_H} + 6px)` }}
                 />
                 {/* Every label hangs from the same baseline under its node. */}
                 <div
@@ -417,7 +422,9 @@ function ExperienceList() {
                       {splitName(c.name).short}
                     </Link>
                   </h3>
-                  <p className="line-clamp-1 text-sm text-fg-2">{c.roles[0]?.title}</p>
+                  <p className="line-clamp-2 text-balance text-sm leading-snug text-fg-2">
+                    {c.roles[0]?.title}
+                  </p>
                   <p className="font-mono text-meta text-fg-3">
                     {[c.employmentType, c.locationType].filter(Boolean).join(" · ")}
                   </p>
@@ -453,26 +460,21 @@ function Capabilities() {
     return fromCms.length >= MIN_CMS_TOOLS ? fromCms : BUNDLED_TOOLS;
   }, [skillSets]);
   return (
-    <section
-      className="section screen theme-light overflow-hidden border-t-0"
-      aria-labelledby="capabilities-heading"
-    >
+    <section className="onescreen theme-light" aria-labelledby="capabilities-heading">
       <div className="wrap">
-        <Reveal className="mb-12 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between md:gap-7 [@media(min-width:768px)_and_(max-height:799px)]:mb-8">
-          <div className="flex flex-col gap-6 md:gap-7">
-            <Eyebrow counted>Capabilities</Eyebrow>
-            <h2 id="capabilities-heading" className="text-display-m font-medium">
-              Tools I <span className="soft">build with</span>
-            </h2>
-          </div>
-          <Button to="/skills" className="self-start md:self-auto">
-            All skills
-          </Button>
+        <Reveal>
+          <SectionHeader
+            fit
+            counted
+            id="capabilities-heading"
+            label="Capabilities"
+            title="Tools I"
+            soft="build with"
+            action={<Button to="/skills">All skills</Button>}
+          />
         </Reveal>
       </div>
-      <Reveal>
-        {isLoading ? <div className="h-[calc(clamp(20rem,48svh,34rem)+4rem)]" /> : <Toolbox tools={tools} />}
-      </Reveal>
+      <Reveal className="flex flex-1 flex-col">{!isLoading && <Toolbox tools={tools} />}</Reveal>
     </section>
   );
 }
@@ -481,10 +483,11 @@ function Certifications() {
   const { data: certs = [] } = useCertificates();
   if (certs.length === 0) return null;
   return (
-    <section className="section screen" aria-labelledby="certifications-heading">
-      <div className="wrap">
+    <section className="onescreen border-t border-line" aria-labelledby="certifications-heading">
+      <div className="wrap flex flex-1 flex-col">
         <Reveal>
           <SectionHeader
+            fit
             id="certifications-heading"
             counted
             label="Credentials"
@@ -512,10 +515,11 @@ function Writing() {
   const posts = [...featured, ...data.filter((p) => !featured.includes(p))];
   if (posts.length === 0) return null;
   return (
-    <section className="section screen theme-orange border-t-0" aria-labelledby="writing-heading">
+    <section className="onescreen theme-orange" aria-labelledby="writing-heading">
       <div className="wrap">
         <Reveal>
           <SectionHeader
+            fit
             counted
             id="writing-heading"
             label="Writing"
@@ -532,13 +536,16 @@ function Writing() {
           />
         </Reveal>
       </div>
-      <BlogCarousel
-        carousel={carousel}
-        flushLeft
-        posts={posts}
-        wpm={settings.readingWpm}
-        typeOf={(p) => articleTypeLabel(p.articleType, settings.articleTypes)}
-      />
+      <div className="stage">
+        <BlogCarousel
+          carousel={carousel}
+          flushLeft
+          posts={posts}
+          wpm={settings.readingWpm}
+          typeOf={(p) => articleTypeLabel(p.articleType, settings.articleTypes)}
+          cardClassName="aspect-auto h-[min(29rem,calc(100cqh-2rem))] w-[min(78vw,18.5rem)] sm:max-lg:h-[min(36rem,calc(100cqh-2rem))] sm:w-[min(46vw,25rem)] lg:w-[21.25rem]"
+        />
+      </div>
     </section>
   );
 }
@@ -584,7 +591,7 @@ function CopyEmail() {
       <a
         href={`mailto:${CONTACT.email}`}
         onClick={copy}
-        className="group relative block w-fit whitespace-nowrap text-[1.75rem] font-medium leading-tight tracking-[-0.03em] text-fg"
+        className="group relative block w-fit whitespace-nowrap text-[clamp(1rem,5vw,1.75rem)] font-medium leading-tight tracking-[-0.03em] text-fg"
         title="Click to email (address is copied too)"
       >
         {CONTACT.email}
@@ -636,7 +643,7 @@ function ContactCTA() {
   const cardPlace = useCallback(() => card.current?.getBoundingClientRect(), []);
   return (
     <section
-      className="section screen theme-orange overflow-hidden border-b-[3px] border-t-0 border-b-[rgb(17_17_19)] !pb-0"
+      className="onescreen theme-orange border-b-[3px] border-b-[rgb(17_17_19)] !pb-0 [--box:clamp(6.75rem,20svh,13rem)]"
       aria-labelledby="contact-heading"
     >
       <Reveal className="wrap contact-stagger flex flex-1 flex-col">
@@ -645,7 +652,7 @@ function ContactCTA() {
           id="contact-heading"
           // The rotating word would otherwise read as every option in a row.
           aria-label="Let’s build what’s next"
-          className="mt-[clamp(14px,2.4svh,28px)] flex flex-col gap-x-[0.24em] text-[clamp(2.75rem,12.6vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:flex-row lg:text-[clamp(3rem,min(6.4vw,14svh),6.4rem)]"
+          className="mt-[clamp(8px,2svh,28px)] flex flex-col gap-x-[0.24em] text-[clamp(2.25rem,min(12.6vw,7.6svh),6.5rem)] font-medium leading-[0.95] tracking-[-0.05em] lg:flex-row lg:text-[clamp(3rem,min(6.4vw,12.5svh),6.4rem)]"
         >
           <span className="rise block whitespace-nowrap">Let’s build</span>
           <span className="rise block whitespace-nowrap" style={{ animationDelay: "110ms" }}>
@@ -653,12 +660,13 @@ function ContactCTA() {
           </span>
         </h2>
 
-        <div className="mt-8 grid flex-1 gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-10 md:grid-cols-[minmax(0,1fr)_auto] lg:mt-[clamp(16px,3svh,40px)] xl:grid-cols-[17.5rem_minmax(0,1fr)_auto]">
+        {/* Phones: details, card, then the box on the bottom edge beside the chips. Wider: the box stands beside the card. */}
+        <div className="mt-[clamp(8px,2svh,40px)] flex flex-1 flex-col gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-[clamp(0.75rem,2svh,2rem)] md:grid md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)_auto] xl:grid-rows-1">
           <div
-            className="rise flex flex-col items-start gap-5 md:col-span-2 xl:col-span-1 xl:self-center"
+            className="rise flex flex-wrap items-center justify-between gap-x-3 gap-y-3 md:col-span-2 xl:col-span-1 xl:flex-col xl:items-start xl:justify-start xl:gap-5 xl:self-center"
             style={{ animationDelay: "220ms" }}
           >
-            <p className="max-w-[26rem] text-body-l text-fg">
+            <p className="hidden max-w-[26rem] text-body-l text-fg xl:block">
               Rough ideas welcome. Fill in the card and post it, or reach me directly.
             </p>
             <CopyEmail />
@@ -666,22 +674,24 @@ function ContactCTA() {
               href={CONTACT.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex h-12 items-center gap-2.5 rounded-full border-2 border-fg px-6 text-[0.9375rem] font-medium text-fg transition-colors hover:bg-fg hover:text-white"
+              className="group inline-flex h-10 items-center gap-2 rounded-full border-2 border-fg px-4 text-sm font-medium text-fg max-[359px]:px-3 transition-colors hover:bg-fg hover:text-white md:h-12 md:gap-2.5 md:px-6 md:text-[0.9375rem]"
             >
-              Book a quick chat
+              <span>
+                Book a <span className="hidden md:inline">quick </span>chat
+              </span>
               <ArrowUpRight
                 aria-hidden
-                className="size-[1.125rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                className="size-[1.125rem] max-[359px]:hidden transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </a>
           </div>
           <div
-            className="rise relative z-10 w-full self-center md:pb-10 xl:pb-6"
+            className="rise relative z-10 flex w-full flex-1 flex-col md:block md:self-center md:pb-6"
             style={{ animationDelay: "300ms" }}
           >
             <Postcard time={time} cardRef={card} street={street} />
           </div>
-          <div className="mx-auto h-[17rem] self-end md:h-[clamp(20rem,62svh,36rem)]">
+          <div className="absolute bottom-0 right-5 h-[var(--box)] sm:right-8 md:static md:mx-auto md:h-[clamp(14rem,min(56svh,34vw),36rem)] md:self-end">
             <PostStreet ref={street} source={cardPlace} />
           </div>
         </div>

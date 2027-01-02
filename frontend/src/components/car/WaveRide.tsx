@@ -84,9 +84,11 @@ export function WaveRide({
     } else frame = requestAnimationFrame(tick);
     // Stay parked at the same company when the road changes size.
     let width = road.clientWidth;
+    let height = road.clientHeight;
     const size = new ResizeObserver(() => {
-      if (road.clientWidth === width) return;
+      if (road.clientWidth === width && road.clientHeight === height) return;
       width = road.clientWidth;
+      height = road.clientHeight;
       r.x = target();
       place(0);
     });

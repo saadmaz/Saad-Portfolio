@@ -273,7 +273,9 @@ export function ProjectTile({ project, tabIndex }: { project: Project; tabIndex?
         </span>
       </div>
       {tag && (
-        <span className="mt-5 self-start rounded-full bg-surface px-3.5 py-1.5 text-sm text-fg-2">{tag}</span>
+        <span className="mt-5 self-start rounded-full bg-surface [@container_(max-height:23.99rem)]:hidden px-3.5 py-1.5 text-sm text-fg-2">
+          {tag}
+        </span>
       )}
       <h3 className="mt-3 line-clamp-2 text-h4 font-semibold leading-snug text-fg">{project.title}</h3>
       {meta.length > 0 && (
