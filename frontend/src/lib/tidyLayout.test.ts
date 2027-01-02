@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tidyLayout } from "./tidyLayout";
+import { fitShelf, tidyLayout } from "./tidyLayout";
 
 const groups = [
   { label: "Frontend", count: 9 },
@@ -21,5 +21,23 @@ describe("tidyLayout", () => {
         expect(Math.abs(a.x - b.x) >= 60 || Math.abs(a.y - b.y) >= 60).toBe(true);
       });
     });
+  });
+});
+
+describe("fitShelf", () => {
+  const groups = Array.from({ length: 9 }, (_, i) => ({ label: `Group ${i}`, count: 9 }));
+  it("leaves the tiles alone when they already fit", () => {
+    expect(fitShelf([{ label: "One", count: 4 }], 800, 400, 60)).toMatchObject({ side: 60, wide: false });
+  });
+  it("uses smaller tiles before running past the screen", () => {
+    const shelf = fitShelf(groups, 1100, 440, 60);
+    expect(shelf.wide).toBe(false);
+    expect(shelf.side).toBeLessThan(60);
+    expect(shelf.height).toBeLessThanOrEqual(440);
+  });
+  it("runs sideways on a phone, never taller than the stage", () => {
+    const shelf = fitShelf(groups, 350, 200, 44);
+    expect(shelf.wide).toBe(true);
+    expect(shelf.height).toBeLessThanOrEqual(200);
   });
 });
